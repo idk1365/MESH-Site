@@ -1,233 +1,193 @@
 <!DOCTYPE html>
-<html lang="ru" data-theme="purple">
+<html lang="ru" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>QwizМЭШ 5.0R — Умный дневник МЭШ на Tauri v2 (Rust + React)</title>
-    <meta name="description" content="Официальный сайт QwizМЭШ 5.0R — десктопного клиента МЭШ для Windows на базе Tauri v2 (Rust + React + TypeScript). История оценок по триместрам и годам, Liquid Glass, QwizThemes, ИИ-помощник и веб-менеджер QwizАккаунта.">
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg viewBox='0 0 48 48' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cdefs%3E%3ClinearGradient id='m' x1='5' y1='4' x2='43' y2='44' gradientUnits='userSpaceOnUse'%3E%3Cstop stop-color='%238b5cf6'/%3E%3Cstop offset='1' stop-color='%23c4b5fd'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='2' y='2' width='44' height='44' rx='15' fill='url(%23m)'/%3E%3Cpath d='M12 34V14l12 13 12-13v20' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+    <title>QwizМЭШ 1.0R — дневник МЭШ для Windows</title>
+    <meta name="description" content="QwizМЭШ 1.0R — настольный клиент МЭШ для Windows на Tauri v2 (Rust + React). Расписание, история оценок по триместрам и годам, ИИ-помощник, темы QwizThemes и кабинет QwizАккаунта.">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg viewBox='0 0 48 48' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Crect x='2' y='2' width='44' height='44' rx='12' fill='%233b82f6'/%3E%3Cpath d='M12 34V14l12 13 12-13v20' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         /* =========================================
-           ТЕМЫ QwizМЭШ (1-в-1 из diary_gui.py)
+           ЕДИНЫЕ РАДИУСЫ И ТЕМЫ QwizМЭШ
            ========================================= */
+        :root {
+            --r-sm: 8px;
+            --r-md: 12px;
+            --r-lg: 18px;
+            --font-sans: 'Manrope', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+            --shadow-pop: 0 18px 44px rgba(0, 0, 0, 0.38);
+            --shadow-win: 0 24px 56px rgba(0, 0, 0, 0.36);
+        }
+
         :root,
-        [data-theme="purple"] {
-            --bg1: #1a1128;
-            --bg2: #0f0a1a;
-            --sidebar: #1c1428;
-            --sidebar-rgb: 28, 20, 40;
-            --card: #2a1d40;
-            --card-rgb: 42, 29, 64;
-            --card-hover: #3a2955;
-            --border: #4a3a70;
-            --border-hover: #6b5a95;
-            --primary: #8b5cf6;
-            --primary-rgb: 139, 92, 246;
-            --primary-soft: #a78bfa;
-            --accent-bg: #2d1f4a;
-            --text: #ede9fe;
-            --muted: #9b8fc0;
-            --divider: #2c1f42;
-            --grade5: #4ade80;
-            --grade4: #60a5fa;
-            --grade3: #fbbf24;
-            --grade2: #f87171;
-            --replaced-bg: #fb923c;
-            --day-pill-bg: #2a1d40;
-            --day-pill-border: #4a3a70;
-            --shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
-            --fab-bg: linear-gradient(135deg, #8b5cf6, #a78bfa);
-            --fab-icon: #ffffff;
-            color-scheme: dark;
-        }
-
-        [data-theme="sakura-light"] {
-            --bg1: #fff3f7;
-            --bg2: #ffe2ec;
-            --sidebar: #fff8fa;
-            --sidebar-rgb: 255, 248, 250;
-            --card: #ffffff;
-            --card-rgb: 255, 255, 255;
-            --card-hover: #fff0f5;
-            --border: #fbcfe8;
-            --border-hover: #f472b6;
-            --primary: #e11d48;
-            --primary-rgb: 225, 29, 72;
-            --primary-soft: #f43f5e;
-            --accent-bg: #ffe4ec;
-            --text: #280d19;
-            --muted: #7d465c;
-            --divider: #fbd5e5;
-            --grade5: #16a34a;
-            --grade4: #2563eb;
-            --grade3: #d97706;
-            --grade2: #dc2626;
-            --replaced-bg: #ea580c;
-            --day-pill-bg: #ffffff;
-            --day-pill-border: #fbcfe8;
-            --shadow: 0 18px 42px rgba(225, 29, 72, 0.12);
-            --fab-bg: linear-gradient(135deg, #e11d48, #f43f5e);
-            --fab-icon: #ffffff;
-            color-scheme: light;
-        }
-
-        [data-theme="sakura-dark"] {
-            --bg1: #140818;
-            --bg2: #09040d;
-            --sidebar: #1a0c20;
-            --sidebar-rgb: 26, 12, 32;
-            --card: #24112d;
-            --card-rgb: 36, 17, 45;
-            --card-hover: #31173d;
-            --border: #5e2c6d;
-            --border-hover: #f472b6;
-            --primary: #ec4899;
-            --primary-rgb: 236, 72, 153;
-            --primary-soft: #f9a8d4;
-            --accent-bg: #361642;
-            --text: #fdf2f8;
-            --muted: #e4c7ed;
-            --divider: #381b45;
-            --grade5: #34d399;
-            --grade4: #60a5fa;
-            --grade3: #fbbf24;
-            --grade2: #fb7185;
-            --replaced-bg: #fb923c;
-            --day-pill-bg: #24112d;
-            --day-pill-border: #5e2c6d;
-            --shadow: 0 22px 54px rgba(10, 2, 18, 0.65);
-            --fab-bg: linear-gradient(135deg, #ec4899, #f472b6);
-            --fab-icon: #ffffff;
+        [data-theme="dark"] {
+            --bg1: #111214;
+            --bg2: #111214;
+            --surface: #181a1f;
+            --surface-2: #20232a;
+            --sidebar: #14161a;
+            --border: #2a2e38;
+            --border-hover: #3f4654;
+            --primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --primary-soft: #93c5fd;
+            --accent-bg: rgba(59, 130, 246, 0.14);
+            --text: #f1f3f5;
+            --muted: #9aa1ad;
+            --grade5: #22c55e;
+            --grade4: #3b82f6;
+            --grade3: #eab308;
+            --grade2: #ef4444;
+            --replaced: #f97316;
             color-scheme: dark;
         }
 
         [data-theme="light"] {
-            --bg1: #f7f7fb;
-            --bg2: #e6e7f2;
+            --bg1: #f4f5f7;
+            --bg2: #f4f5f7;
+            --surface: #ffffff;
+            --surface-2: #f0f2f5;
             --sidebar: #ffffff;
-            --sidebar-rgb: 255, 255, 255;
-            --card: #ffffff;
-            --card-rgb: 255, 255, 255;
-            --card-hover: #f5f5fc;
-            --border: #d8d8e8;
-            --border-hover: #a8a8d0;
-            --primary: #6366f1;
-            --primary-rgb: 99, 102, 241;
-            --primary-soft: #818cf8;
-            --accent-bg: #e0e7ff;
-            --text: #1f2033;
-            --muted: #6b6f85;
-            --divider: #e5e7eb;
-            --grade5: #16a34a;
-            --grade4: #2563eb;
-            --grade3: #d97706;
-            --grade2: #dc2626;
-            --replaced-bg: #ea580c;
-            --day-pill-bg: #ffffff;
-            --day-pill-border: #d8d8e8;
-            --shadow: 0 18px 40px rgba(31, 32, 51, 0.10);
-            --fab-bg: linear-gradient(135deg, #6366f1, #818cf8);
-            --fab-icon: #ffffff;
+            --border: #dcdfe6;
+            --border-hover: #b8bec9;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --primary-soft: #1d4ed8;
+            --accent-bg: rgba(37, 99, 235, 0.1);
+            --text: #14171d;
+            --muted: #565e6d;
+            --grade5: #15803d;
+            --grade4: #1d4ed8;
+            --grade3: #b45309;
+            --grade2: #b91c1c;
+            --replaced: #c2410c;
+            --shadow-pop: 0 18px 40px rgba(17, 24, 39, 0.14);
+            --shadow-win: 0 22px 48px rgba(17, 24, 39, 0.12);
             color-scheme: light;
         }
 
-        [data-theme="dark"] {
-            --bg1: #1e1e22;
-            --bg2: #111114;
-            --sidebar: #202024;
-            --sidebar-rgb: 32, 32, 36;
-            --card: #32323a;
-            --card-rgb: 50, 50, 58;
-            --card-hover: #3e3e48;
-            --border: #50505c;
-            --border-hover: #70708a;
-            --primary: #818cf8;
-            --primary-rgb: 129, 140, 248;
-            --primary-soft: #a5b4fc;
-            --accent-bg: #2a2a3a;
-            --text: #e8e8f0;
-            --muted: #9a9aa8;
-            --divider: #2a2a32;
-            --grade5: #4ade80;
+        [data-theme="purple"] {
+            --bg1: #161121;
+            --bg2: #161121;
+            --surface: #1f172e;
+            --surface-2: #291f3d;
+            --sidebar: #181224;
+            --border: #3a2d54;
+            --border-hover: #57447d;
+            --primary: #7c3aed;
+            --primary-hover: #6d28d9;
+            --primary-soft: #c4b5fd;
+            --accent-bg: rgba(124, 58, 237, 0.18);
+            --text: #f1edf9;
+            --muted: #a699c2;
+            --grade5: #34d399;
             --grade4: #60a5fa;
             --grade3: #fbbf24;
             --grade2: #f87171;
-            --replaced-bg: #fb923c;
-            --day-pill-bg: #32323a;
-            --day-pill-border: #50505c;
-            --shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
-            --fab-bg: linear-gradient(135deg, #818cf8, #a5b4fc);
-            --fab-icon: #ffffff;
+            --replaced: #fb923c;
+            color-scheme: dark;
+        }
+
+        [data-theme="sakura-light"] {
+            --bg1: #faf4f6;
+            --bg2: #faf4f6;
+            --surface: #ffffff;
+            --surface-2: #f6eaee;
+            --sidebar: #ffffff;
+            --border: #e6ced6;
+            --border-hover: #cf9eb0;
+            --primary: #be123c;
+            --primary-hover: #9f1239;
+            --primary-soft: #be123c;
+            --accent-bg: rgba(190, 18, 60, 0.09);
+            --text: #241017;
+            --muted: #6e4553;
+            --grade5: #15803d;
+            --grade4: #1d4ed8;
+            --grade3: #b45309;
+            --grade2: #b91c1c;
+            --replaced: #c2410c;
+            --shadow-pop: 0 18px 40px rgba(80, 20, 40, 0.14);
+            --shadow-win: 0 22px 48px rgba(80, 20, 40, 0.12);
+            color-scheme: light;
+        }
+
+        [data-theme="sakura-dark"] {
+            --bg1: #160e18;
+            --bg2: #160e18;
+            --surface: #211524;
+            --surface-2: #2c1d30;
+            --sidebar: #1a101d;
+            --border: #432b49;
+            --border-hover: #63406c;
+            --primary: #db2777;
+            --primary-hover: #be185d;
+            --primary-soft: #f9a8d4;
+            --accent-bg: rgba(219, 39, 119, 0.17);
+            --text: #f9edf4;
+            --muted: #c2a4b9;
+            --grade5: #34d399;
+            --grade4: #60a5fa;
+            --grade3: #fbbf24;
+            --grade2: #fb7185;
+            --replaced: #fb923c;
             color-scheme: dark;
         }
 
         [data-theme="sea"] {
-            --bg1: #0a1e32;
-            --bg2: #051428;
-            --sidebar: #0f2540;
-            --sidebar-rgb: 15, 37, 64;
-            --card: #1c2e4a;
-            --card-rgb: 28, 46, 74;
-            --card-hover: #243a5c;
-            --border: #3d5c85;
-            --border-hover: #5c85b8;
-            --primary: #38bdf8;
-            --primary-rgb: 56, 189, 248;
+            --bg1: #0b1622;
+            --bg2: #0b1622;
+            --surface: #122234;
+            --surface-2: #182e45;
+            --sidebar: #0e1c2b;
+            --border: #274463;
+            --border-hover: #3b6691;
+            --primary: #0ea5e9;
+            --primary-hover: #0284c7;
             --primary-soft: #7dd3fc;
-            --accent-bg: #1a3d5f;
-            --text: #e0f2fe;
-            --muted: #8ecae6;
-            --divider: #234560;
-            --grade5: #4ade80;
+            --accent-bg: rgba(14, 165, 233, 0.16);
+            --text: #edf6fc;
+            --muted: #93b5ce;
+            --grade5: #34d399;
             --grade4: #60a5fa;
             --grade3: #fbbf24;
             --grade2: #f87171;
-            --replaced-bg: #fb923c;
-            --day-pill-bg: #1c2e4a;
-            --day-pill-border: #3d5c85;
-            --shadow: 0 20px 50px rgba(2, 12, 27, 0.55);
-            --fab-bg: linear-gradient(135deg, #38bdf8, #7dd3fc);
-            --fab-icon: #06182c;
+            --replaced: #fb923c;
             color-scheme: dark;
         }
 
         [data-theme="winter"] {
-            --bg1: #141a2c;
-            --bg2: #0a0f1e;
-            --sidebar: #1a2238;
-            --sidebar-rgb: 26, 34, 56;
-            --card: #28324a;
-            --card-rgb: 40, 50, 74;
-            --card-hover: #323e58;
-            --border: #465780;
-            --border-hover: #6b80b0;
-            --primary: #7dd3fc;
-            --primary-rgb: 125, 211, 252;
-            --primary-soft: #a5e4ff;
-            --accent-bg: #283c5e;
-            --text: #e8f4ff;
-            --muted: #a0b8d0;
-            --divider: #2f3e58;
-            --grade5: #4ade80;
+            --bg1: #121722;
+            --bg2: #121722;
+            --surface: #1a2130;
+            --surface-2: #222b3e;
+            --sidebar: #141a26;
+            --border: #303c55;
+            --border-hover: #475778;
+            --primary: #38bdf8;
+            --primary-hover: #0ea5e9;
+            --primary-soft: #bae6fd;
+            --accent-bg: rgba(56, 189, 248, 0.14);
+            --text: #eef5fc;
+            --muted: #97a9c2;
+            --grade5: #34d399;
             --grade4: #60a5fa;
             --grade3: #fbbf24;
             --grade2: #f87171;
-            --replaced-bg: #fb923c;
-            --day-pill-bg: #28324a;
-            --day-pill-border: #465780;
-            --shadow: 0 20px 50px rgba(4, 9, 20, 0.55);
-            --fab-bg: linear-gradient(135deg, #ff7a00 0%, #ff2a2a 33%, #2ecc71 66%, #ffffff 100%);
-            --fab-icon: #1a1128;
+            --replaced: #fb923c;
             color-scheme: dark;
         }
 
         /* =========================================
-           БАЗОВЫЕ СТИЛИ
+           БАЗА
            ========================================= */
         * {
+            box-sizing: border-box;
             margin: 0;
             padding: 0;
-            box-sizing: border-box;
         }
 
         html {
@@ -235,59 +195,51 @@
         }
 
         body {
-            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
-            background: linear-gradient(145deg, var(--bg1) 0%, var(--bg2) 100%);
-            background-attachment: fixed;
+            font-family: var(--font-sans);
+            background: var(--bg1);
             color: var(--text);
-            line-height: 1.6;
+            line-height: 1.55;
             overflow-x: hidden;
-            transition: background 0.35s ease, color 0.25s ease;
-        }
-
-        /* Мягкое свечение в стиле QwizМЭШ */
-        .ambient-glow {
-            position: fixed;
-            inset: 0;
-            pointer-events: none;
-            z-index: 0;
-            background:
-                radial-gradient(600px circle at 12% 18%, rgba(var(--primary-rgb), 0.16), transparent 65%),
-                radial-gradient(520px circle at 88% 12%, rgba(var(--primary-rgb), 0.12), transparent 65%),
-                radial-gradient(680px circle at 50% 85%, rgba(var(--primary-rgb), 0.08), transparent 70%);
+            -webkit-font-smoothing: antialiased;
         }
 
         a {
             color: inherit;
         }
 
+        code {
+            font-family: 'Cascadia Code', Consolas, ui-monospace, monospace;
+            font-size: 0.88em;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            padding: 1px 6px;
+            border-radius: 6px;
+        }
+
+        :focus-visible {
+            outline: 2px solid var(--primary);
+            outline-offset: 2px;
+        }
+
         .container {
-            max-width: 1180px;
+            max-width: 1140px;
             margin: 0 auto;
             padding: 0 24px;
-            position: relative;
-            z-index: 2;
         }
 
         /* =========================================
-           ВЕРХНЯЯ ПАНЕЛЬ (headerBar из QwizМЭШ)
+           ШАПКА (ПЛОТНЫЙ ЧИТАЕМЫЙ ФОН)
            ========================================= */
         .header-bar {
             position: sticky;
             top: 0;
             z-index: 100;
-            background: rgba(var(--sidebar-rgb), 0.86);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
+            background: var(--sidebar);
             border-bottom: 1px solid var(--border);
-            transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
-        }
-
-        .header-bar.scrolled {
-            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.22);
         }
 
         .header-inner {
-            max-width: 1180px;
+            max-width: 1140px;
             margin: 0 auto;
             padding: 12px 24px;
             display: flex;
@@ -297,45 +249,47 @@
         }
 
         .brand-group {
-            display: flex;
+            display: inline-flex;
             align-items: center;
-            gap: 12px;
+            gap: 10px;
             text-decoration: none;
+            flex-shrink: 0;
         }
 
-        .brand-icon {
-            width: 38px;
-            height: 38px;
-            flex-shrink: 0;
-            color: var(--primary);
-            filter: drop-shadow(0 4px 12px rgba(var(--primary-rgb), 0.35));
+        .brand-mark {
+            width: 32px;
+            height: 32px;
+            border-radius: var(--r-sm);
+            background: var(--primary);
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 16px;
+            letter-spacing: -0.04em;
         }
 
         .brand-name {
-            font-size: 20px;
+            font-size: 18px;
             font-weight: 800;
             letter-spacing: -0.02em;
-            color: var(--text);
-        }
-
-        .brand-name span {
-            color: var(--primary-soft);
         }
 
         .version-tag {
-            font-size: 12px;
+            font-size: 11.5px;
             font-weight: 700;
             color: var(--muted);
-            background: var(--accent-bg);
+            background: var(--surface-2);
             border: 1px solid var(--border);
-            padding: 2px 8px;
-            border-radius: 8px;
+            padding: 2px 7px;
+            border-radius: 6px;
         }
 
         .nav-tabs {
             display: flex;
             align-items: center;
-            gap: 6px;
+            gap: 4px;
         }
 
         .nav-tab {
@@ -343,25 +297,24 @@
             color: var(--muted);
             font-size: 14px;
             font-weight: 600;
-            padding: 9px 14px;
-            border-radius: 10px;
+            padding: 8px 12px;
+            border-radius: var(--r-sm);
             white-space: nowrap;
-            transition: background 0.2s ease, color 0.2s ease;
+            transition: background 0.16s ease, color 0.16s ease;
         }
 
-        .nav-tab:hover,
-        .nav-tab.active {
-            background: var(--accent-bg);
-            color: var(--primary-soft);
+        .nav-tab:hover {
+            background: var(--surface-2);
+            color: var(--text);
         }
 
         .header-actions {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
         }
 
-        /* Переключатель тем (как QComboBox в шапке QwizМЭШ) */
+        /* Переключатель тем */
         .theme-picker {
             position: relative;
         }
@@ -370,57 +323,44 @@
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            background: var(--card);
+            background: var(--surface);
             color: var(--text);
             border: 1px solid var(--border);
-            border-radius: 11px;
-            padding: 8px 13px;
+            border-radius: var(--r-sm);
+            padding: 8px 12px;
             font-size: 13px;
             font-weight: 600;
             font-family: inherit;
-            white-space: nowrap;
             cursor: pointer;
-            transition: background 0.2s ease, border-color 0.2s ease;
+            transition: border-color 0.16s ease, background 0.16s ease;
         }
 
         .theme-trigger:hover {
-            background: var(--card-hover);
             border-color: var(--border-hover);
+            background: var(--surface-2);
         }
 
-        .theme-trigger svg,
-        .theme-option svg {
-            width: 16px;
-            height: 16px;
-            color: var(--primary-soft);
+        .theme-dot-sm {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
             flex-shrink: 0;
-        }
-
-        .theme-trigger .chevron {
-            width: 14px;
-            height: 14px;
-            color: var(--muted);
-            transition: transform 0.2s ease;
-        }
-
-        .theme-picker.open .theme-trigger .chevron {
-            transform: rotate(180deg);
         }
 
         .theme-menu {
             position: absolute;
             top: calc(100% + 8px);
             right: 0;
-            min-width: 210px;
-            background: var(--sidebar);
+            min-width: 224px;
+            background: var(--surface);
             border: 1px solid var(--border);
-            border-radius: 14px;
+            border-radius: var(--r-md);
             padding: 6px;
-            box-shadow: var(--shadow);
+            box-shadow: var(--shadow-pop);
             opacity: 0;
             visibility: hidden;
-            transform: translateY(-6px);
-            transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease;
+            transform: translateY(-4px);
+            transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s ease;
             z-index: 200;
         }
 
@@ -434,10 +374,11 @@
             width: 100%;
             display: flex;
             align-items: center;
+            justify-content: space-between;
             gap: 10px;
-            padding: 9px 12px;
+            padding: 9px 11px;
             border: none;
-            border-radius: 10px;
+            border-radius: var(--r-sm);
             background: transparent;
             color: var(--text);
             font-size: 13px;
@@ -445,55 +386,80 @@
             font-family: inherit;
             cursor: pointer;
             text-align: left;
-            transition: background 0.15s ease, color 0.15s ease;
         }
 
-        .theme-option:hover {
-            background: var(--accent-bg);
-        }
-
+        .theme-option:hover,
         .theme-option.active {
             background: var(--accent-bg);
             color: var(--primary-soft);
         }
 
-        .theme-dot {
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-            margin-left: auto;
-            flex-shrink: 0;
-        }
-
+        /* Кнопки */
+        .btn-primary,
+        .btn-secondary,
         .btn-primary-sm {
             display: inline-flex;
             align-items: center;
+            justify-content: center;
             gap: 8px;
+            border-radius: var(--r-sm);
+            font-family: inherit;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background 0.16s ease, border-color 0.16s ease;
+        }
+
+        .btn-primary-sm {
             background: var(--primary);
             color: #ffffff;
-            text-decoration: none;
-            padding: 9px 18px;
-            border-radius: 10px;
-            font-size: 14px;
-            font-weight: 700;
-            transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
-            box-shadow: 0 4px 16px rgba(var(--primary-rgb), 0.32);
+            border: 1px solid transparent;
+            padding: 8px 14px;
+            font-size: 13.5px;
         }
 
         .btn-primary-sm:hover {
-            background: var(--primary-soft);
-            transform: translateY(-1px);
-            box-shadow: 0 6px 20px rgba(var(--primary-rgb), 0.45);
+            background: var(--primary-hover);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #ffffff;
+            border: 1px solid transparent;
+            padding: 12px 22px;
+            font-size: 14.5px;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: var(--surface);
+            color: var(--text);
+            border: 1px solid var(--border);
+            padding: 12px 20px;
+            font-size: 14.5px;
+        }
+
+        .btn-secondary:hover {
+            background: var(--surface-2);
+            border-color: var(--border-hover);
         }
 
         .mobile-menu-btn {
             display: none;
-            background: var(--card);
+            width: 36px;
+            height: 36px;
+            border-radius: var(--r-sm);
+            background: var(--surface);
             border: 1px solid var(--border);
             color: var(--text);
-            width: 38px;
-            height: 38px;
-            border-radius: 10px;
             align-items: center;
             justify-content: center;
             cursor: pointer;
@@ -503,8 +469,8 @@
             display: none;
             flex-direction: column;
             gap: 6px;
-            padding: 12px 24px 18px;
-            border-top: 1px solid var(--divider);
+            padding: 12px 24px 16px;
+            border-top: 1px solid var(--border);
             background: var(--sidebar);
         }
 
@@ -513,206 +479,109 @@
         }
 
         /* =========================================
-           HERO + ИНТЕРАКТИВНЫЙ ПРЕВЬЮ-ИНТЕРФЕЙС QwizМЭШ
+           HERO
            ========================================= */
         .hero {
-            padding: 64px 0 88px;
-            position: relative;
-            z-index: 2;
+            padding: 64px 0 72px;
+            border-bottom: 1px solid var(--border);
         }
 
         .hero-grid {
             display: grid;
-            grid-template-columns: 1.02fr 1.15fr;
+            grid-template-columns: 0.96fr 1.12fr;
             gap: 44px;
             align-items: center;
         }
 
-        .hero-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
+        .hero-meta-top {
+            display: inline-block;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--primary-soft);
             background: var(--accent-bg);
             border: 1px solid var(--border);
-            color: var(--primary-soft);
-            padding: 7px 14px;
-            border-radius: 999px;
-            font-size: 13px;
-            font-weight: 700;
-            margin-bottom: 20px;
-        }
-
-        .hero-pill svg {
-            width: 15px;
-            height: 15px;
+            padding: 4px 11px;
+            border-radius: var(--r-sm);
+            margin-bottom: 18px;
         }
 
         .hero h1 {
-            font-size: clamp(36px, 4.8vw, 56px);
+            font-size: clamp(32px, 4.4vw, 50px);
             font-weight: 800;
-            line-height: 1.08;
+            line-height: 1.1;
             letter-spacing: -0.025em;
-            margin-bottom: 18px;
-            color: var(--text);
-        }
-
-        .hero h1 .accent {
-            color: var(--primary-soft);
+            margin-bottom: 16px;
         }
 
         .hero-lead {
-            font-size: 17px;
+            font-size: 16.5px;
             color: var(--muted);
-            margin-bottom: 28px;
-            max-width: 520px;
+            margin-bottom: 26px;
+            max-width: 490px;
         }
 
         .hero-actions {
             display: flex;
             flex-wrap: wrap;
-            gap: 12px;
-            margin-bottom: 28px;
-        }
-
-        .btn-primary {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
             gap: 10px;
-            background: var(--primary);
-            color: #ffffff;
-            text-decoration: none;
-            padding: 14px 26px;
-            border-radius: 12px;
-            font-size: 15px;
-            font-weight: 700;
-            transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
-            box-shadow: 0 10px 26px rgba(var(--primary-rgb), 0.35);
+            margin-bottom: 22px;
         }
 
-        .btn-primary:hover {
-            background: var(--primary-soft);
-            transform: translateY(-2px);
-            box-shadow: 0 14px 32px rgba(var(--primary-rgb), 0.45);
-        }
-
-        .btn-secondary {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            background: var(--card);
-            color: var(--text);
-            text-decoration: none;
-            padding: 14px 24px;
-            border-radius: 12px;
-            border: 1px solid var(--border);
-            font-size: 15px;
-            font-weight: 600;
-            transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
-        }
-
-        .btn-secondary:hover {
-            background: var(--card-hover);
-            border-color: var(--border-hover);
-            transform: translateY(-2px);
-        }
-
-        .hero-meta {
+        .hero-facts {
             display: flex;
             flex-wrap: wrap;
-            gap: 18px;
+            gap: 10px 20px;
             font-size: 13px;
             color: var(--muted);
+            font-weight: 600;
         }
 
-        .hero-meta span {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .hero-meta svg {
-            width: 15px;
-            height: 15px;
-            color: var(--primary-soft);
-        }
-
-        /* =========================================
-           ОКНО ПРИЛОЖЕНИЯ QwizМЭШ (LIVE PREVIEW)
-           ========================================= */
+        /* Макет окна приложения */
         .app-window {
-            background: linear-gradient(160deg, var(--bg1), var(--bg2));
+            background: var(--surface);
             border: 1px solid var(--border);
-            border-radius: 20px;
+            border-radius: var(--r-lg);
             overflow: hidden;
-            box-shadow: var(--shadow);
-            position: relative;
-            transition: border-color 0.25s ease;
-        }
-
-        .app-window:hover {
-            border-color: var(--border-hover);
+            box-shadow: var(--shadow-win);
         }
 
         .app-topbar {
             background: var(--sidebar);
             border-bottom: 1px solid var(--border);
-            padding: 10px 16px;
+            padding: 10px 14px;
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 10px;
         }
 
-        .app-topbar-left {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .app-mini-logo {
+        .app-brand {
             display: inline-flex;
             align-items: center;
-            gap: 6px;
+            gap: 8px;
+            font-size: 13.5px;
             font-weight: 800;
-            font-size: 14px;
-            color: var(--text);
-        }
-
-        .app-mini-logo svg {
-            width: 24px;
-            height: 24px;
-            color: var(--primary);
-        }
-
-        .app-mini-ver {
-            font-size: 11px;
-            color: var(--muted);
-            font-weight: 600;
         }
 
         .app-tabs {
-            display: flex;
+            display: inline-flex;
             gap: 4px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 3px;
+            border-radius: var(--r-sm);
         }
 
         .app-tab-btn {
+            border: none;
             background: transparent;
             color: var(--muted);
-            border: none;
-            border-radius: 8px;
-            padding: 6px 12px;
+            font-family: inherit;
             font-size: 12px;
             font-weight: 700;
-            font-family: inherit;
+            padding: 5px 10px;
+            border-radius: 6px;
             cursor: pointer;
-            transition: background 0.15s ease, color 0.15s ease;
-        }
-
-        .app-tab-btn:hover {
-            background: var(--accent-bg);
-            color: var(--text);
         }
 
         .app-tab-btn.active {
@@ -720,39 +589,20 @@
             color: var(--primary-soft);
         }
 
-        .app-user-btn {
-            width: 30px;
-            height: 30px;
-            border-radius: 9px;
-            background: var(--card);
-            border: 1px solid var(--border);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--text);
-        }
-
-        .app-user-btn svg {
-            width: 15px;
-            height: 15px;
-        }
-
         .app-body {
-            padding: 18px;
-            min-height: 390px;
-            position: relative;
+            padding: 16px;
+            min-height: 360px;
         }
 
         .app-view {
             display: none;
-            animation: fadeSoft 0.25s ease;
         }
 
         .app-view.active {
             display: block;
         }
 
-        .app-section-head {
+        .app-head-row {
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -760,137 +610,59 @@
             margin-bottom: 12px;
         }
 
-        .app-section-head h3 {
-            font-size: 18px;
+        .app-head-row h3 {
+            font-size: 16px;
             font-weight: 800;
-            color: var(--text);
-        }
-
-        .summary-btn-mock {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            background: var(--accent-bg);
-            color: var(--primary-soft);
-            border: 1px dashed var(--border-hover);
-            border-radius: 10px;
-            padding: 6px 12px;
-            font-size: 12px;
-            font-weight: 700;
-            cursor: pointer;
-            font-family: inherit;
-            transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
-        }
-
-        .summary-btn-mock:hover {
-            background: var(--primary);
-            color: #ffffff;
-            border-style: solid;
-            border-color: var(--primary);
-        }
-
-        .summary-btn-mock svg {
-            width: 14px;
-            height: 14px;
         }
 
         .day-pills {
             display: flex;
             gap: 6px;
             overflow-x: auto;
-            padding-bottom: 12px;
-            margin-bottom: 10px;
+            margin-bottom: 12px;
+            padding-bottom: 2px;
         }
 
         .day-pill {
-            background: var(--day-pill-bg);
-            border: 1px solid var(--day-pill-border);
+            background: var(--surface-2);
+            border: 1px solid var(--border);
             color: var(--muted);
-            padding: 5px 11px;
-            border-radius: 9px;
-            font-size: 12px;
-            font-weight: 600;
+            font-size: 11.5px;
+            font-weight: 700;
+            padding: 5px 10px;
+            border-radius: var(--r-sm);
             white-space: nowrap;
         }
 
         .day-pill.active {
-            background: var(--accent-bg);
+            background: var(--primary);
             border-color: var(--primary);
-            color: var(--text);
-            font-weight: 700;
+            color: #ffffff;
         }
 
-        .lesson-card {
-            background: var(--card);
+        .lesson-row {
+            background: var(--surface-2);
             border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 12px 14px;
-            margin-bottom: 10px;
-            transition: background 0.2s ease, border-color 0.2s ease;
+            border-radius: var(--r-md);
+            padding: 11px 13px;
+            margin-bottom: 8px;
         }
 
-        .lesson-card:hover {
-            background: var(--card-hover);
-            border-color: var(--border-hover);
-        }
-
-        .lesson-top {
+        .lesson-row-top {
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 8px;
-            margin-bottom: 4px;
-        }
-
-        .lesson-time {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 12px;
-            font-weight: 700;
-            color: var(--primary-soft);
-        }
-
-        .badge-replaced {
-            background: var(--replaced-bg);
-            color: #ffffff;
-            font-size: 10px;
-            font-weight: 800;
-            padding: 2px 7px;
-            border-radius: 6px;
-            letter-spacing: 0.03em;
-        }
-
-        .lesson-right {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 12px;
+            font-size: 11.5px;
             color: var(--muted);
+            font-weight: 700;
+            margin-bottom: 3px;
         }
-
-        .grade-chip {
-            min-width: 24px;
-            height: 24px;
-            padding: 0 7px;
-            border-radius: 7px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 12px;
-            font-weight: 800;
-            color: #ffffff;
-        }
-
-        .grade-5 { background: var(--grade5); color: #052e16; }
-        .grade-4 { background: var(--grade4); color: #082f49; }
-        .grade-3 { background: var(--grade3); color: #451a03; }
 
         .lesson-title {
-            font-size: 15px;
+            font-size: 14.5px;
             font-weight: 700;
-            color: var(--text);
-            margin-bottom: 4px;
+            margin-bottom: 2px;
         }
 
         .lesson-hw {
@@ -898,327 +670,204 @@
             color: var(--muted);
         }
 
-        .cdz-btn-mock {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            margin-top: 8px;
-            background: var(--accent-bg);
-            color: var(--primary-soft);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            padding: 5px 11px;
-            font-size: 12px;
-            font-weight: 600;
-        }
-
-        .cdz-btn-mock svg {
-            width: 13px;
-            height: 13px;
-        }
-
-        .break-row {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 11.5px;
-            color: var(--muted);
-            margin: 4px 0 10px 6px;
-        }
-
-        .break-row svg {
-            width: 12px;
-            height: 12px;
-        }
-
-        /* Вкладка Оценки внутри превью */
-        .marks-list {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .mark-subject-card {
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 12px 14px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-        }
-
-        .mark-subject-info h4 {
-            font-size: 14.5px;
-            font-weight: 700;
-            margin-bottom: 6px;
-        }
-
-        .mark-chips {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 6px;
-        }
-
-        .mark-pill {
-            background: var(--accent-bg);
-            border: 1px solid var(--border);
-            color: var(--text);
-            font-size: 12px;
-            font-weight: 800;
-            width: 26px;
-            height: 26px;
-            border-radius: 8px;
+        .grade-chip {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-        }
-
-        .mark-avg {
-            text-align: right;
-            flex-shrink: 0;
-        }
-
-        .mark-avg-val {
-            font-size: 20px;
+            min-width: 22px;
+            height: 22px;
+            padding: 0 6px;
+            border-radius: 6px;
+            font-size: 12px;
             font-weight: 800;
-            line-height: 1.1;
+            color: #ffffff;
         }
 
-        .mark-avg-trend {
-            font-size: 11px;
+        .grade-5 { background: var(--grade5); color: #052e16; }
+        .grade-4 { background: var(--grade4); color: #ffffff; }
+
+        .badge-repl {
+            background: var(--replaced);
+            color: #ffffff;
+            font-size: 10px;
+            font-weight: 800;
+            padding: 1px 6px;
+            border-radius: 5px;
+            margin-left: 6px;
+        }
+
+        .marks-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12.5px;
+        }
+
+        .marks-table th,
+        .marks-table td {
+            padding: 9px 8px;
+            border-bottom: 1px solid var(--border);
+            text-align: left;
+        }
+
+        .marks-table th {
+            color: var(--muted);
             font-weight: 700;
-            color: var(--grade5);
+            font-size: 11.5px;
         }
 
-        /* Вкладка ИИ внутри превью */
-        .mini-ai-box {
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 14px;
+        .marks-table td.num,
+        .marks-table th.num {
+            text-align: center;
+        }
+
+        .chat-box {
             display: flex;
             flex-direction: column;
-            gap: 10px;
+            gap: 8px;
         }
 
-        .mini-ai-msg {
-            padding: 10px 13px;
-            border-radius: 12px;
-            font-size: 13px;
-            line-height: 1.45;
+        .chat-msg {
+            padding: 10px 12px;
+            border-radius: var(--r-md);
+            font-size: 12.5px;
+            line-height: 1.5;
             max-width: 88%;
         }
 
-        .mini-ai-msg.user {
+        .chat-msg.user {
+            align-self: flex-end;
             background: var(--primary);
             color: #ffffff;
-            align-self: flex-end;
-            border-bottom-right-radius: 4px;
         }
 
-        .mini-ai-msg.bot {
-            background: var(--accent-bg);
+        .chat-msg.ai {
+            align-self: flex-start;
+            background: var(--surface-2);
             border: 1px solid var(--border);
             color: var(--text);
-            align-self: flex-start;
-            border-bottom-left-radius: 4px;
-        }
-
-        /* Плавающая кнопка ИИ (FAB как в QwizМЭШ) */
-        .app-fab {
-            position: absolute;
-            right: 16px;
-            bottom: 16px;
-            width: 44px;
-            height: 44px;
-            border-radius: 50%;
-            background: var(--fab-bg);
-            color: var(--fab-icon);
-            border: none;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 8px 22px rgba(var(--primary-rgb), 0.45);
-            cursor: pointer;
-            transition: transform 0.2s ease;
-        }
-
-        .app-fab:hover {
-            transform: scale(1.08);
-        }
-
-        .app-fab svg {
-            width: 20px;
-            height: 20px;
         }
 
         /* =========================================
            ОБЩИЕ СЕКЦИИ
            ========================================= */
         section {
-            padding: 84px 0;
-            position: relative;
-            z-index: 2;
+            padding: 72px 0;
+            border-bottom: 1px solid var(--border);
         }
 
         .section-head {
-            text-align: center;
-            max-width: 640px;
-            margin: 0 auto 48px;
+            max-width: 660px;
+            margin-bottom: 36px;
         }
 
-        .section-kicker {
-            display: inline-block;
+        .section-label {
             font-size: 12px;
             font-weight: 800;
             text-transform: uppercase;
             letter-spacing: 0.08em;
             color: var(--primary-soft);
-            background: var(--accent-bg);
-            border: 1px solid var(--border);
-            padding: 5px 12px;
-            border-radius: 999px;
-            margin-bottom: 14px;
+            margin-bottom: 8px;
         }
 
         .section-head h2 {
-            font-size: clamp(28px, 3.6vw, 40px);
+            font-size: clamp(24px, 3.2vw, 34px);
             font-weight: 800;
             letter-spacing: -0.02em;
-            margin-bottom: 12px;
-            color: var(--text);
+            line-height: 1.18;
+            margin-bottom: 10px;
         }
 
         .section-head p {
             color: var(--muted);
-            font-size: 16px;
-        }
-
-        .fade-in {
-            opacity: 0;
-            transform: translateY(24px);
-            transition: opacity 0.6s ease, transform 0.6s ease;
-        }
-
-        .fade-in.visible {
-            opacity: 1;
-            transform: translateY(0);
+            font-size: 15.5px;
         }
 
         /* =========================================
-           ФУНКЦИИ (КАРТОЧКИ В СТИЛЕ QwizМЭШ)
+           ВОЗМОЖНОСТИ (ГЛАВНОЕ + КОМПАКТНЫЙ СПИСОК)
            ========================================= */
-        .features-grid {
+        .features-split {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 20px;
+            grid-template-columns: 1.05fr 1fr;
+            gap: 24px;
+            align-items: start;
         }
 
-        .feature-card {
-            background: rgba(var(--card-rgb), 0.9);
+        .feature-lead {
+            background: var(--surface);
             border: 1px solid var(--border);
-            border-radius: 18px;
-            padding: 26px;
-            transition: transform 0.25s ease, background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+            border-radius: var(--r-lg);
+            padding: 28px;
         }
 
-        .feature-card:hover {
-            transform: translateY(-4px);
-            background: var(--card-hover);
-            border-color: var(--border-hover);
-            box-shadow: var(--shadow);
+        .feature-lead h3 {
+            font-size: 22px;
+            font-weight: 800;
+            margin-bottom: 10px;
         }
 
-        .feature-icon {
-            width: 46px;
-            height: 46px;
-            border-radius: 12px;
-            background: var(--accent-bg);
-            border: 1px solid var(--border);
-            color: var(--primary-soft);
-            display: flex;
-            align-items: center;
-            justify-content: center;
+        .feature-lead p {
+            color: var(--muted);
+            font-size: 15px;
             margin-bottom: 18px;
         }
 
-        .feature-icon svg {
-            width: 22px;
-            height: 22px;
+        .feature-spec-list {
+            display: flex;
+            flex-direction: column;
+            border-top: 1px solid var(--border);
         }
 
-        .feature-card h3 {
-            font-size: 18px;
-            font-weight: 700;
-            margin-bottom: 8px;
-            color: var(--text);
+        .feature-spec-row {
+            padding: 16px 4px;
+            border-bottom: 1px solid var(--border);
+            display: grid;
+            grid-template-columns: 180px 1fr;
+            gap: 16px;
+            align-items: baseline;
         }
 
-        .feature-card p {
+        .feature-spec-row strong {
             font-size: 14.5px;
-            color: var(--muted);
-            line-height: 1.6;
+            font-weight: 800;
         }
 
-        /* =========================================
-           ПОЛОСА ТЕМ ОФОРМЛЕНИЯ
-           ========================================= */
+        .feature-spec-row span {
+            font-size: 14px;
+            color: var(--muted);
+        }
+
         .themes-strip {
             margin-top: 28px;
-            background: rgba(var(--card-rgb), 0.85);
-            border: 1px solid var(--border);
-            border-radius: 18px;
-            padding: 20px 24px;
             display: flex;
             align-items: center;
             justify-content: space-between;
             flex-wrap: wrap;
-            gap: 16px;
-        }
-
-        .themes-strip-text h4 {
-            font-size: 16px;
-            font-weight: 700;
-            margin-bottom: 2px;
-        }
-
-        .themes-strip-text p {
-            font-size: 13.5px;
-            color: var(--muted);
+            gap: 14px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--r-md);
+            padding: 16px 18px;
         }
 
         .theme-pills {
             display: flex;
             flex-wrap: wrap;
-            gap: 8px;
+            gap: 6px;
         }
 
         .theme-pill-btn {
             display: inline-flex;
             align-items: center;
             gap: 7px;
-            background: var(--sidebar);
-            color: var(--muted);
+            background: var(--surface-2);
+            color: var(--text);
             border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 8px 13px;
-            font-size: 13px;
+            border-radius: var(--r-sm);
+            padding: 7px 11px;
+            font-size: 12.5px;
             font-weight: 600;
             font-family: inherit;
             cursor: pointer;
-            transition: all 0.2s ease;
-        }
-
-        .theme-pill-btn svg {
-            width: 15px;
-            height: 15px;
-        }
-
-        .theme-pill-btn:hover {
-            border-color: var(--border-hover);
-            color: var(--text);
         }
 
         .theme-pill-btn.active {
@@ -1228,76 +877,47 @@
         }
 
         /* =========================================
-           СКРИНШОТЫ (СБАЛАНСИРОВАННАЯ СЕТКА + LIGHTBOX)
+           СКРИНШОТЫ
            ========================================= */
-        .screenshots-layout {
+        .shots-grid {
             display: grid;
-            grid-template-columns: 1.65fr 1fr;
-            gap: 24px;
-            align-items: stretch;
+            grid-template-columns: 1.55fr 1fr;
+            gap: 20px;
         }
 
         .shot-card {
-            background: rgba(var(--card-rgb), 0.9);
+            background: var(--surface);
             border: 1px solid var(--border);
-            border-radius: 20px;
-            padding: 16px;
+            border-radius: var(--r-lg);
+            padding: 14px;
             display: flex;
             flex-direction: column;
-            gap: 14px;
-            transition: border-color 0.25s ease, transform 0.25s ease;
+            gap: 10px;
         }
 
-        .shot-card:hover {
-            border-color: var(--border-hover);
-            transform: translateY(-3px);
-        }
-
-        .shot-frame {
-            border-radius: 14px;
-            overflow: hidden;
+        .shot-btn {
             border: 1px solid var(--border);
+            border-radius: var(--r-md);
+            overflow: hidden;
             background: var(--sidebar);
-            flex: 1;
+            padding: 6px;
+            cursor: zoom-in;
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 8px;
-            cursor: zoom-in;
         }
 
-        .shot-frame img {
+        .shot-btn img {
             width: 100%;
-            height: auto;
-            max-height: 430px;
+            max-height: 410px;
             object-fit: contain;
-            border-radius: 10px;
+            border-radius: var(--r-sm);
             display: block;
-            transition: transform 0.35s ease;
-        }
-
-        .shot-frame.portrait img {
-            max-height: 430px;
-            width: auto;
-            max-width: 100%;
-            object-fit: contain;
-        }
-
-        .shot-frame:hover img {
-            transform: scale(1.02);
-        }
-
-        .shot-caption {
-            display: flex;
-            flex-direction: column;
-            align-items: flex-start;
-            gap: 3px;
-            padding: 0 4px;
         }
 
         .shot-caption strong {
-            font-size: 15px;
-            color: var(--text);
+            display: block;
+            font-size: 14.5px;
         }
 
         .shot-caption span {
@@ -1306,406 +926,231 @@
         }
 
         /* =========================================
-           ИИ-ПОМОЩНИК (ПАНЕЛЬ КАК В ПРИЛОЖЕНИИ)
+           LIQUID GLASS И КАТАЛОГ QWIZTHEMES
            ========================================= */
-        .ai-grid {
+        .lg-layout {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 44px;
-            align-items: center;
+            gap: 24px;
+            align-items: start;
         }
 
-        .ai-points {
-            list-style: none;
-            display: flex;
-            flex-direction: column;
-            gap: 14px;
-            margin-top: 24px;
-        }
-
-        .ai-points li {
-            display: flex;
-            align-items: flex-start;
-            gap: 12px;
-            background: rgba(var(--card-rgb), 0.75);
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 14px 16px;
-            font-size: 14.5px;
-            color: var(--text);
-        }
-
-        .ai-points .pt-icon {
-            width: 30px;
-            height: 30px;
-            border-radius: 9px;
-            background: var(--accent-bg);
-            color: var(--primary-soft);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-        }
-
-        .ai-points .pt-icon svg {
-            width: 16px;
-            height: 16px;
-        }
-
-        .ai-points small {
-            display: block;
-            color: var(--muted);
-            font-size: 13px;
-            margin-top: 2px;
-        }
-
-        .ai-panel {
-            background: var(--sidebar);
-            border: 1px solid var(--border);
-            border-radius: 20px;
-            padding: 18px;
-            box-shadow: var(--shadow);
-            max-width: 440px;
-            width: 100%;
-            margin-left: auto;
-        }
-
-        .ai-panel-head {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 14px;
-        }
-
-        .ai-panel-head strong {
-            font-size: 17px;
-            font-weight: 800;
-            color: var(--text);
-        }
-
-        .ai-panel-close {
-            width: 28px;
-            height: 28px;
-            border-radius: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--muted);
-        }
-
-        .ai-panel-close svg {
-            width: 16px;
-            height: 16px;
-        }
-
-        .ai-panel-chat {
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 14px;
-            min-height: 250px;
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-            margin-bottom: 12px;
-        }
-
-        .chat-bubble {
-            padding: 11px 14px;
-            border-radius: 12px;
-            font-size: 13.5px;
-            line-height: 1.5;
-            max-width: 86%;
-        }
-
-        .chat-bubble.user {
-            background: var(--primary);
-            color: #ffffff;
-            align-self: flex-end;
-            border-bottom-right-radius: 4px;
-        }
-
-        .chat-bubble.ai {
-            background: var(--accent-bg);
-            border: 1px solid var(--border);
-            color: var(--text);
-            align-self: flex-start;
-            border-bottom-left-radius: 4px;
-        }
-
-        .ai-panel-input {
-            display: flex;
-            gap: 8px;
-        }
-
-        .ai-input-fake {
-            flex: 1;
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 11px;
-            padding: 10px 14px;
-            font-size: 13.5px;
-            color: var(--muted);
-        }
-
-        .ai-send-fake {
-            width: 42px;
-            height: 42px;
-            border-radius: 11px;
-            background: var(--primary);
-            color: #ffffff;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-        }
-
-        .ai-send-fake svg {
-            width: 18px;
-            height: 18px;
-        }
-
-        /* =========================================
-           QWIZTHEMES & LIQUID GLASS DEMO SECTION
-           ========================================= */
-        .lg-showcase-grid {
-            display: grid;
-            grid-template-columns: 1.05fr 0.95fr;
-            gap: 28px;
-            align-items: stretch;
-        }
-
-        .lg-demo-stage {
+        .lg-stage {
             position: relative;
-            min-height: 410px;
-            border-radius: 24px;
+            min-height: 330px;
+            border-radius: var(--r-lg);
             overflow: hidden;
             border: 1px solid var(--border);
             background:
-                radial-gradient(240px circle at 18% 25%, rgba(236, 72, 153, 0.55), transparent 60%),
-                radial-gradient(260px circle at 82% 30%, rgba(56, 189, 248, 0.55), transparent 62%),
-                radial-gradient(280px circle at 52% 82%, rgba(139, 92, 246, 0.55), transparent 62%),
-                linear-gradient(135deg, #0b162c 0%, #1c0c2b 50%, #091d34 100%);
+                repeating-linear-gradient(
+                    -28deg,
+                    rgba(255, 255, 255, 0.05) 0px,
+                    rgba(255, 255, 255, 0.05) 14px,
+                    transparent 14px,
+                    transparent 36px
+                ),
+                linear-gradient(135deg, #0d233a 0%, #163a5c 52%, #0c2233 100%);
             padding: 22px;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            box-shadow: var(--shadow);
+            gap: 18px;
         }
 
-        .lg-demo-orbs {
-            position: absolute;
-            inset: 0;
-            pointer-events: none;
-            overflow: hidden;
+        .lg-pane {
+            border-radius: var(--r-md);
+            padding: 18px;
+            color: #f8fafc;
+            background: rgba(12, 20, 32, var(--demo-alpha, 0.48));
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            backdrop-filter: url(#site-lg-lens) saturate(1.55);
+            -webkit-backdrop-filter: blur(4px) saturate(1.55);
         }
 
-        .lg-orb {
-            position: absolute;
-            border-radius: 50%;
-            filter: blur(2px);
-            animation: floatOrb 8s ease-in-out infinite alternate;
-        }
-
-        .lg-orb.o1 { width: 150px; height: 150px; background: radial-gradient(circle, #f472b6, #e11d48 70%, transparent); top: 12%; left: 10%; opacity: 0.78; }
-        .lg-orb.o2 { width: 190px; height: 190px; background: radial-gradient(circle, #38bdf8, #0284c7 70%, transparent); top: 44%; right: 8%; opacity: 0.72; animation-delay: -3s; }
-        .lg-orb.o3 { width: 120px; height: 120px; background: radial-gradient(circle, #fde047, #f97316 72%, transparent); bottom: 10%; left: 32%; opacity: 0.62; animation-delay: -5s; }
-
-        @keyframes floatOrb {
-            from { transform: translate(0px, 0px) scale(1); }
-            to { transform: translate(22px, -18px) scale(1.1); }
-        }
-
-        .lg-demo-stripes {
-            position: absolute;
-            inset: -40px;
-            background: repeating-linear-gradient(
-                -24deg,
-                rgba(255, 255, 255, 0.08) 0px,
-                rgba(255, 255, 255, 0.08) 12px,
-                transparent 12px,
-                transparent 42px
-            );
-            pointer-events: none;
-        }
-
-        .lg-demo-pane {
-            position: relative;
-            z-index: 2;
-            border-radius: 22px;
-            padding: 18px 20px;
-            color: #ffffff;
-            background: rgba(255, 255, 255, var(--demo-alpha, 0.09));
-            border: 1px solid rgba(255, 255, 255, 0.36);
-            box-shadow: 0 18px 46px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.45);
-            backdrop-filter: url(#site-lg-lens) saturate(1.65) brightness(1.08);
-            -webkit-backdrop-filter: blur(2px) saturate(1.65);
-            transition: transform 0.2s ease, border-color 0.2s ease;
-        }
-
-        .lg-demo-dock {
-            position: relative;
-            z-index: 3;
+        .lg-dock {
             align-self: center;
             display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 6px 8px;
-            border-radius: 20px;
-            background: rgba(255, 255, 255, var(--demo-alpha, 0.09));
-            border: 1px solid rgba(255, 255, 255, 0.42);
-            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.5);
-            backdrop-filter: url(#site-lg-lens) saturate(1.7);
-            -webkit-backdrop-filter: blur(3px) saturate(1.7);
+            gap: 4px;
+            padding: 5px;
+            border-radius: var(--r-md);
+            background: rgba(12, 20, 32, 0.62);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            backdrop-filter: url(#site-lg-lens) saturate(1.5);
+            -webkit-backdrop-filter: blur(4px) saturate(1.5);
         }
 
-        .lg-demo-dock button {
+        .lg-dock button {
             border: none;
             background: transparent;
-            color: rgba(255, 255, 255, 0.78);
+            color: rgba(241, 245, 249, 0.8);
             font-family: inherit;
             font-size: 12.5px;
             font-weight: 700;
-            padding: 7px 13px;
-            border-radius: 13px;
+            padding: 7px 12px;
+            border-radius: var(--r-sm);
             cursor: pointer;
-            transition: background 0.18s ease, color 0.18s ease;
         }
 
-        .lg-demo-dock button.active {
-            background: rgba(255, 255, 255, 0.26);
+        .lg-dock button.active {
+            background: rgba(255, 255, 255, 0.22);
             color: #ffffff;
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
         }
 
-        .lg-controls-row {
-            margin-top: 14px;
+        .lg-controls {
+            margin-top: 12px;
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: repeat(2, 1fr);
             gap: 12px;
-            background: rgba(var(--card-rgb), 0.9);
+            background: var(--surface);
             border: 1px solid var(--border);
-            border-radius: 16px;
-            padding: 14px 16px;
+            border-radius: var(--r-md);
+            padding: 14px;
         }
 
-        .lg-controls-row label {
-            display: flex;
-            flex-direction: column;
-            gap: 5px;
+        .lg-controls label {
             font-size: 12px;
             font-weight: 700;
             color: var(--muted);
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
         }
 
-        .lg-controls-row input[type="range"] {
-            width: 100%;
+        .lg-controls input[type="range"] {
             accent-color: var(--primary);
         }
 
         .store-grid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
-            gap: 12px;
+            gap: 10px;
         }
 
-        .store-theme-card {
-            background: rgba(var(--card-rgb), 0.9);
+        .store-card {
+            background: var(--surface);
             border: 1px solid var(--border);
-            border-radius: 16px;
-            padding: 15px 16px;
+            border-radius: var(--r-md);
+            padding: 14px;
             display: flex;
             flex-direction: column;
-            gap: 8px;
-            transition: border-color 0.2s ease, transform 0.2s ease;
+            gap: 6px;
         }
 
-        .store-theme-card:hover {
-            border-color: var(--border-hover);
-            transform: translateY(-2px);
+        .store-card-head {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .store-card strong {
+            font-size: 14px;
+        }
+
+        .store-author {
+            font-size: 11.5px;
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        .store-desc {
+            font-size: 12.5px;
+            color: var(--muted);
+            line-height: 1.45;
         }
 
         .store-swatches {
             display: flex;
-            gap: 6px;
-            align-items: center;
+            gap: 5px;
+            margin-top: 2px;
         }
 
         .store-swatch {
-            width: 18px;
-            height: 18px;
-            border-radius: 6px;
+            width: 16px;
+            height: 16px;
+            border-radius: 5px;
             border: 1px solid var(--border);
+        }
+
+        /* Скелетоны загрузки */
+        .skeleton {
+            background: var(--surface-2);
+            border-radius: var(--r-sm);
+            height: 16px;
+            animation: skelPulse 1.4s ease-in-out infinite;
+        }
+
+        @keyframes skelPulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 0.9; }
         }
 
         /* =========================================
-           WEB QWIZACCOUNT MANAGER
+           ВЕБ-МЕНЕДЖЕР QWIZАККАУНТА
            ========================================= */
-        .acct-shell {
-            max-width: 820px;
-            margin: 0 auto;
-            background: rgba(var(--card-rgb), 0.92);
+        .acct-box {
+            max-width: 780px;
+            background: var(--surface);
             border: 1px solid var(--border);
-            border-radius: 24px;
-            padding: 28px;
-            box-shadow: var(--shadow);
+            border-radius: var(--r-lg);
+            padding: 24px;
         }
 
-        .acct-status-bar {
+        .acct-status {
             display: flex;
             align-items: center;
             justify-content: space-between;
             flex-wrap: wrap;
-            gap: 12px;
-            background: var(--sidebar);
+            gap: 10px;
+            background: var(--surface-2);
             border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 12px 16px;
-            margin-bottom: 18px;
+            border-radius: var(--r-md);
+            padding: 11px 14px;
             font-size: 13.5px;
+            margin-bottom: 16px;
         }
 
         .status-dot {
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
             display: inline-block;
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
             margin-right: 8px;
         }
 
         .acct-tabs {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
-            gap: 8px;
-            background: var(--sidebar);
+            gap: 6px;
+            background: var(--surface-2);
             border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 5px;
-            margin-bottom: 18px;
+            border-radius: var(--r-md);
+            padding: 4px;
+            margin-bottom: 16px;
         }
 
-        .acct-tab-btn {
+        .acct-tab {
             border: none;
             background: transparent;
             color: var(--muted);
-            padding: 10px 12px;
-            border-radius: 10px;
-            font-size: 13.5px;
+            padding: 9px 10px;
+            border-radius: var(--r-sm);
+            font-size: 13px;
             font-weight: 700;
             font-family: inherit;
             cursor: pointer;
-            transition: background 0.18s ease, color 0.18s ease;
         }
 
-        .acct-tab-btn.active {
-            background: var(--accent-bg);
-            color: var(--primary-soft);
+        .acct-tab.active {
+            background: var(--surface);
+            color: var(--text);
+            border: 1px solid var(--border);
         }
 
         .acct-form {
             display: flex;
             flex-direction: column;
-            gap: 12px;
+            gap: 10px;
         }
 
         .acct-input {
@@ -1713,40 +1158,38 @@
             background: var(--sidebar);
             color: var(--text);
             border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 12px 14px;
+            border-radius: var(--r-sm);
+            padding: 11px 13px;
             font-size: 14px;
             font-family: inherit;
-            outline: none;
         }
 
-        .acct-input:focus {
-            border-color: var(--primary);
-        }
-
-        .acct-profile-card {
-            background: var(--sidebar);
+        .acct-profile {
+            background: var(--surface-2);
             border: 1px solid var(--border);
-            border-radius: 16px;
-            padding: 20px;
+            border-radius: var(--r-md);
+            padding: 16px;
             display: flex;
             align-items: center;
             justify-content: space-between;
             flex-wrap: wrap;
-            gap: 16px;
-            margin-bottom: 16px;
+            gap: 14px;
+            margin-bottom: 14px;
         }
 
         .acct-avatar {
-            width: 68px;
-            height: 68px;
+            width: 58px;
+            height: 58px;
             border-radius: 50%;
+            border: 1px solid var(--border);
             background: var(--accent-bg);
-            border: 2px solid var(--primary);
             overflow: hidden;
             display: flex;
             align-items: center;
             justify-content: center;
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--primary-soft);
             flex-shrink: 0;
         }
 
@@ -1760,115 +1203,79 @@
            FAQ
            ========================================= */
         .faq-list {
-            max-width: 820px;
-            margin: 0 auto;
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
+            max-width: 780px;
+            border-top: 1px solid var(--border);
         }
 
         .faq-item {
-            background: rgba(var(--card-rgb), 0.9);
-            border: 1px solid var(--border);
-            border-radius: 16px;
-            overflow: hidden;
-            transition: border-color 0.2s ease;
+            border-bottom: 1px solid var(--border);
         }
 
-        .faq-item:hover {
-            border-color: var(--border-hover);
-        }
-
-        .faq-question {
+        .faq-q {
             width: 100%;
             background: transparent;
             border: none;
             color: var(--text);
-            padding: 20px 24px;
+            padding: 18px 2px;
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 16px;
-            font-size: 16px;
+            font-size: 15.5px;
             font-weight: 700;
             font-family: inherit;
             text-align: left;
             cursor: pointer;
         }
 
-        .faq-plus {
-            width: 28px;
-            height: 28px;
-            border-radius: 8px;
-            background: var(--accent-bg);
-            color: var(--primary-soft);
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
+        .faq-toggle {
             font-size: 18px;
-            font-weight: 700;
-            flex-shrink: 0;
-            transition: transform 0.25s ease, background 0.25s ease, color 0.25s ease;
-        }
-
-        .faq-item.active .faq-plus {
-            transform: rotate(45deg);
-            background: var(--primary);
-            color: #ffffff;
-        }
-
-        .faq-answer {
-            max-height: 0;
-            overflow: hidden;
-            padding: 0 24px;
             color: var(--muted);
-            font-size: 14.5px;
-            transition: max-height 0.35s ease, padding 0.35s ease;
+            font-weight: 600;
+            flex-shrink: 0;
         }
 
-        .faq-item.active .faq-answer {
-            max-height: 260px;
-            padding: 0 24px 20px;
+        .faq-a {
+            display: none;
+            padding: 0 2px 18px;
+            font-size: 14.5px;
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        .faq-item.open .faq-a {
+            display: block;
         }
 
         /* =========================================
-           CTA + FOOTER
+           ПОДВАЛ И МОДАЛКИ
            ========================================= */
-        .cta-box {
-            background: rgba(var(--card-rgb), 0.92);
-            border: 1px solid var(--border);
-            border-radius: 24px;
-            padding: 44px 32px;
-            text-align: center;
-            box-shadow: var(--shadow);
-        }
-
-        .cta-box h2 {
-            font-size: clamp(26px, 3.2vw, 36px);
-            font-weight: 800;
-            margin-bottom: 12px;
-        }
-
-        .cta-box p {
-            color: var(--muted);
-            max-width: 540px;
-            margin: 0 auto 26px;
-            font-size: 16px;
-        }
-
-        .cta-actions {
+        .cta-row {
             display: flex;
-            justify-content: center;
+            align-items: center;
+            justify-content: space-between;
             flex-wrap: wrap;
-            gap: 12px;
+            gap: 20px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--r-lg);
+            padding: 32px;
+        }
+
+        .cta-row h2 {
+            font-size: 26px;
+            font-weight: 800;
+            margin-bottom: 6px;
+        }
+
+        .cta-row p {
+            color: var(--muted);
+            font-size: 15px;
         }
 
         footer {
-            border-top: 1px solid var(--border);
-            background: rgba(var(--sidebar-rgb), 0.85);
-            padding: 36px 0;
-            position: relative;
-            z-index: 2;
+            padding: 28px 0;
+            background: var(--sidebar);
         }
 
         .footer-inner {
@@ -1876,34 +1283,38 @@
             align-items: center;
             justify-content: space-between;
             flex-wrap: wrap;
-            gap: 16px;
-            font-size: 14px;
+            gap: 14px;
+            font-size: 13.5px;
             color: var(--muted);
         }
 
         .footer-links {
             display: flex;
-            gap: 20px;
+            flex-wrap: wrap;
+            gap: 18px;
         }
 
-        .footer-links a {
-            color: var(--primary-soft);
-            text-decoration: none;
+        .footer-links a,
+        .footer-links button {
+            background: none;
+            border: none;
+            color: var(--text);
+            font-family: inherit;
+            font-size: 13.5px;
             font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
         }
 
-        .footer-links a:hover {
-            text-decoration: underline;
+        .footer-links a:hover,
+        .footer-links button:hover {
+            color: var(--primary-soft);
         }
 
-        /* =========================================
-           LIGHTBOX ДЛЯ СКРИНШОТОВ
-           ========================================= */
-        .lightbox {
+        .overlay {
             position: fixed;
             inset: 0;
-            background: rgba(6, 4, 14, 0.86);
-            backdrop-filter: blur(8px);
+            background: rgba(0, 0, 0, 0.8);
             display: none;
             align-items: center;
             justify-content: center;
@@ -1911,44 +1322,46 @@
             z-index: 1000;
         }
 
-        .lightbox.open {
+        .overlay.open {
             display: flex;
         }
 
-        .lightbox img {
-            max-width: 94vw;
-            max-height: 90vh;
-            border-radius: 14px;
+        .overlay img {
+            max-width: 92vw;
+            max-height: 88vh;
+            border-radius: var(--r-md);
             border: 1px solid var(--border);
-            box-shadow: 0 24px 70px rgba(0, 0, 0, 0.7);
+            box-shadow: var(--shadow-pop);
         }
 
-        .lightbox-close {
+        .modal-card {
+            max-width: 560px;
+            width: 100%;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--r-lg);
+            padding: 24px;
+            box-shadow: var(--shadow-pop);
+        }
+
+        .overlay-close {
             position: fixed;
-            top: 20px;
-            right: 24px;
-            width: 42px;
-            height: 42px;
-            border-radius: 12px;
-            background: var(--card);
+            top: 18px;
+            right: 22px;
+            width: 40px;
+            height: 40px;
+            border-radius: var(--r-sm);
+            background: var(--surface);
             border: 1px solid var(--border);
             color: var(--text);
-            font-size: 22px;
+            font-size: 20px;
             cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        @keyframes fadeSoft {
-            from { opacity: 0; transform: translateY(6px); }
-            to { opacity: 1; transform: translateY(0); }
         }
 
         /* =========================================
-           АДАПТИВНОСТЬ
+           АДАПТИВ (375, 768, 1440)
            ========================================= */
-        @media (max-width: 980px) {
+        @media (max-width: 960px) {
             .nav-tabs,
             .header-actions .btn-primary-sm {
                 display: none;
@@ -1957,111 +1370,81 @@
                 display: inline-flex;
             }
             .hero-grid,
-            .ai-grid,
-            .lg-showcase-grid,
-            .screenshots-layout {
+            .features-split,
+            .shots-grid,
+            .lg-layout {
                 grid-template-columns: 1fr;
-            }
-            .features-grid {
-                grid-template-columns: repeat(2, 1fr);
-            }
-            .ai-panel {
-                margin: 0 auto;
             }
         }
 
-        @media (max-width: 720px) {
-            .features-grid,
+        @media (max-width: 680px) {
+            .hero {
+                padding: 40px 0 52px;
+            }
+            section {
+                padding: 52px 0;
+            }
+            .feature-spec-row {
+                grid-template-columns: 1fr;
+                gap: 4px;
+            }
             .store-grid,
-            .lg-controls-row,
+            .lg-controls,
             .acct-tabs {
                 grid-template-columns: 1fr;
             }
-            .hero {
-                padding: 40px 0 60px;
-            }
-            section {
-                padding: 60px 0;
-            }
-            .theme-trigger .theme-label {
+            .theme-label {
                 display: none;
-            }
-        }
-
-        @media (max-width: 420px) {
-            .header-inner {
-                padding: 10px 14px;
-                gap: 8px;
-            }
-            .version-tag {
-                display: none;
-            }
-            .brand-name {
-                font-size: 18px;
-            }
-            .theme-trigger {
-                padding: 8px 10px;
             }
         }
 
         @media (prefers-reduced-motion: reduce) {
-            * {
-                transition: none !important;
-                animation: none !important;
-            }
-            html {
-                scroll-behavior: auto;
-            }
+            html { scroll-behavior: auto; }
+            .skeleton { animation: none; }
         }
     </style>
 </head>
 <body>
-    <div class="ambient-glow" aria-hidden="true"></div>
+    <svg width="0" height="0" style="position:absolute; pointer-events:none;" aria-hidden="true">
+        <defs>
+            <filter id="site-lg-lens" x="-10%" y="-10%" width="120%" height="120%">
+                <feTurbulence type="fractalNoise" baseFrequency="0.015 0.02" numOctaves="2" seed="5" result="noise"/>
+                <feDisplacementMap id="siteLgDisplace" in="SourceGraphic" in2="noise" scale="18" xChannelSelector="R" yChannelSelector="G"/>
+            </filter>
+        </defs>
+    </svg>
 
-    <!-- Шапка в стиле headerBar из QwizМЭШ -->
-    <header class="header-bar" id="navbar">
+    <header class="header-bar">
         <div class="header-inner">
-            <a href="#" class="brand-group">
-                <svg class="brand-icon" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                    <defs>
-                        <linearGradient id="qwizLogoGrad" x1="5" y1="4" x2="43" y2="44" gradientUnits="userSpaceOnUse">
-                            <stop stop-color="currentColor"/>
-                            <stop offset="1" stop-color="#c4b5fd"/>
-                        </linearGradient>
-                    </defs>
-                    <rect x="2" y="2" width="44" height="44" rx="15" fill="url(#qwizLogoGrad)"/>
-                    <path d="M12 34V14l12 13 12-13v20" stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
-                <span class="brand-name">Qwiz<span>МЭШ</span></span>
-                <span class="version-tag">5.0R</span>
+            <a href="#top" class="brand-group">
+                <span class="brand-mark" aria-hidden="true">M</span>
+                <span class="brand-name">QwizМЭШ</span>
+                <span class="version-tag">1.0R</span>
             </a>
 
-            <nav class="nav-tabs" aria-label="Навигация">
-                <a href="#features" class="nav-tab">Функции</a>
-                <a href="#themes-glass" class="nav-tab">Темы и Стекло</a>
+            <nav class="nav-tabs" aria-label="Разделы сайта">
+                <a href="#features" class="nav-tab">Возможности</a>
+                <a href="#themes-glass" class="nav-tab">Темы</a>
+                <a href="#screenshots" class="nav-tab">Скриншоты</a>
                 <a href="#account-manager" class="nav-tab">QwizАккаунт</a>
-                <a href="#ai" class="nav-tab">ИИ</a>
-                <a href="#faq" class="nav-tab">FAQ</a>
+                <a href="#faq" class="nav-tab">Вопросы</a>
             </nav>
 
             <div class="header-actions">
                 <div class="theme-picker" id="themePicker">
-                    <button class="theme-trigger" id="themeTrigger" type="button" aria-haspopup="listbox" aria-expanded="false" title="Переключить тему QwizМЭШ">
-                        <span id="currentThemeIcon"></span>
-                        <span class="theme-label" id="currentThemeName">Тёмно-фиолетовая</span>
-                        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M6 9l6 6 6-6"/>
-                        </svg>
+                    <button class="theme-trigger" id="themeTrigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="Выбрать тему оформления">
+                        <span class="theme-dot-sm" id="currentThemeDot" style="background:var(--primary);"></span>
+                        <span class="theme-label" id="currentThemeName">Тёмная</span>
                     </button>
-                    <div class="theme-menu" id="themeMenu" role="listbox" aria-label="Выбор темы"></div>
+                    <div class="theme-menu" id="themeMenu" role="listbox" aria-label="Темы оформления"></div>
                 </div>
 
                 <a href="https://github.com/idk1365/MESH/releases/latest" class="btn-primary-sm" target="_blank" rel="noopener">
-                    Скачать
+                    Скачать 1.0R
                 </a>
 
-                <button class="mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="Открыть меню">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <button class="mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="Открыть меню" aria-expanded="false">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
                         <path d="M4 7h16M4 12h16M4 17h16"/>
                     </svg>
                 </button>
@@ -2069,759 +1452,530 @@
         </div>
 
         <div class="mobile-drawer" id="mobileDrawer">
-            <a href="#features" class="nav-tab">Функции</a>
-            <a href="#themes-glass" class="nav-tab">Темы и Стекло</a>
+            <a href="#features" class="nav-tab">Возможности</a>
+            <a href="#themes-glass" class="nav-tab">Темы</a>
+            <a href="#screenshots" class="nav-tab">Скриншоты</a>
             <a href="#account-manager" class="nav-tab">QwizАккаунт</a>
-            <a href="#ai" class="nav-tab">ИИ-помощник</a>
-            <a href="#faq" class="nav-tab">FAQ</a>
-            <a href="https://github.com/idk1365/MESH/releases/latest" class="btn-primary-sm" target="_blank" rel="noopener" style="justify-content:center; margin-top:6px;">
-                Скачать QwizМЭШ 5.0R
+            <a href="#faq" class="nav-tab">Вопросы</a>
+            <a href="https://github.com/idk1365/MESH/releases/latest" class="btn-primary-sm" target="_blank" rel="noopener">
+                Скачать QwizМЭШ 1.0R
             </a>
         </div>
     </header>
 
-    <!-- Главный экран -->
-    <section class="hero">
-        <div class="container">
-            <div class="hero-grid">
-                <div>
-                    <div class="hero-pill">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
-                            <path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8L12 3z"/>
-                            <path d="M19 15l.7 1.6L21 17l-1.3.7L19 19l-.7-1.3L17 17l1.3-.7L19 15z"/>
-                        </svg>
-                        Версия 5.0R · Tauri v2 (Rust + React + TypeScript)
+    <main id="top">
+        <!-- Первый экран -->
+        <section class="hero">
+            <div class="container">
+                <div class="hero-grid">
+                    <div>
+                        <span class="hero-meta-top">Публичный релиз 1.0R · Windows 10 / 11</span>
+                        <h1>Дневник МЭШ для компьютера на Tauri v2</h1>
+                        <p class="hero-lead">
+                            QwizМЭШ собирает расписание на две недели, оценки за все триместры и прошлые года, рейтинг в классе, ЦДЗ-браузер и ИИ-помощник в одном окне на Rust и React.
+                        </p>
+                        <div class="hero-actions">
+                            <a href="https://github.com/idk1365/MESH/releases/latest" class="btn-primary" target="_blank" rel="noopener">
+                                Скачать установщик 1.0R
+                            </a>
+                            <a href="#account-manager" class="btn-secondary">Проверить QwizАккаунт</a>
+                        </div>
+                        <div class="hero-facts">
+                            <span>Стек: Rust + React + TypeScript</span>
+                            <span>Каталог тем QwizThemes</span>
+                            <span>Вход через mos.ru</span>
+                        </div>
                     </div>
-                    <h1>Твой <span class="accent">QwizМЭШ</span>.<br>На Rust и React.</h1>
-                    <p class="hero-lead">
-                        Новое поколение дневника МЭШ на стеке <strong>Tauri v2 · Rust + React 19 + TypeScript</strong>: мгновенный запуск, история оценок по триместрам и годам, жидкое стекло Liquid Glass, каталог тем QwizThemes и единый QwizАккаунт.
-                    </p>
-                    <div class="hero-actions">
-                        <a href="https://github.com/idk1365/MESH/releases/latest" class="btn-primary" target="_blank" rel="noopener">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M12 3v12m0 0l-5-5m5 5l5-5M5 20h14"/>
-                            </svg>
-                            Скачать 5.0R для Windows
-                        </a>
-                        <a href="#account-manager" class="btn-secondary">QwizАккаунт онлайн</a>
+
+                    <!-- Интерактивное превью -->
+                    <div class="app-window" aria-label="Интерактивный макет QwizМЭШ">
+                        <div class="app-topbar">
+                            <div class="app-brand">
+                                <span class="brand-mark" style="width:24px;height:24px;font-size:13px;" aria-hidden="true">M</span>
+                                <span>QwizМЭШ</span>
+                                <span class="version-tag">1.0R</span>
+                            </div>
+                            <div class="app-tabs" role="tablist" aria-label="Вкладки макета">
+                                <button class="app-tab-btn active" type="button" role="tab" aria-selected="true" data-view="diary">Дневник</button>
+                                <button class="app-tab-btn" type="button" role="tab" aria-selected="false" data-view="marks">Оценки</button>
+                                <button class="app-tab-btn" type="button" role="tab" aria-selected="false" data-view="ai">ИИ</button>
+                            </div>
+                        </div>
+
+                        <div class="app-body">
+                            <div class="app-view active" id="view-diary" role="tabpanel">
+                                <div class="app-head-row">
+                                    <h3>Расписание</h3>
+                                    <span style="font-size:12px; color:var(--muted);">Четверг, 18 декабря</span>
+                                </div>
+                                <div class="day-pills">
+                                    <span class="day-pill">Пн 15</span>
+                                    <span class="day-pill">Вт 16</span>
+                                    <span class="day-pill">Ср 17</span>
+                                    <span class="day-pill active">Чт 18</span>
+                                    <span class="day-pill">Пт 19</span>
+                                </div>
+                                <div class="lesson-row">
+                                    <div class="lesson-row-top">
+                                        <span>1 · 08:30 – 09:15 · каб. 201</span>
+                                        <span class="grade-chip grade-5">5</span>
+                                    </div>
+                                    <div class="lesson-title">Информатика</div>
+                                    <div class="lesson-hw">Подготовить алгоритм сортировки и проверить тесты</div>
+                                </div>
+                                <div class="lesson-row">
+                                    <div class="lesson-row-top">
+                                        <span>2 · 09:35 – 10:20 · каб. 507<span class="badge-repl">ЗАМЕНА</span></span>
+                                        <span>Физика</span>
+                                    </div>
+                                    <div class="lesson-title">Физика</div>
+                                    <div class="lesson-hw">Повторить §17 и формулы расчёта теплоты</div>
+                                </div>
+                                <div class="lesson-row" style="margin-bottom:0;">
+                                    <div class="lesson-row-top">
+                                        <span>3 · 10:40 – 11:25 · каб. 401</span>
+                                        <span class="grade-chip grade-4">4</span>
+                                    </div>
+                                    <div class="lesson-title">Алгебра</div>
+                                    <div class="lesson-hw">Выполнить ЦДЗ по квадратным уравнениям</div>
+                                </div>
+                            </div>
+
+                            <div class="app-view" id="view-marks" role="tabpanel">
+                                <div class="app-head-row">
+                                    <h3>Итоговая ведомость</h3>
+                                    <span style="font-size:12px; color:var(--muted);">2026/2027</span>
+                                </div>
+                                <table class="marks-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Предмет</th>
+                                            <th class="num">1 тр.</th>
+                                            <th class="num">2 тр.</th>
+                                            <th class="num">Средний</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td><strong>Информатика</strong></td>
+                                            <td class="num">4.80</td>
+                                            <td class="num">4.75</td>
+                                            <td class="num" style="color:var(--grade5);font-weight:800;">4.78</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Алгебра</strong></td>
+                                            <td class="num">4.40</td>
+                                            <td class="num">4.60</td>
+                                            <td class="num" style="color:var(--grade5);font-weight:800;">4.50</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Физика</strong></td>
+                                            <td class="num">4.25</td>
+                                            <td class="num">4.30</td>
+                                            <td class="num" style="color:var(--grade4);font-weight:800;">4.28</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Русский язык</strong></td>
+                                            <td class="num">4.15</td>
+                                            <td class="num">4.40</td>
+                                            <td class="num" style="color:var(--grade4);font-weight:800;">4.28</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div class="app-view" id="view-ai" role="tabpanel">
+                                <div class="app-head-row">
+                                    <h3>ИИ-помощник</h3>
+                                    <span style="font-size:12px; color:var(--muted);">GigaChat</span>
+                                </div>
+                                <div class="chat-box">
+                                    <div class="chat-msg user">Сделай сводку ДЗ на четверг</div>
+                                    <div class="chat-msg ai">
+                                        <strong>Четверг, 18 декабря:</strong><br>
+                                        • <strong>Алгебра</strong>: ЦДЗ по квадратным уравнениям<br>
+                                        • <strong>Физика</strong>: §17, замена кабинета (507)<br>
+                                        • <strong>Информатика</strong>: проверить тесты сортировки
+                                    </div>
+                                    <div class="chat-msg user">Напиши формулу количества теплоты</div>
+                                    <div class="chat-msg ai">Q = c · m · (t₂ − t₁), где c — теплоёмкость, m — масса, (t₂ − t₁) — изменение температуры.</div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                    <div class="hero-meta">
-                        <span>
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 21h8M12 19v2"/></svg>
-                            Tauri v2 · Rust + React
-                        </span>
-                        <span>
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
-                            QwizАккаунт и mos.ru
-                        </span>
-                        <span>
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8L12 3z"/></svg>
-                            Liquid Glass &amp; QwizThemes
-                        </span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Возможности (главный блок + структурированный список) -->
+        <section id="features">
+            <div class="container">
+                <div class="section-head">
+                    <div class="section-label">Возможности</div>
+                    <h2>Что внутри QwizМЭШ 1.0R</h2>
+                    <p>Приложение работает поверх API МЭШ и убирает лишнюю нагрузку с браузера.</p>
+                </div>
+
+                <div class="features-split">
+                    <div class="feature-lead">
+                        <h3>Оценки за все триместры и прошлые учебные годы</h3>
+                        <p>
+                            Вкладки периодов, итоговая ведомость со всеми четвертями или триместрами, архив прошлых лет и расчёт, сколько пятёрок нужно до цели 4.5, 4.6 или 5.0.
+                        </p>
+                        <p style="margin-bottom:0;">
+                            В разделе «Обзор» отображается место в классе, динамика за 30 дней, рейтинг по предметам и проходы через турникет.
+                        </p>
+                    </div>
+
+                    <div class="feature-spec-list">
+                        <div class="feature-spec-row">
+                            <strong>Ядро Rust + Tauri v2</strong>
+                            <span>Запросы к МЭШ выполняются асинхронно на Rust. Окно рендерится в WebView2 без тяжёлого Electron.</span>
+                        </div>
+                        <div class="feature-spec-row">
+                            <strong>Расписание и замены</strong>
+                            <span>Две недели уроков, время перемен, кабинеты, бейджи замен и встроенный браузер ЦДЗ.</span>
+                        </div>
+                        <div class="feature-spec-row">
+                            <strong>ИИ-помощник</strong>
+                            <span>Сводка ДЗ за выбранный день, Markdown-списки, блоки кода и чистый вывод формул без сырого LaTeX.</span>
+                        </div>
+                        <div class="feature-spec-row">
+                            <strong>Ориентация панелей</strong>
+                            <span>Навигацию и ленту дней можно разместить сверху, слева или снизу как плавающий док.</span>
+                        </div>
+                        <div class="feature-spec-row">
+                            <strong>QwizАккаунт</strong>
+                            <span>Вход через окно mos.ru и автоматическое обновление токена МЭШ с хранением в зашифрованном виде.</span>
+                        </div>
                     </div>
                 </div>
 
-                <!-- Интерактивный макет окна QwizМЭШ -->
-                <div class="app-window" aria-label="Интерактивное превью интерфейса QwizМЭШ">
-                    <div class="app-topbar">
-                        <div class="app-topbar-left">
-                            <span class="app-mini-logo">
-                                <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                    <rect x="2" y="2" width="44" height="44" rx="15" fill="currentColor"/>
-                                    <path d="M12 34V14l12 13 12-13v20" stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-                                </svg>
-                                QwizМЭШ
-                            </span>
-                            <span class="app-mini-ver">5.0R</span>
+                <div class="themes-strip">
+                    <div>
+                        <strong style="display:block; font-size:15px;">Переключение тем на сайте</strong>
+                        <span style="font-size:13px; color:var(--muted);">Палитры совпадают со встроенными темами приложения.</span>
+                    </div>
+                    <div class="theme-pills" id="themePills"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Темы и Liquid Glass -->
+        <section id="themes-glass">
+            <div class="container">
+                <div class="section-head">
+                    <div class="section-label">Темы и графика</div>
+                    <h2>Liquid Glass и каталог QwizThemes</h2>
+                    <p>
+                        Встроенные темы «Морская (Liquid Glass)» и обе версии «Sakura Glass» используют SVG-преломление и плавающий стеклянный док. Дополнительные темы в формате <code>.qwiztheme.json</code> устанавливаются из GitHub.
+                    </p>
+                </div>
+
+                <div class="lg-layout">
+                    <div>
+                        <div class="lg-stage" id="lgDemoStage">
+                            <div class="lg-pane" id="lgDemoCard">
+                                <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:6px;">
+                                    <strong style="font-size:16px;" id="lgDemoTitle">Морская (Liquid Glass)</strong>
+                                    <span class="grade-chip grade-5">5</span>
+                                </div>
+                                <div style="font-size:13px; opacity:0.9; line-height:1.5;" id="lgDemoDesc">
+                                    Прозрачные карточки с преломлением и чётким контрастным текстом поверх фона.
+                                </div>
+                            </div>
+
+                            <div class="lg-dock" id="lgDemoDock" role="tablist" aria-label="Пресеты преломления">
+                                <button type="button" class="active" data-lg-tab="sea">Морская</button>
+                                <button type="button" data-lg-tab="sakura-light">Sakura Light</button>
+                                <button type="button" data-lg-tab="sakura-dark">Sakura Dark</button>
+                            </div>
                         </div>
-                        <div class="app-tabs" role="tablist">
-                            <button class="app-tab-btn active" type="button" data-view="diary">Дневник</button>
-                            <button class="app-tab-btn" type="button" data-view="marks">Оценки</button>
-                            <button class="app-tab-btn" type="button" data-view="ai">ИИ</button>
-                        </div>
-                        <div class="app-user-btn" title="Профиль Qwiz">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-                                <circle cx="12" cy="8" r="4"/>
-                                <path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>
-                            </svg>
+
+                        <div class="lg-controls">
+                            <label>
+                                <span>Преломление: <strong id="lgValDepth">18</strong> px</span>
+                                <input type="range" id="lgRangeDepth" min="0" max="42" value="18">
+                            </label>
+                            <label>
+                                <span>Плотность подложки: <strong id="lgValAlpha">48</strong>%</span>
+                                <input type="range" id="lgRangeAlpha" min="18" max="78" value="48">
+                            </label>
                         </div>
                     </div>
 
-                    <div class="app-body">
-                        <!-- Вкладка: Дневник -->
-                        <div class="app-view active" id="view-diary">
-                            <div class="app-section-head">
-                                <h3>Расписание</h3>
-                                <button class="summary-btn-mock" type="button" data-jump-view="ai">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
-                                        <path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8L12 3z"/>
-                                    </svg>
-                                    Сводка ДЗ от ИИ
-                                </button>
+                    <div>
+                        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+                            <div>
+                                <strong style="font-size:17px; display:block;">Каталог QwizThemes</strong>
+                                <span style="font-size:12.5px; color:var(--muted);" id="storeSubtitle">Загрузка списка с GitHub…</span>
                             </div>
-                            <div class="day-pills">
-                                <span class="day-pill">Пн, 14 дек</span>
-                                <span class="day-pill">Вт, 15 дек</span>
-                                <span class="day-pill">Ср, 16 дек</span>
-                                <span class="day-pill active">Чт, 17 дек</span>
-                                <span class="day-pill">Пт, 18 дек</span>
-                            </div>
-
-                            <div class="lesson-card">
-                                <div class="lesson-top">
-                                    <span class="lesson-time">Урок 1 • 08:30 – 09:15</span>
-                                    <span class="lesson-right">
-                                        <span class="grade-chip grade-5">5</span>
-                                        Кабинет 201
-                                    </span>
-                                </div>
-                                <div class="lesson-title">Информатика</div>
-                                <div class="lesson-hw">Подготовить алгоритм сортировки и проверить тесты</div>
-                            </div>
-
-                            <div class="break-row">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-                                Перемена 20 минут
-                            </div>
-
-                            <div class="lesson-card">
-                                <div class="lesson-top">
-                                    <span class="lesson-time">
-                                        Урок 2 • 09:35 – 10:20
-                                        <span class="badge-replaced">ЗАМЕНА</span>
-                                    </span>
-                                    <span class="lesson-right">Кабинет 507</span>
-                                </div>
-                                <div class="lesson-title">Физика</div>
-                                <div class="lesson-hw">Повторить §17 и основные формулы расчёта теплоты</div>
-                            </div>
-
-                            <div class="lesson-card" style="margin-bottom:0;">
-                                <div class="lesson-top">
-                                    <span class="lesson-time">Урок 3 • 10:40 – 11:25</span>
-                                    <span class="lesson-right">
-                                        <span class="grade-chip grade-4">4</span>
-                                        Кабинет 401
-                                    </span>
-                                </div>
-                                <div class="lesson-title">Алгебра</div>
-                                <div class="lesson-hw">Выполнить ЦДЗ по квадратным уравнениям</div>
-                                <span class="cdz-btn-mock">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-                                    Открыть ЦДЗ
-                                </span>
-                            </div>
+                            <a href="https://github.com/idk1365/QwizThemes" class="btn-secondary" style="padding:8px 13px; font-size:13px;" target="_blank" rel="noopener">
+                                Репозиторий тем
+                            </a>
                         </div>
 
-                        <!-- Вкладка: Оценки -->
-                        <div class="app-view" id="view-marks">
-                            <div class="app-section-head">
-                                <h3>Оценки по предметам</h3>
-                                <span style="font-size:12px; color:var(--muted); font-weight:600;">2-я четверть</span>
-                            </div>
-                            <div class="marks-list">
-                                <div class="mark-subject-card">
-                                    <div class="mark-subject-info">
-                                        <h4>Информатика</h4>
-                                        <div class="mark-chips">
-                                            <span class="mark-pill">5</span>
-                                            <span class="mark-pill">5</span>
-                                            <span class="mark-pill">5</span>
-                                            <span class="mark-pill">4</span>
-                                        </div>
-                                    </div>
-                                    <div class="mark-avg">
-                                        <div class="mark-avg-val" style="color:var(--grade5);">4.75</div>
-                                        <div class="mark-avg-trend">↑ +0.15</div>
-                                    </div>
-                                </div>
-                                <div class="mark-subject-card">
-                                    <div class="mark-subject-info">
-                                        <h4>Алгебра</h4>
-                                        <div class="mark-chips">
-                                            <span class="mark-pill">4</span>
-                                            <span class="mark-pill">5</span>
-                                            <span class="mark-pill">4</span>
-                                            <span class="mark-pill">5</span>
-                                        </div>
-                                    </div>
-                                    <div class="mark-avg">
-                                        <div class="mark-avg-val" style="color:var(--grade5);">4.50</div>
-                                        <div class="mark-avg-trend">↑ +0.20</div>
-                                    </div>
-                                </div>
-                                <div class="mark-subject-card">
-                                    <div class="mark-subject-info">
-                                        <h4>Физика</h4>
-                                        <div class="mark-chips">
-                                            <span class="mark-pill">4</span>
-                                            <span class="mark-pill">4</span>
-                                            <span class="mark-pill">5</span>
-                                            <span class="mark-pill">4</span>
-                                        </div>
-                                    </div>
-                                    <div class="mark-avg">
-                                        <div class="mark-avg-val" style="color:var(--grade4);">4.25</div>
-                                        <div class="mark-avg-trend" style="color:var(--muted);">Стабильно</div>
-                                    </div>
-                                </div>
-                            </div>
+                        <div class="store-grid" id="storeThemesGrid">
+                            <div class="store-card"><div class="skeleton" style="width:60%;"></div><div class="skeleton" style="width:95%;height:12px;"></div></div>
+                            <div class="store-card"><div class="skeleton" style="width:55%;"></div><div class="skeleton" style="width:90%;height:12px;"></div></div>
+                            <div class="store-card"><div class="skeleton" style="width:68%;"></div><div class="skeleton" style="width:88%;height:12px;"></div></div>
+                            <div class="store-card"><div class="skeleton" style="width:50%;"></div><div class="skeleton" style="width:92%;height:12px;"></div></div>
                         </div>
+                    </div>
+                </div>
+            </div>
+        </section>
 
-                        <!-- Вкладка: ИИ -->
-                        <div class="app-view" id="view-ai">
-                            <div class="app-section-head">
-                                <h3>ИИ-помощник</h3>
-                                <span style="font-size:12px; color:var(--primary-soft); font-weight:700;">GigaChat</span>
-                            </div>
-                            <div class="mini-ai-box">
-                                <div class="mini-ai-msg user">Сделай сводку ДЗ на четверг</div>
-                                <div class="mini-ai-msg bot">
-                                    <strong>Четверг, 17 декабря:</strong><br>
-                                    • <strong>Алгебра</strong> — ЦДЗ по квадратным уравнениям (приоритет)<br>
-                                    • <strong>Физика</strong> — повторить §17 и формулы теплоты (есть замена кабинета → 507)<br>
-                                    • <strong>Информатика</strong> — проверить алгоритм сортировки
-                                </div>
-                                <div class="mini-ai-msg user">Объясни формулу количества теплоты</div>
-                                <div class="mini-ai-msg bot">Q = c · m · (t₂ − t₁), где c — удельная теплоёмкость, m — масса тела, а (t₂ − t₁) — изменение температуры.</div>
-                            </div>
+        <!-- Скриншоты -->
+        <section id="screenshots">
+            <div class="container">
+                <div class="section-head">
+                    <div class="section-label">Интерфейс</div>
+                    <h2>Скриншоты приложения</h2>
+                    <p>Нажмите на изображение, чтобы открыть в полном размере.</p>
+                </div>
+
+                <div class="shots-grid">
+                    <figure class="shot-card">
+                        <button type="button" class="shot-btn" data-lightbox="images/screenshot1.png" data-alt="Расписание QwizМЭШ" aria-label="Открыть скриншот расписания">
+                            <img src="images/screenshot1.png" alt="Расписание QwizМЭШ">
+                        </button>
+                        <figcaption class="shot-caption">
+                            <strong>Дневник и расписание</strong>
+                            <span>Оценки, замены, домашние задания и кнопка ЦДЗ</span>
+                        </figcaption>
+                    </figure>
+
+                    <figure class="shot-card">
+                        <button type="button" class="shot-btn" data-lightbox="images/screenshot2.png" data-alt="Окно ИИ-помощника QwizМЭШ" aria-label="Открыть скриншот ИИ-помощника">
+                            <img src="images/screenshot2.png" alt="Окно ИИ-помощника QwizМЭШ">
+                        </button>
+                        <figcaption class="shot-caption">
+                            <strong>ИИ-помощник</strong>
+                            <span>Открывается поверх любого раздела приложения</span>
+                        </figcaption>
+                    </figure>
+                </div>
+            </div>
+        </section>
+
+        <!-- Веб-менеджер QwizАккаунта -->
+        <section id="account-manager">
+            <div class="container">
+                <div class="section-head">
+                    <div class="section-label">Кабинет</div>
+                    <h2>Управление QwizАккаунтом в браузере</h2>
+                    <p>Регистрация, проверка срока действия токена МЭШ, смена аватарки и привязка нового <code>AUPD_TOKEN</code>, даже если приложение закрыто.</p>
+                </div>
+
+                <div class="acct-box">
+                    <div class="acct-status">
+                        <div id="acctServerStatus">
+                            <span class="status-dot" style="background:var(--muted);"></span>
+                            Проверка статуса сервера…
                         </div>
-
-                        <button class="app-fab" type="button" data-jump-view="ai" title="Открыть ИИ-помощник">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round">
-                                <path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8L12 3z"/>
-                                <path d="M19 15l.7 1.6L21 17l-1.3.7L19 19l-.7-1.3L17 17l1.3-.7L19 15z"/>
-                            </svg>
+                        <button type="button" class="btn-secondary" id="acctRefreshStatusBtn" style="padding:6px 12px; font-size:12.5px;">
+                            Обновить статус
                         </button>
                     </div>
-                </div>
-            </div>
-        </div>
-    </section>
 
-    <!-- Функции -->
-    <section id="features">
-        <div class="container">
-            <div class="section-head fade-in">
-                <span class="section-kicker">Возможности</span>
-                <h2>Всё нужное для учёбы в одном стиле</h2>
-                <p>QwizМЭШ объединяет расписание, оценки, ЦДЗ и нейросеть в быстром нативном интерфейсе без лишнего шума.</p>
-            </div>
+                    <div id="acctAnnouncementBox" style="display:none; margin-bottom:14px; padding:12px 14px; border-radius:var(--r-md); background:var(--accent-bg); border:1px solid var(--border); font-size:13px;"></div>
 
-            <div class="features-grid">
-                <article class="feature-card fade-in">
-                    <div class="feature-icon">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-                            <rect x="3" y="5" width="18" height="16" rx="2"/>
-                            <path d="M3 10h18M8 3v4M16 3v4"/>
-                        </svg>
-                    </div>
-                    <h3>Умное расписание</h3>
-                    <p>Текущая и следующая неделя, удобные плашки дней, длительность перемен, номера кабинетов и заметные бейджи замен.</p>
-                </article>
-
-                <article class="feature-card fade-in">
-                    <div class="feature-icon">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="12" cy="12" r="9"/>
-                            <circle cx="12" cy="12" r="4"/>
-                            <circle cx="12" cy="12" r="1.2" fill="currentColor"/>
-                        </svg>
-                    </div>
-                    <h3>История оценок и рейтинг</h3>
-                    <p>Все триместры, четверти, итоговые ведомости, прошлые учебные годы, калькулятор пятёрок и живой рейтинг в классе.</p>
-                </article>
-
-                <article class="feature-card fade-in">
-                    <div class="feature-icon">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
-                            <path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8L12 3z"/>
-                            <path d="M19 15l.7 1.6L21 17l-1.3.7L19 19l-.7-1.3L17 17l1.3-.7L19 15z"/>
-                        </svg>
-                    </div>
-                    <h3>Встроенный ИИ-помощник</h3>
-                    <p>Сводка домашки на день в один клик, чистое Markdown-форматирование с кодом, списками и формулами с учётом расписания.</p>
-                </article>
-
-                <article class="feature-card fade-in">
-                    <div class="feature-icon">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M3 10l9-6 9 6-9 6-9-6z"/>
-                            <path d="M7 12v5c0 1 2 2 5 2s5-1 5-2v-5"/>
-                        </svg>
-                    </div>
-                    <h3>Ядро Rust + Tauri v2</h3>
-                    <p>Асинхронная загрузка МЭШ на Rust, плавная прокрутка 60–144 FPS, гибкая ориентация панелей и встроенный браузер ЦДЗ.</p>
-                </article>
-
-                <article class="feature-card fade-in">
-                    <div class="feature-icon">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M2 12c2-2 4-2 6 0s4 2 6 0 4-2 6 0M2 17c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/>
-                            <circle cx="18" cy="5" r="2"/>
-                        </svg>
-                    </div>
-                    <h3>Liquid Glass и QwizThemes</h3>
-                    <p>Ультра-прозрачная «Морская», обе Sakura Glass (Светлая и Тёмная), стеклянный док и открытый магазин тем на GitHub.</p>
-                </article>
-
-                <article class="feature-card fade-in">
-                    <div class="feature-icon">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-                            <circle cx="12" cy="8" r="4"/>
-                            <path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>
-                        </svg>
-                    </div>
-                    <h3>QwizАккаунт</h3>
-                    <p>Привяжи токен МЭШ один раз — дальше входи по логину и паролю Qwiz. Токен хранится в зашифрованном виде, а аватарка синхронизируется в профиле.</p>
-                </article>
-            </div>
-
-            <!-- Интерактивная полоса переключения тем -->
-            <div class="themes-strip fade-in">
-                <div class="themes-strip-text">
-                    <h4>Попробуй темы QwizМЭШ прямо здесь</h4>
-                    <p>Палитры полностью повторяют оформление десктопного приложения.</p>
-                </div>
-                <div class="theme-pills" id="themePills"></div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Новая секция: QwizThemes и Жидкое Стекло (Liquid Glass) -->
-    <section id="themes-glass">
-        <svg width="0" height="0" style="position:absolute; pointer-events:none;" aria-hidden="true">
-            <defs>
-                <filter id="site-lg-lens" x="-15%" y="-15%" width="130%" height="130%">
-                    <feTurbulence type="fractalNoise" baseFrequency="0.014 0.022" numOctaves="2" seed="7" result="noise"/>
-                    <feDisplacementMap id="siteLgDisplace" in="SourceGraphic" in2="noise" scale="26" xChannelSelector="R" yChannelSelector="G"/>
-                </filter>
-            </defs>
-        </svg>
-
-        <div class="container">
-            <div class="section-head fade-in">
-                <span class="section-kicker">Liquid Glass &amp; QwizThemes</span>
-                <h2>Живое преломление и магазин тем</h2>
-                <p>В 5.0R появился оптический движок жидкого стекла с дисперсией и стеклянный плавающий док во всех темах, а также открытый репозиторий <code>idk1365/QwizThemes</code> в формате <code>.qwiztheme.json</code>.</p>
-            </div>
-
-            <div class="lg-showcase-grid fade-in">
-                <!-- Интерактивный пример Liquid Glass -->
-                <div>
-                    <div class="lg-demo-stage" id="lgDemoStage">
-                        <div class="lg-demo-orbs" aria-hidden="true">
-                            <div class="lg-demo-stripes"></div>
-                            <div class="lg-orb o1"></div>
-                            <div class="lg-orb o2"></div>
-                            <div class="lg-orb o3"></div>
-                        </div>
-
-                        <div class="lg-demo-pane" id="lgDemoCard1">
-                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                                <strong style="font-size:16px;" id="lgDemoTitle">Информатика · Liquid Glass</strong>
-                                <span style="background:rgba(74,222,128,0.28); border:1px solid rgba(74,222,128,0.6); color:#bbf7d0; border-radius:8px; padding:2px 9px; font-size:12px; font-weight:800;">5</span>
+                    <div id="acctDashboardView" style="display:none;">
+                        <div class="acct-profile">
+                            <div style="display:flex; align-items:center; gap:14px;">
+                                <div class="acct-avatar" id="acctAvatarBox">Q</div>
+                                <div>
+                                    <div style="font-size:18px; font-weight:800;" id="acctNickTitle">Пользователь</div>
+                                    <div style="font-size:13px; margin-top:2px;" id="acctTokenStatusBadge">Проверка токена…</div>
+                                    <div style="font-size:12px; color:var(--muted);" id="acctTokenExpMeta"></div>
+                                </div>
                             </div>
-                            <div style="font-size:12.5px; opacity:0.86; margin-bottom:8px;" id="lgDemoSub">Ультра-прозрачное преломление поверх живого фона 60–144 FPS</div>
-                            <div style="font-size:13px; line-height:1.5; opacity:0.95;" id="lgDemoBody">
-                                Карточки в «Морской (Liquid Glass)» и обеих темах «Sakura Glass» работают через реальный SVG-шейдер преломления света и радужную дисперсию по краям.
+
+                            <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                                <label class="btn-secondary" style="padding:8px 12px; font-size:13px;">
+                                    Сменить аватар
+                                    <input type="file" id="acctAvatarInput" accept="image/*" hidden>
+                                </label>
+                                <button type="button" class="btn-secondary" id="acctRecheckBtn" style="padding:8px 12px; font-size:13px;">
+                                    Проверить токен
+                                </button>
+                                <button type="button" class="btn-secondary" id="acctLogoutBtn" style="padding:8px 12px; font-size:13px; color:var(--grade2);">
+                                    Выйти
+                                </button>
                             </div>
                         </div>
 
-                        <div class="lg-demo-dock" id="lgDemoDock" role="tablist" aria-label="Демо стеклянного дока">
-                            <button type="button" class="active" data-lg-tab="sea">Морская (Ultra)</button>
-                            <button type="button" data-lg-tab="sakura-light">Sakura Light</button>
-                            <button type="button" data-lg-tab="sakura-dark">Sakura Dark</button>
-                        </div>
+                        <form class="acct-form" id="acctQuickSyncForm">
+                            <label for="acctSyncTokenInput" style="font-size:13px; font-weight:700; color:var(--muted);">Обновить привязанный AUPD_TOKEN</label>
+                            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                                <input type="password" class="acct-input" id="acctSyncTokenInput" style="flex:1; min-width:220px;" placeholder="Новый AUPD_TOKEN (eyJ...)">
+                                <button type="submit" class="btn-primary" style="padding:11px 18px;">Сохранить</button>
+                            </div>
+                        </form>
                     </div>
 
-                    <div class="lg-controls-row">
-                        <label>
-                            <span>Преломление (Depth): <strong id="lgValDepth">26</strong>px</span>
-                            <input type="range" id="lgRangeDepth" min="0" max="54" value="26">
-                        </label>
-                        <label>
-                            <span>Насыщенность линзы</span>
-                            <input type="range" id="lgRangeSat" min="10" max="24" value="17">
-                        </label>
-                        <label>
-                            <span>Плотность стекла: <strong id="lgValAlpha">9</strong>%</span>
-                            <input type="range" id="lgRangeAlpha" min="4" max="30" value="9">
-                        </label>
+                    <div id="acctGuestView">
+                        <div class="acct-tabs" role="tablist" aria-label="Действие с аккаунтом">
+                            <button type="button" class="acct-tab active" role="tab" aria-selected="true" data-acct-mode="login">Вход и проверка</button>
+                            <button type="button" class="acct-tab" role="tab" aria-selected="false" data-acct-mode="register">Регистрация</button>
+                            <button type="button" class="acct-tab" role="tab" aria-selected="false" data-acct-mode="rebind">Сменить токен</button>
+                        </div>
+
+                        <form class="acct-form" id="acctAuthForm">
+                            <input type="text" class="acct-input" id="acctNickInput" placeholder="Никнейм (3–32 символа)" autocomplete="username" required>
+                            <input type="password" class="acct-input" id="acctPassInput" placeholder="Пароль (от 8 символов)" autocomplete="current-password" required>
+                            <div id="acctTokenWrap" style="display:none;">
+                                <input type="password" class="acct-input" id="acctTokenInput" placeholder="AUPD_TOKEN из school.mos.ru / dnevnik.mos.ru">
+                                <div style="font-size:12px; color:var(--muted); margin-top:6px;">
+                                    DevTools (F12) → Application → Cookies → <code>aupd_token</code>.
+                                </div>
+                            </div>
+                            <button type="submit" class="btn-primary" id="acctSubmitBtn" style="margin-top:4px;">Войти и проверить аккаунт</button>
+                        </form>
                     </div>
+
+                    <div id="acctFeedback" style="margin-top:10px; font-size:13.5px; font-weight:600; min-height:20px;"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FAQ -->
+        <section id="faq">
+            <div class="container">
+                <div class="section-head">
+                    <div class="section-label">Вопросы</div>
+                    <h2>Частые вопросы</h2>
                 </div>
 
-                <!-- Каталог QwizThemes -->
-                <div style="display:flex; flex-direction:column; gap:14px;">
-                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-                        <div>
-                            <h3 style="font-size:20px; font-weight:800;">Каталог QwizThemes</h3>
-                            <div style="font-size:13px; color:var(--muted);" id="storeSubtitle">Синхронизация с GitHub: idk1365/QwizThemes…</div>
+                <div class="faq-list">
+                    <div class="faq-item">
+                        <button class="faq-q" type="button" aria-expanded="false">
+                            Как войти в QwizМЭШ 1.0R?
+                            <span class="faq-toggle" aria-hidden="true">+</span>
+                        </button>
+                        <div class="faq-a">
+                            Создайте QwizАккаунт в приложении или в веб-кабинете выше. Внутри приложения можно авторизоваться через окно <code>mos.ru</code>, и токен подхватится автоматически.
                         </div>
-                        <a href="https://github.com/idk1365/QwizThemes" class="btn-secondary" style="padding:9px 15px; font-size:13px;" target="_blank" rel="noopener">
-                            Открыть репозиторий
+                    </div>
+
+                    <div class="faq-item">
+                        <button class="faq-q" type="button" aria-expanded="false">
+                            Как защищён пароль и токен МЭШ?
+                            <span class="faq-toggle" aria-hidden="true">+</span>
+                        </button>
+                        <div class="faq-a">
+                            Пароль хранится в виде <code>scrypt</code>-хеша с индивидуальной солью. Токен МЭШ шифруется на сервере ключом Fernet. Пароль администратора хранится только в переменных окружения сервера.
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <button class="faq-q" type="button" aria-expanded="false">
+                            Где брать дополнительные темы?
+                            <span class="faq-toggle" aria-hidden="true">+</span>
+                        </button>
+                        <div class="faq-a">
+                            Откройте «Настройки → Темы и каталог» внутри приложения. Темы сообщества загружаются из открытого репозитория <code>idk1365/QwizThemes</code>, включая «GTA IV · Liberty City» и «Эко-зелёную».
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <button class="faq-q" type="button" aria-expanded="false">
+                            Что делать, если Liquid Glass тормозит на слабом ПК?
+                            <span class="faq-toggle" aria-hidden="true">+</span>
+                        </button>
+                        <div class="faq-a">
+                            Включите настройку «Уменьшить анимации» или выберите статическую тему («Тёмная», «Светлая», «Тёмно-фиолетовая» или «Эко-зелёная» из каталога).
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Финальный CTA -->
+        <section style="border-bottom:none;">
+            <div class="container">
+                <div class="cta-row">
+                    <div>
+                        <h2>QwizМЭШ 1.0R для Windows</h2>
+                        <p>Установщик публикуется в разделе Releases на GitHub.</p>
+                    </div>
+                    <div style="display:flex; flex-wrap:wrap; gap:10px;">
+                        <a href="https://github.com/idk1365/MESH/releases/latest" class="btn-primary" target="_blank" rel="noopener">
+                            Скачать 1.0R
+                        </a>
+                        <a href="https://github.com/idk1365/MESH" class="btn-secondary" target="_blank" rel="noopener">
+                            GitHub проекта
                         </a>
                     </div>
-
-                    <div class="store-grid" id="storeThemesGrid"></div>
-
-                    <div style="background:rgba(var(--card-rgb), 0.78); border:1px solid var(--border); border-radius:14px; padding:13px 16px; font-size:13px; color:var(--muted);">
-                        <strong style="color:var(--text);">Формат <code>.qwiztheme.json</code>:</strong> любые цвета интерфейса, радиус, оптические настройки Liquid Glass и URL живого видео/фото-фона. Создавай темы в конструкторе внутри приложения или скачивай готовые (включая <strong style="color:var(--text);">GTA IV · Liberty City</strong> и <strong style="color:var(--text);">Эко-зелёную</strong>).
-                    </div>
                 </div>
             </div>
-        </div>
-    </section>
+        </section>
+    </main>
 
-    <!-- Новая секция: Веб-менеджер QwizАккаунта -->
-    <section id="account-manager">
-        <div class="container">
-            <div class="section-head fade-in">
-                <span class="section-kicker">Онлайн-кабинет 24/7</span>
-                <h2>Менеджер QwizАккаунта на сайте</h2>
-                <p>Регистрируйся, проверяй активность своего токена МЭШ, меняй аватарку или привязывай новый <code>AUPD_TOKEN</code> прямо в браузере — даже пока десктопный МЭШ закрыт или обновляется.</p>
-            </div>
-
-            <div class="acct-shell fade-in">
-                <div class="acct-status-bar">
-                    <div id="acctServerStatus">
-                        <span class="status-dot" style="background:var(--muted);"></span>
-                        Проверка соединения с сервером QwizМЭШ…
-                    </div>
-                    <button type="button" class="btn-secondary" id="acctRefreshStatusBtn" style="padding:6px 12px; font-size:12.5px;">
-                        Проверить сервер
-                    </button>
-                </div>
-
-                <div id="acctAnnouncementBox" style="display:none; margin-bottom:16px; padding:12px 15px; border-radius:12px; background:var(--accent-bg); border:1px solid var(--primary); font-size:13px;"></div>
-
-                <!-- Залогиненный вид -->
-                <div id="acctDashboardView" style="display:none;">
-                    <div class="acct-profile-card">
-                        <div style="display:flex; align-items:center; gap:14px;">
-                            <div class="acct-avatar" id="acctAvatarBox">
-                                <span style="font-size:24px; font-weight:800; color:var(--primary-soft);">Q</span>
-                            </div>
-                            <div>
-                                <div style="font-size:19px; font-weight:800;" id="acctNickTitle">Пользователь</div>
-                                <div style="font-size:13px; margin-top:3px;" id="acctTokenStatusBadge">Проверка токена МЭШ…</div>
-                                <div style="font-size:12px; color:var(--muted); margin-top:2px;" id="acctTokenExpMeta"></div>
-                            </div>
-                        </div>
-
-                        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                            <label class="btn-secondary" style="padding:8px 14px; font-size:13px; cursor:pointer;">
-                                Сменить аватарку
-                                <input type="file" id="acctAvatarInput" accept="image/*" hidden>
-                            </label>
-                            <button type="button" class="btn-secondary" id="acctRecheckBtn" style="padding:8px 14px; font-size:13px;">
-                                Перепроверить токен
-                            </button>
-                            <button type="button" class="btn-secondary" id="acctLogoutBtn" style="padding:8px 14px; font-size:13px; color:var(--grade2); border-color:var(--grade2);">
-                                Выйти
-                            </button>
-                        </div>
-                    </div>
-
-                    <form class="acct-form" id="acctQuickSyncForm">
-                        <label style="font-size:13px; font-weight:700; color:var(--muted);">Быстро обновить привязанный AUPD_TOKEN (без повторного ввода пароля)</label>
-                        <div style="display:flex; gap:10px; flex-wrap:wrap;">
-                            <input type="password" class="acct-input" id="acctSyncTokenInput" style="flex:1; min-width:220px;" placeholder="Вставьте новый AUPD_TOKEN (eyJ...)">
-                            <button type="submit" class="btn-primary" style="padding:12px 20px;">Обновить токен</button>
-                        </div>
-                    </form>
-                </div>
-
-                <!-- Гостевой вид -->
-                <div id="acctGuestView">
-                    <div class="acct-tabs">
-                        <button type="button" class="acct-tab-btn active" data-acct-mode="login">Проверить / Войти</button>
-                        <button type="button" class="acct-tab-btn" data-acct-mode="register">Регистрация</button>
-                        <button type="button" class="acct-tab-btn" data-acct-mode="rebind">Обновить токен</button>
-                    </div>
-
-                    <form class="acct-form" id="acctAuthForm">
-                        <input type="text" class="acct-input" id="acctNickInput" placeholder="Никнейм QwizАккаунта (3–32 символа)" autocomplete="username" required>
-                        <input type="password" class="acct-input" id="acctPassInput" placeholder="Пароль QwizАккаунта (от 8 символов)" autocomplete="current-password" required>
-                        <div id="acctTokenWrap" style="display:none;">
-                            <input type="password" class="acct-input" id="acctTokenInput" placeholder="AUPD_TOKEN из school.mos.ru / dnevnik.mos.ru (eyJ...)">
-                            <div style="font-size:12px; color:var(--muted); margin-top:6px;">
-                                Как взять токен вручную: открой <code>school.mos.ru</code> → F12 → Application → Cookies → <code>aupd_token</code> / <code>AUPD_TOKEN</code>.
-                            </div>
-                        </div>
-                        <button type="submit" class="btn-primary" id="acctSubmitBtn" style="margin-top:4px;">Войти и проверить аккаунт</button>
-                    </form>
-                </div>
-
-                <div id="acctFeedback" style="margin-top:12px; font-size:13.5px; font-weight:600; min-height:20px;"></div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Скриншоты -->
-    <section id="screenshots">
-        <div class="container">
-            <div class="section-head fade-in">
-                <span class="section-kicker">Интерфейс</span>
-                <h2>Реальные скриншоты приложения</h2>
-                <p>Нажми на любой скриншот, чтобы открыть его в полном размере.</p>
-            </div>
-
-            <div class="screenshots-layout">
-                <figure class="shot-card fade-in">
-                    <div class="shot-frame" data-lightbox="images/screenshot1.png" data-alt="Интерфейс расписания QwizМЭШ">
-                        <img src="images/screenshot1.png" alt="Интерфейс расписания QwizМЭШ">
-                    </div>
-                    <figcaption class="shot-caption">
-                        <strong>Дневник и расписание</strong>
-                        <span>Живая тема «Морская (видео)», оценки, замены и кнопка ЦДЗ</span>
-                    </figcaption>
-                </figure>
-
-                <figure class="shot-card fade-in">
-                    <div class="shot-frame portrait" data-lightbox="images/screenshot2.png" data-alt="Окно встроенного ИИ-помощника QwizМЭШ">
-                        <img src="images/screenshot2.png" alt="Окно встроенного ИИ-помощника QwizМЭШ">
-                    </div>
-                    <figcaption class="shot-caption">
-                        <strong>Панель ИИ-помощника</strong>
-                        <span>Вызывается в один клик поверх любого раздела</span>
-                    </figcaption>
-                </figure>
-            </div>
-        </div>
-    </section>
-
-    <!-- Секция ИИ -->
-    <section id="ai">
-        <div class="container">
-            <div class="ai-grid">
-                <div class="fade-in">
-                    <span class="section-kicker">Нейросеть внутри</span>
-                    <h2 style="font-size: clamp(28px, 3.6vw, 40px); font-weight: 800; line-height: 1.15; margin-bottom: 14px;">
-                        Личный ИИ-репетитор, который знает твоё расписание
-                    </h2>
-                    <p style="color:var(--muted); font-size:16px;">
-                        Не нужно копировать задания в отдельные вкладки: ИИ уже видит список уроков и домашек на 2 недели, умеет делать сводку дня и оформлять ответы структурированными списками, кодом и понятными формулами.
-                    </p>
-
-                    <ul class="ai-points">
-                        <li>
-                            <span class="pt-icon">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8L12 3z"/></svg>
-                            </span>
-                            <div>
-                                <strong>Сводка ДЗ на выбранный день</strong>
-                                <small>Группирует задания по предметам и выделяет самые объёмные.</small>
-                            </div>
-                        </li>
-                        <li>
-                            <span class="pt-icon">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h10M4 17h13"/></svg>
-                            </span>
-                            <div>
-                                <strong>Аккуратное Markdown-форматирование</strong>
-                                <small>Заголовки, списки, блоки кода и цитаты вместо сырого текста со звёздочками.</small>
-                            </div>
-                        </li>
-                        <li>
-                            <span class="pt-icon">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-                            </span>
-                            <div>
-                                <strong>Чистый вывод формул</strong>
-                                <small>Автоматически преобразует LaTeX (дроби, корни, степени) в читаемый вид.</small>
-                            </div>
-                        </li>
-                    </ul>
-                </div>
-
-                <div class="fade-in">
-                    <div class="ai-panel">
-                        <div class="ai-panel-head">
-                            <strong>ИИ-помощник</strong>
-                            <span class="ai-panel-close" aria-hidden="true">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-                                    <path d="M6 6l12 12M18 6l-12 12"/>
-                                </svg>
-                            </span>
-                        </div>
-                        <div class="ai-panel-chat">
-                            <div class="chat-bubble user">Помоги с задачей по геометрии: как найти площадь трапеции?</div>
-                            <div class="chat-bubble ai">Площадь трапеции равна произведению полусуммы оснований на высоту:<br><strong>S = ((a + b) / 2) · h</strong><br>• a, b — основания<br>• h — высота</div>
-                            <div class="chat-bubble user">Понял, спасибо!</div>
-                        </div>
-                        <div class="ai-panel-input">
-                            <div class="ai-input-fake">Твой вопрос...</div>
-                            <div class="ai-send-fake" aria-hidden="true">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
-                                    <path d="M3 12l18-9-9 18-2-7-7-2z"/>
-                                </svg>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- FAQ -->
-    <section id="faq">
-        <div class="container">
-            <div class="section-head fade-in">
-                <span class="section-kicker">Поддержка</span>
-                <h2>Частые вопросы</h2>
-                <p>Коротко о входе через QwizАккаунт, безопасности и работе приложения.</p>
-            </div>
-
-            <div class="faq-list fade-in">
-                <div class="faq-item">
-                    <button class="faq-question" type="button" aria-expanded="false">
-                        Как войти в QwizМЭШ?
-                        <span class="faq-plus">+</span>
-                    </button>
-                    <div class="faq-answer">
-                        Создай QwizАккаунт прямо здесь в <a href="#account-manager" style="color:var(--primary-soft);">Веб-менеджере</a> или в приложении QwizМЭШ 5.0R. Внутри приложения можно авторизоваться через встроенное окно <code>mos.ru</code> в 1 клик — токен подхватится и обновится автоматически.
-                    </div>
-                </div>
-
-                <div class="faq-item">
-                    <button class="faq-question" type="button" aria-expanded="false">
-                        Как защищён мой токен и аккаунт?
-                        <span class="faq-plus">+</span>
-                    </button>
-                    <div class="faq-answer">
-                        Пароль хешируется с индивидуальной солью, а токен МЭШ шифруется на сервере перед сохранением. Локально хранится только подписанная сессия QwizАккаунта, которую можно завершить в профиле в любой момент.
-                    </div>
-                </div>
-
-                <div class="faq-item">
-                    <button class="faq-question" type="button" aria-expanded="false">
-                        Как работает встроенный ИИ-помощник?
-                        <span class="faq-plus">+</span>
-                    </button>
-                    <div class="faq-answer">
-                        Приложение отправляет текстовый вопрос (и выбранный контекст уроков) на прокси-сервер QwizМЭШ, который обращается к GigaChat. Ответ автоматически форматируется в Markdown с читаемыми формулами, а твой токен МЭШ к нейросети не передаётся.
-                    </div>
-                </div>
-
-                <div class="faq-item">
-                    <button class="faq-question" type="button" aria-expanded="false">
-                        Почему в 5.0R интерфейс стал быстрее и откуда брать новые темы?
-                        <span class="faq-plus">+</span>
-                    </button>
-                    <div class="faq-answer">
-                        Версия 5.0R переписана с нуля на стек <strong>Tauri v2 (Rust + React + TypeScript)</strong> с аппаратным рендерингом WebView2. Стандартные темы включают Морскую (Liquid Glass) и обе Sakura Glass, а темы сообщества (включая Эко-зелёную и GTA IV) скачиваются прямо в приложении из <code>idk1365/QwizThemes</code>.
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Финальный CTA -->
-    <section style="padding-top: 20px;">
-        <div class="container">
-            <div class="cta-box fade-in">
-                <h2>Готов обновить свой дневник?</h2>
-                <p>Скачай актуальный установщик QwizМЭШ для Windows с GitHub Releases и настрой интерфейс под себя за пару минут.</p>
-                <div class="cta-actions">
-                    <a href="https://github.com/idk1365/MESH/releases/latest" class="btn-primary" target="_blank" rel="noopener">
-                        Скачать QwizМЭШ 5.0R
-                    </a>
-                    <a href="https://github.com/idk1365/MESH" class="btn-secondary" target="_blank" rel="noopener">
-                        Открыть GitHub
-                    </a>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Подвал -->
     <footer>
         <div class="container footer-inner">
-            <div class="brand-group">
-                <svg class="brand-icon" style="width:28px;height:28px;" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                    <rect x="2" y="2" width="44" height="44" rx="15" fill="currentColor"/>
-                    <path d="M12 34V14l12 13 12-13v20" stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
-                <span>&copy; 2026 QwizМЭШ — сделано для учеников.</span>
-            </div>
+            <span>© 2026 QwizМЭШ · Версия 1.0R</span>
             <div class="footer-links">
                 <a href="https://github.com/idk1365/MESH" target="_blank" rel="noopener">GitHub</a>
                 <a href="https://github.com/idk1365/MESH/releases/latest" target="_blank" rel="noopener">Релизы</a>
-                <a href="https://github.com/idk1365/MESH/issues" target="_blank" rel="noopener">Сообщить об ошибке</a>
+                <a href="https://github.com/idk1365/QwizThemes" target="_blank" rel="noopener">QwizThemes</a>
+                <button type="button" id="openPrivacyBtn">Хранение данных</button>
             </div>
         </div>
     </footer>
 
     <!-- Lightbox -->
-    <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Просмотр скриншота">
-        <button class="lightbox-close" id="lightboxClose" type="button" aria-label="Закрыть">&times;</button>
+    <div class="overlay" id="lightbox" role="dialog" aria-modal="true" aria-label="Просмотр скриншота">
+        <button class="overlay-close" id="lightboxClose" type="button" aria-label="Закрыть">×</button>
         <img id="lightboxImg" src="" alt="">
     </div>
 
+    <!-- Политика хранения данных -->
+    <div class="overlay" id="privacyModal" role="dialog" aria-modal="true" aria-label="Как хранятся данные">
+        <div class="modal-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <strong style="font-size:18px;">Хранение данных</strong>
+                <button type="button" class="btn-secondary" id="closePrivacyBtn" style="padding:5px 10px; font-size:13px;">Закрыть</button>
+            </div>
+            <p style="font-size:14px; color:var(--muted); margin-bottom:10px;">
+                На сервере QwizМЭШ (<code>mesh-ai-proxy</code>) хранятся только никнейм, <code>scrypt</code>-хеш пароля, зашифрованный ключом Fernet токен МЭШ и загруженная аватарка (до 1.5 МБ).
+            </p>
+            <p style="font-size:14px; color:var(--muted); margin-bottom:10px;">
+                В браузере при входе в кабинет сохраняется подписанная сессия в <code>localStorage</code>. Вы можете выйти в любой момент.
+            </p>
+            <p style="font-size:14px; color:var(--muted);">
+                Токен МЭШ не передаётся в запросы к GigaChat. Для ИИ отправляется только ваш вопрос и текст выбранного контекста уроков.
+            </p>
+        </div>
+    </div>
+
     <script>
-        // =========================================
-        // 1. ТЕМЫ QwizМЭШ (синхронизировано с diary_gui.py)
-        // =========================================
         const THEMES = [
-            {
-                key: 'purple',
-                name: 'Тёмно-фиолетовая',
-                dot: '#8b5cf6',
-                icon: `<svg viewBox="0 0 24 24" fill="none"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`
-            },
-            {
-                key: 'sakura-light',
-                name: 'Sakura Glass (Светлая)',
-                dot: '#e11d48',
-                icon: `<svg viewBox="0 0 24 24" fill="none"><path d="M12 3c2 3 4 4 7 4-1 3-3 5-5 6 2 1 4 3 4 6-3 0-5-1-6-3-1 2-3 3-6 3 0-3 2-5 4-6-2-1-4-3-5-6 3 0 5-1 7-4z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>`
-            },
-            {
-                key: 'sakura-dark',
-                name: 'Sakura Glass (Тёмная)',
-                dot: '#ec4899',
-                icon: `<svg viewBox="0 0 24 24" fill="none"><path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8L12 3z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>`
-            },
-            {
-                key: 'light',
-                name: 'Светлая',
-                dot: '#6366f1',
-                icon: `<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`
-            },
-            {
-                key: 'dark',
-                name: 'Тёмная',
-                dot: '#818cf8',
-                icon: `<svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="3" stroke="currentColor" stroke-width="2"/></svg>`
-            },
-            {
-                key: 'sea',
-                name: 'Морская (Liquid Glass)',
-                dot: '#38bdf8',
-                icon: `<svg viewBox="0 0 24 24" fill="none"><path d="M2 12c2-2 4-2 6 0s4 2 6 0 4-2 6 0M2 17c2-2 4-2 6 0s4 2 6 0 4-2 6 0" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="18" cy="5" r="2" stroke="currentColor" stroke-width="2"/></svg>`
-            },
-            {
-                key: 'winter',
-                name: 'Зимняя',
-                dot: '#7dd3fc',
-                icon: `<svg viewBox="0 0 24 24" fill="none"><path d="M12 2v20M4 6l16 12M20 6L4 18M12 6l3 3M12 6L9 9M12 18l3-3M12 18l-3-3M6 12l3 3M18 12l-3 3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`
-            }
+            { key: 'dark', name: 'Тёмная', dot: '#3b82f6' },
+            { key: 'light', name: 'Светлая', dot: '#2563eb' },
+            { key: 'purple', name: 'Тёмно-фиолетовая', dot: '#7c3aed' },
+            { key: 'sakura-light', name: 'Sakura Glass (Светлая)', dot: '#be123c' },
+            { key: 'sakura-dark', name: 'Sakura Glass (Тёмная)', dot: '#db2777' },
+            { key: 'sea', name: 'Морская (Liquid Glass)', dot: '#0ea5e9' },
+            { key: 'winter', name: 'Зимняя', dot: '#38bdf8' }
         ];
+
+        const HEX_RE = /^#[0-9a-fA-F]{6}$/;
 
         const themeMenu = document.getElementById('themeMenu');
         const themePills = document.getElementById('themePills');
         const themePicker = document.getElementById('themePicker');
         const themeTrigger = document.getElementById('themeTrigger');
-        const currentThemeIcon = document.getElementById('currentThemeIcon');
+        const currentThemeDot = document.getElementById('currentThemeDot');
         const currentThemeName = document.getElementById('currentThemeName');
 
         function applyTheme(key) {
             const theme = THEMES.find(t => t.key === key) || THEMES[0];
             document.documentElement.setAttribute('data-theme', theme.key);
-            currentThemeIcon.innerHTML = theme.icon;
+            currentThemeDot.style.background = theme.dot;
             currentThemeName.textContent = theme.name;
-            try { localStorage.setItem('qwiz_site_theme', theme.key); } catch (e) {}
-
+            try { localStorage.setItem('qwiz_site_theme', theme.key); } catch {}
             document.querySelectorAll('.theme-option, .theme-pill-btn').forEach(btn => {
                 btn.classList.toggle('active', btn.dataset.themeKey === theme.key);
             });
@@ -2832,7 +1986,12 @@
             opt.type = 'button';
             opt.className = 'theme-option';
             opt.dataset.themeKey = t.key;
-            opt.innerHTML = `${t.icon}<span>${t.name}</span><span class="theme-dot" style="background:${t.dot}"></span>`;
+            const label = document.createElement('span');
+            label.textContent = t.name;
+            const dot = document.createElement('span');
+            dot.className = 'theme-dot-sm';
+            dot.style.background = t.dot;
+            opt.append(label, dot);
             opt.addEventListener('click', () => {
                 applyTheme(t.key);
                 themePicker.classList.remove('open');
@@ -2844,7 +2003,12 @@
             pill.type = 'button';
             pill.className = 'theme-pill-btn';
             pill.dataset.themeKey = t.key;
-            pill.innerHTML = `${t.icon}<span>${t.name}</span>`;
+            const pdot = document.createElement('span');
+            pdot.className = 'theme-dot-sm';
+            pdot.style.background = t.dot;
+            const plabel = document.createElement('span');
+            plabel.textContent = t.name;
+            pill.append(pdot, plabel);
             pill.addEventListener('click', () => applyTheme(t.key));
             themePills.appendChild(pill);
         });
@@ -2854,7 +2018,6 @@
             const isOpen = themePicker.classList.toggle('open');
             themeTrigger.setAttribute('aria-expanded', String(isOpen));
         });
-
         document.addEventListener('click', (e) => {
             if (!themePicker.contains(e.target)) {
                 themePicker.classList.remove('open');
@@ -2862,125 +2025,143 @@
             }
         });
 
-        let savedTheme = 'purple';
-        try { savedTheme = localStorage.getItem('qwiz_site_theme') || 'purple'; } catch (e) {}
+        let savedTheme = 'dark';
+        try { savedTheme = localStorage.getItem('qwiz_site_theme') || 'dark'; } catch {}
         if (savedTheme === 'eco') savedTheme = 'sakura-light';
         applyTheme(savedTheme);
 
-        // =========================================
-        // 1.5 ИНТЕРАКТИВНОЕ ДЕМО LIQUID GLASS + КАТАЛОГ QWIZTHEMES
-        // =========================================
+        // Вкладки макета окна
+        document.querySelectorAll('.app-tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const view = btn.dataset.view;
+                document.querySelectorAll('.app-tab-btn').forEach(b => {
+                    const active = b === btn;
+                    b.classList.toggle('active', active);
+                    b.setAttribute('aria-selected', String(active));
+                });
+                document.querySelectorAll('.app-view').forEach(v => {
+                    v.classList.toggle('active', v.id === 'view-' + view);
+                });
+            });
+        });
+
+        // Демо Liquid Glass
         const lgRangeDepth = document.getElementById('lgRangeDepth');
-        const lgRangeSat = document.getElementById('lgRangeSat');
         const lgRangeAlpha = document.getElementById('lgRangeAlpha');
         const lgValDepth = document.getElementById('lgValDepth');
         const lgValAlpha = document.getElementById('lgValAlpha');
         const siteLgDisplace = document.getElementById('siteLgDisplace');
         const lgDemoStage = document.getElementById('lgDemoStage');
-        const lgDemoCard1 = document.getElementById('lgDemoCard1');
-        const lgDemoDock = document.getElementById('lgDemoDock');
         const lgDemoTitle = document.getElementById('lgDemoTitle');
-        const lgDemoSub = document.getElementById('lgDemoSub');
+        const lgDemoDesc = document.getElementById('lgDemoDesc');
 
         function updateGlassDemo() {
             const depth = Number(lgRangeDepth.value);
-            const sat = Number(lgRangeSat.value) / 10;
             const alpha = Number(lgRangeAlpha.value) / 100;
             lgValDepth.textContent = String(depth);
             lgValAlpha.textContent = lgRangeAlpha.value;
             if (siteLgDisplace) siteLgDisplace.setAttribute('scale', String(depth));
             lgDemoStage.style.setProperty('--demo-alpha', String(alpha));
-            const filt = `url(#site-lg-lens) saturate(${sat.toFixed(2)}) brightness(1.08)`;
-            lgDemoCard1.style.backdropFilter = filt;
-            lgDemoDock.style.backdropFilter = filt;
         }
-        [lgRangeDepth, lgRangeSat, lgRangeAlpha].forEach(inp => inp.addEventListener('input', updateGlassDemo));
+        lgRangeDepth.addEventListener('input', updateGlassDemo);
+        lgRangeAlpha.addEventListener('input', updateGlassDemo);
         updateGlassDemo();
 
         const DEMO_PRESETS = {
-            'sea': {
-                title: 'Морская (Ultra Liquid Glass)',
-                sub: 'Самая стеклянная и прозрачная тема поверх океанских волн',
-                bg: 'radial-gradient(240px circle at 18% 25%, rgba(56,189,248,0.65), transparent 60%), radial-gradient(260px circle at 82% 30%, rgba(14,165,233,0.55), transparent 62%), linear-gradient(135deg, #06182c, #0c2e52 55%, #071b33)',
-                alpha: '4'
+            sea: {
+                title: 'Морская (Liquid Glass)',
+                desc: 'Самая прозрачная тема приложения с чётким контрастным текстом поверх морского видео-фона.',
+                bg: 'repeating-linear-gradient(-28deg, rgba(255,255,255,0.05) 0 14px, transparent 14px 36px), linear-gradient(135deg, #0d233a 0%, #163a5c 52%, #0c2233 100%)',
+                alpha: '48'
             },
             'sakura-light': {
                 title: 'Sakura Glass (Светлая)',
-                sub: 'Светлое преломляющее стекло поверх размытой сакуры и молний',
-                bg: 'radial-gradient(240px circle at 22% 28%, rgba(244,114,182,0.75), transparent 60%), radial-gradient(260px circle at 82% 36%, rgba(225,29,72,0.45), transparent 62%), linear-gradient(135deg, #fecdd3, #fff1f2 52%, #fbcfe8)',
-                alpha: '14'
+                desc: 'Светлая вариация с размытой сакурой и плотной подложкой для комфортного чтения текста.',
+                bg: 'repeating-linear-gradient(-28deg, rgba(255,255,255,0.16) 0 14px, transparent 14px 36px), linear-gradient(135deg, #8a3d58 0%, #b5657d 52%, #5c283c 100%)',
+                alpha: '56'
             },
             'sakura-dark': {
                 title: 'Sakura Glass (Тёмная)',
-                sub: 'Ночная грозовая сакура + радужная дисперсия по краям',
-                bg: 'radial-gradient(240px circle at 20% 25%, rgba(236,72,153,0.62), transparent 60%), radial-gradient(260px circle at 80% 35%, rgba(168,85,247,0.55), transparent 62%), linear-gradient(135deg, #120618, #240c30 55%, #09040d)',
-                alpha: '10'
+                desc: 'Тёмная ночная сакура с мягким преломлением границ и спокойной палитрой.',
+                bg: 'repeating-linear-gradient(-28deg, rgba(255,255,255,0.05) 0 14px, transparent 14px 36px), linear-gradient(135deg, #1b0f22 0%, #311a3b 52%, #130b19 100%)',
+                alpha: '50'
             }
         };
 
         document.querySelectorAll('[data-lg-tab]').forEach(btn => {
             btn.addEventListener('click', () => {
                 document.querySelectorAll('[data-lg-tab]').forEach(b => b.classList.toggle('active', b === btn));
-                const preset = DEMO_PRESETS[btn.dataset.lgTab];
-                if (!preset) return;
-                lgDemoTitle.textContent = preset.title;
-                lgDemoSub.textContent = preset.sub;
-                lgDemoStage.style.background = preset.bg;
-                lgRangeAlpha.value = preset.alpha;
-                const isLightDemo = btn.dataset.lgTab === 'sakura-light';
-                lgDemoCard1.style.color = isLightDemo ? '#280d19' : '#ffffff';
-                lgDemoDock.style.background = isLightDemo ? 'rgba(255,255,255,0.34)' : 'rgba(255,255,255,var(--demo-alpha,0.09))';
-                lgDemoDock.querySelectorAll('button').forEach(db => {
-                    db.style.color = isLightDemo ? '#280d19' : '';
-                });
+                const p = DEMO_PRESETS[btn.dataset.lgTab];
+                if (!p) return;
+                lgDemoTitle.textContent = p.title;
+                lgDemoDesc.textContent = p.desc;
+                lgDemoStage.style.background = p.bg;
+                lgRangeAlpha.value = p.alpha;
                 updateGlassDemo();
             });
         });
 
+        // Каталог QwizThemes (без XSS)
         const FALLBACK_STORE = [
-            { id: 'gta-iv', name: 'GTA IV · Liberty City', author: 'QwizМЭШ', description: 'Графитовый асфальт и фирменный янтарный HUD Либерти-Сити', previewColors: ['#17191c', '#1f2226', '#d98a2b', '#f0ab4d'] },
-            { id: 'sakura-glass', name: 'Sakura Glass (Light)', author: 'idk1365', description: 'Ультра-прозрачное светлое жидкое стекло + сакура', previewColors: ['#fff3f7', '#ffffff', '#e11d48', '#f43f5e'] },
-            { id: 'sakura-glass-dark', name: 'Sakura Glass (Dark)', author: 'idk1365', description: 'Ночная сакура в грозу и преломление Liquid Glass', previewColors: ['#140818', '#24112d', '#ec4899', '#f9a8d4'] },
-            { id: 'eco-green', name: 'Эко-зелёная', author: 'QwizМЭШ', description: 'Светлая палитра с природным зелёным акцентом', previewColors: ['#f0f8f2', '#ffffff', '#2e9e5b', '#3fb96d'] },
-            { id: 'cyberpunk-neon', name: 'Cyberpunk Neon', author: 'idk1365', description: 'Неоновая тема с розово-голубыми акцентами', previewColors: ['#120724', '#1e1038', '#ec4899', '#f472b6'] },
-            { id: 'amoled-obsidian', name: 'AMOLED Obsidian', author: 'idk1365', description: 'Абсолютный чёрный OLED-минимализм', previewColors: ['#000000', '#111116', '#8b5cf6', '#a78bfa'] }
+            { name: 'GTA IV · Liberty City', author: 'QwizМЭШ', description: 'Графитовый HUD и янтарный акцент.', previewColors: ['#17191c', '#1f2226', '#d98a2b', '#f0ab4d'] },
+            { name: 'Sakura Glass (Light)', author: 'idk1365', description: 'Светлое стекло и сакура.', previewColors: ['#fff3f7', '#ffffff', '#e11d48', '#f43f5e'] },
+            { name: 'Sakura Glass (Dark)', author: 'idk1365', description: 'Ночная сакура и жидкое стекло.', previewColors: ['#140818', '#24112d', '#ec4899', '#f9a8d4'] },
+            { name: 'Эко-зелёная', author: 'QwizМЭШ', description: 'Светлая палитра с зелёным акцентом.', previewColors: ['#f0f8f2', '#ffffff', '#2e9e5b', '#3fb96d'] }
         ];
 
         function renderStoreGrid(items) {
             const grid = document.getElementById('storeThemesGrid');
-            if (!grid) return;
-            grid.innerHTML = '';
+            grid.textContent = '';
             items.slice(0, 6).forEach(t => {
                 const card = document.createElement('div');
-                card.className = 'store-theme-card';
-                const swatches = (t.previewColors || []).map(c => `<span class="store-swatch" style="background:${c}"></span>`).join('');
-                card.innerHTML = `
-                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                        <strong style="font-size:14px;">${t.name}</strong>
-                        <span style="font-size:11px; color:var(--primary-soft); font-weight:700;">@${t.author || 'community'}</span>
-                    </div>
-                    <div style="font-size:12.5px; color:var(--muted); line-height:1.4;">${t.description || ''}</div>
-                    <div class="store-swatches">${swatches}</div>
-                `;
+                card.className = 'store-card';
+
+                const head = document.createElement('div');
+                head.className = 'store-card-head';
+                const title = document.createElement('strong');
+                title.textContent = String(t.name || 'Без названия');
+                const author = document.createElement('span');
+                author.className = 'store-author';
+                author.textContent = '@' + String(t.author || 'community');
+                head.append(title, author);
+
+                const desc = document.createElement('div');
+                desc.className = 'store-desc';
+                desc.textContent = String(t.description || '');
+
+                const swatches = document.createElement('div');
+                swatches.className = 'store-swatches';
+                (Array.isArray(t.previewColors) ? t.previewColors : []).forEach(c => {
+                    if (typeof c === 'string' && HEX_RE.test(c)) {
+                        const s = document.createElement('span');
+                        s.className = 'store-swatch';
+                        s.style.background = c;
+                        swatches.appendChild(s);
+                    }
+                });
+
+                card.append(head, desc, swatches);
                 grid.appendChild(card);
             });
         }
 
-        renderStoreGrid(FALLBACK_STORE);
         fetch('https://raw.githubusercontent.com/idk1365/QwizThemes/main/registry.json')
             .then(r => r.ok ? r.json() : null)
             .then(list => {
                 if (Array.isArray(list) && list.length > 0) {
                     renderStoreGrid(list);
-                    const sub = document.getElementById('storeSubtitle');
-                    if (sub) sub.textContent = `В каталоге GitHub доступно тем: ${list.length} · загрузка в 1 клик внутри приложения`;
+                    document.getElementById('storeSubtitle').textContent = `В каталоге GitHub доступно тем: ${list.length}`;
+                } else {
+                    renderStoreGrid(FALLBACK_STORE);
+                    document.getElementById('storeSubtitle').textContent = 'Показан базовый список тем';
                 }
             })
-            .catch(() => {});
+            .catch(() => {
+                renderStoreGrid(FALLBACK_STORE);
+                document.getElementById('storeSubtitle').textContent = 'Нет ответа от GitHub — показаны основные темы';
+            });
 
-        // =========================================
-        // 1.6 ВЕБ-МЕНЕДЖЕР QWIZАККАУНТА (ОНЛАЙН-ПРОВЕРКА И РЕГИСТРАЦИЯ)
-        // =========================================
+        // Веб-менеджер QwizАккаунта (без XSS)
         const QWIZ_API = 'https://mesh-ai-proxy.onrender.com';
         const WEB_SESSION_KEY = 'qwiz_web_session_v1';
         let acctMode = 'login';
@@ -2992,6 +2173,16 @@
         const acctFeedback = document.getElementById('acctFeedback');
         const acctTokenWrap = document.getElementById('acctTokenWrap');
         const acctSubmitBtn = document.getElementById('acctSubmitBtn');
+
+        function setStatusLine(color, text) {
+            acctServerStatus.textContent = '';
+            const dot = document.createElement('span');
+            dot.className = 'status-dot';
+            dot.style.background = color;
+            const span = document.createElement('span');
+            span.textContent = text;
+            acctServerStatus.append(dot, span);
+        }
 
         function setAcctFeedback(msg, isOk) {
             acctFeedback.textContent = msg || '';
@@ -3013,23 +2204,31 @@
         }
 
         async function refreshServerState() {
-            acctServerStatus.innerHTML = `<span class="status-dot" style="background:var(--grade3);"></span>Соединение с сервером QwizМЭШ…`;
+            setStatusLine('var(--grade3)', 'Проверка сервера QwizМЭШ…');
             try {
                 const resp = await fetch(`${QWIZ_API}/state`, { cache: 'no-store' });
+                if (!resp.ok) throw new Error();
                 const st = await resp.json();
                 if (st.maintenance) {
-                    acctServerStatus.innerHTML = `<span class="status-dot" style="background:var(--replaced-bg);"></span><strong>Технические работы в приложении</strong> · веб-менеджер аккаунта работает`;
+                    setStatusLine('var(--replaced)', 'В приложении идут техработы. Веб-кабинет доступен.');
                 } else {
-                    acctServerStatus.innerHTML = `<span class="status-dot" style="background:var(--grade5);"></span><strong>Сервер QwizМЭШ онлайн</strong> · можно проверять и регистрировать аккаунты`;
+                    setStatusLine('var(--grade5)', 'Сервер QwizМЭШ онлайн.');
                 }
                 if (st.announcement && st.announcement.enabled && (st.announcement.title || st.announcement.text)) {
                     acctAnnouncementBox.style.display = 'block';
-                    acctAnnouncementBox.innerHTML = `<strong>${st.announcement.title || 'Объявление'}</strong><div style="color:var(--muted); margin-top:4px;">${st.announcement.text || ''}</div>`;
+                    acctAnnouncementBox.textContent = '';
+                    const h = document.createElement('strong');
+                    h.textContent = String(st.announcement.title || 'Объявление');
+                    const p = document.createElement('div');
+                    p.style.color = 'var(--muted)';
+                    p.style.marginTop = '4px';
+                    p.textContent = String(st.announcement.text || '');
+                    acctAnnouncementBox.append(h, p);
                 } else {
                     acctAnnouncementBox.style.display = 'none';
                 }
             } catch {
-                acctServerStatus.innerHTML = `<span class="status-dot" style="background:var(--grade3);"></span>Сервер просыпается на Render (попробуйте нажать «Проверить сервер» через 10 сек)`;
+                setStatusLine('var(--grade3)', 'Сервер временно недоступен или просыпается на Render.');
             }
         }
 
@@ -3040,9 +2239,7 @@
                 body: JSON.stringify(body)
             });
             const data = await resp.json().catch(() => ({}));
-            if (!resp.ok) {
-                throw new Error(data.detail || `Ошибка сервера HTTP ${resp.status}`);
-            }
+            if (!resp.ok) throw new Error(data.detail || `Ошибка сервера HTTP ${resp.status}`);
             return data;
         }
 
@@ -3059,16 +2256,21 @@
                 ]);
                 acctGuestView.style.display = 'none';
                 acctDashboardView.style.display = 'block';
-                document.getElementById('acctNickTitle').textContent = prof.nickname || 'Пользователь';
+                const nick = String(prof.nickname || 'Пользователь');
+                document.getElementById('acctNickTitle').textContent = nick;
                 const avBox = document.getElementById('acctAvatarBox');
-                if (prof.avatar_b64) {
-                    avBox.innerHTML = `<img src="data:image/png;base64,${prof.avatar_b64}" alt="Avatar">`;
+                avBox.textContent = '';
+                if (prof.avatar_b64 && /^[A-Za-z0-9+/=]+$/.test(prof.avatar_b64)) {
+                    const img = document.createElement('img');
+                    img.src = 'data:image/png;base64,' + prof.avatar_b64;
+                    img.alt = 'Аватар пользователя';
+                    avBox.appendChild(img);
                 } else {
-                    avBox.innerHTML = `<span style="font-size:24px; font-weight:800; color:var(--primary-soft);">${(prof.nickname || 'Q')[0].toUpperCase()}</span>`;
+                    avBox.textContent = nick[0].toUpperCase();
                 }
 
-                const tokenBadge = document.getElementById('acctTokenStatusBadge');
-                const expMeta = document.getElementById('acctTokenExpMeta');
+                const badge = document.getElementById('acctTokenStatusBadge');
+                const meta = document.getElementById('acctTokenExpMeta');
                 const payload = decodeJwtPayload(tokRes.access_token);
                 if (payload && typeof payload.exp === 'number') {
                     const expMs = payload.exp * 1000;
@@ -3077,33 +2279,40 @@
                     if (diffSec > 120) {
                         const hrs = Math.floor(diffSec / 3600);
                         const mins = Math.floor((diffSec % 3600) / 60);
-                        tokenBadge.innerHTML = `<span style="color:var(--grade5); font-weight:700;">✓ Токен МЭШ активен</span>`;
-                        expMeta.textContent = `Действует ещё ${hrs} ч ${mins} мин (до ${dtStr})`;
+                        badge.textContent = 'Токен МЭШ активен';
+                        badge.style.color = 'var(--grade5)';
+                        meta.textContent = `Осталось ${hrs} ч ${mins} мин (до ${dtStr})`;
                     } else {
-                        tokenBadge.innerHTML = `<span style="color:var(--grade3); font-weight:700;">⚠ Привязанный токен МЭШ устарел</span>`;
-                        expMeta.textContent = `Истёк ${dtStr} · QwizМЭШ 5.0R обновит его при запуске или вставьте свежий ниже`;
+                        badge.textContent = 'Привязанный токен МЭШ устарел';
+                        badge.style.color = 'var(--grade3)';
+                        meta.textContent = `Истёк ${dtStr}. Обновите через mos.ru в приложении или вставьте новый ниже.`;
                     }
                 } else if (tokRes.access_token) {
-                    tokenBadge.innerHTML = `<span style="color:var(--grade5); font-weight:700;">✓ Токен МЭШ привязан к аккаунту</span>`;
-                    expMeta.textContent = 'Формат токена подтверждён сервером';
+                    badge.textContent = 'Токен МЭШ привязан';
+                    badge.style.color = 'var(--grade5)';
+                    meta.textContent = '';
                 }
             } catch (err) {
                 localStorage.removeItem(WEB_SESSION_KEY);
                 acctGuestView.style.display = 'block';
                 acctDashboardView.style.display = 'none';
-                setAcctFeedback(err.message || 'Сессия истекла, войдите снова', false);
+                setAcctFeedback(err.message || 'Сессия истекла, войдите снова.', false);
             }
         }
 
         document.querySelectorAll('[data-acct-mode]').forEach(btn => {
             btn.addEventListener('click', () => {
                 acctMode = btn.dataset.acctMode;
-                document.querySelectorAll('[data-acct-mode]').forEach(b => b.classList.toggle('active', b === btn));
+                document.querySelectorAll('[data-acct-mode]').forEach(b => {
+                    const active = b === btn;
+                    b.classList.toggle('active', active);
+                    b.setAttribute('aria-selected', String(active));
+                });
                 acctTokenWrap.style.display = acctMode === 'login' ? 'none' : 'block';
                 acctSubmitBtn.textContent = acctMode === 'register'
                     ? 'Создать QwizАккаунт'
                     : acctMode === 'rebind'
-                    ? 'Обновить токен и проверить'
+                    ? 'Обновить токен'
                     : 'Войти и проверить аккаунт';
                 setAcctFeedback('');
             });
@@ -3118,20 +2327,16 @@
             acctSubmitBtn.disabled = true;
             try {
                 let res;
-                if (acctMode === 'register') {
-                    res = await apiJson('/register', { nickname, password, token });
-                } else if (acctMode === 'rebind') {
-                    res = await apiJson('/account/rebind', { nickname, password, token });
-                } else {
-                    res = await apiJson('/login', { nickname, password });
-                }
+                if (acctMode === 'register') res = await apiJson('/register', { nickname, password, token });
+                else if (acctMode === 'rebind') res = await apiJson('/account/rebind', { nickname, password, token });
+                else res = await apiJson('/login', { nickname, password });
                 if (res.session_token) {
                     localStorage.setItem(WEB_SESSION_KEY, res.session_token);
-                    setAcctFeedback('✓ Готово! Данные аккаунта загружены.', true);
+                    setAcctFeedback('Готово. Профиль загружен.', true);
                     await loadWebAccountSession(res.session_token);
                 }
             } catch (err) {
-                setAcctFeedback(err.message || 'Не удалось выполнить запрос', false);
+                setAcctFeedback(err.message || 'Не удалось выполнить запрос.', false);
             } finally {
                 acctSubmitBtn.disabled = false;
             }
@@ -3146,7 +2351,7 @@
             try {
                 await apiJson('/account/token/sync', { session_token: sess, token: tok });
                 document.getElementById('acctSyncTokenInput').value = '';
-                setAcctFeedback('✓ Новый AUPD_TOKEN привязан к QwizАккаунту', true);
+                setAcctFeedback('Токен МЭШ обновлён.', true);
                 await loadWebAccountSession(sess);
             } catch (err) {
                 setAcctFeedback(err.message, false);
@@ -3154,16 +2359,21 @@
         });
 
         document.getElementById('acctAvatarInput').addEventListener('change', (e) => {
-            const file = e.target.files?.[0];
+            const file = e.target.files && e.target.files[0];
             const sess = localStorage.getItem(WEB_SESSION_KEY);
             if (!file || !sess) return;
+            if (file.size > 1_400_000) {
+                setAcctFeedback('Файл слишком большой (максимум 1.4 МБ).', false);
+                e.target.value = '';
+                return;
+            }
             const reader = new FileReader();
             reader.onload = async () => {
                 const res = String(reader.result || '');
                 const b64 = res.includes(',') ? res.split(',')[1] : res;
                 try {
                     await apiJson('/account/profile/update', { session_token: sess, avatar_b64: b64 });
-                    setAcctFeedback('✓ Аватарка обновлена', true);
+                    setAcctFeedback('Аватар обновлён.', true);
                     await loadWebAccountSession(sess);
                 } catch (err) {
                     setAcctFeedback(err.message, false);
@@ -3179,7 +2389,7 @@
         });
         document.getElementById('acctLogoutBtn').addEventListener('click', () => {
             localStorage.removeItem(WEB_SESSION_KEY);
-            setAcctFeedback('Вы вышли из веб-кабинета.', true);
+            setAcctFeedback('Вы вышли из кабинета.', true);
             loadWebAccountSession('');
         });
         document.getElementById('acctRefreshStatusBtn').addEventListener('click', refreshServerState);
@@ -3187,64 +2397,32 @@
         refreshServerState();
         loadWebAccountSession(localStorage.getItem(WEB_SESSION_KEY) || '');
 
-        // =========================================
-        // 2. ИНТЕРАКТИВНЫЕ ВКЛАДКИ ПРЕВЬЮ QwizМЭШ
-        // =========================================
-        function switchPreviewView(viewName) {
-            document.querySelectorAll('.app-tab-btn').forEach(btn => {
-                btn.classList.toggle('active', btn.dataset.view === viewName);
-            });
-            document.querySelectorAll('.app-view').forEach(view => {
-                view.classList.toggle('active', view.id === 'view-' + viewName);
-            });
-        }
-
-        document.querySelectorAll('.app-tab-btn').forEach(btn => {
-            btn.addEventListener('click', () => switchPreviewView(btn.dataset.view));
-        });
-
-        document.querySelectorAll('[data-jump-view]').forEach(btn => {
-            btn.addEventListener('click', () => switchPreviewView(btn.dataset.jumpView));
-        });
-
-        // =========================================
-        // 3. ШАПКА, МОБИЛЬНОЕ МЕНЮ, FADE-IN, FAQ, LIGHTBOX
-        // =========================================
-        window.addEventListener('scroll', () => {
-            document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 24);
-        });
-
+        // Мобильное меню
         const mobileMenuBtn = document.getElementById('mobileMenuBtn');
         const mobileDrawer = document.getElementById('mobileDrawer');
         mobileMenuBtn.addEventListener('click', () => {
-            mobileDrawer.classList.toggle('open');
+            const open = mobileDrawer.classList.toggle('open');
+            mobileMenuBtn.setAttribute('aria-expanded', String(open));
         });
         mobileDrawer.querySelectorAll('a').forEach(a => {
-            a.addEventListener('click', () => mobileDrawer.classList.remove('open'));
+            a.addEventListener('click', () => {
+                mobileDrawer.classList.remove('open');
+                mobileMenuBtn.setAttribute('aria-expanded', 'false');
+            });
         });
 
-        const observer = new IntersectionObserver((entries, obs) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('visible');
-                    obs.unobserve(entry.target);
-                }
-            });
-        }, { threshold: 0.12 });
-
-        document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
-
-        document.querySelectorAll('.faq-question').forEach(btn => {
+        // FAQ
+        document.querySelectorAll('.faq-q').forEach(btn => {
             btn.addEventListener('click', () => {
-                const isOpen = btn.parentElement.classList.toggle('active');
-                btn.setAttribute('aria-expanded', String(isOpen));
+                const open = btn.parentElement.classList.toggle('open');
+                btn.setAttribute('aria-expanded', String(open));
+                btn.querySelector('.faq-toggle').textContent = open ? '−' : '+';
             });
         });
 
+        // Lightbox и модалка хранения данных
         const lightbox = document.getElementById('lightbox');
         const lightboxImg = document.getElementById('lightboxImg');
-        const lightboxClose = document.getElementById('lightboxClose');
-
         document.querySelectorAll('[data-lightbox]').forEach(el => {
             el.addEventListener('click', () => {
                 lightboxImg.src = el.dataset.lightbox;
@@ -3252,18 +2430,19 @@
                 lightbox.classList.add('open');
             });
         });
+        document.getElementById('lightboxClose').addEventListener('click', () => lightbox.classList.remove('open'));
+        lightbox.addEventListener('click', (e) => { if (e.target === lightbox) lightbox.classList.remove('open'); });
 
-        function closeLightbox() {
-            lightbox.classList.remove('open');
-            lightboxImg.src = '';
-        }
+        const privacyModal = document.getElementById('privacyModal');
+        document.getElementById('openPrivacyBtn').addEventListener('click', () => privacyModal.classList.add('open'));
+        document.getElementById('closePrivacyBtn').addEventListener('click', () => privacyModal.classList.remove('open'));
+        privacyModal.addEventListener('click', (e) => { if (e.target === privacyModal) privacyModal.classList.remove('open'); });
 
-        lightboxClose.addEventListener('click', closeLightbox);
-        lightbox.addEventListener('click', (e) => {
-            if (e.target === lightbox) closeLightbox();
-        });
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') closeLightbox();
+            if (e.key === 'Escape') {
+                lightbox.classList.remove('open');
+                privacyModal.classList.remove('open');
+            }
         });
     </script>
 </body>
