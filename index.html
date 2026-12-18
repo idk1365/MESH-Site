@@ -8,18 +8,20 @@
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg viewBox='0 0 48 48' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Crect x='2' y='2' width='44' height='44' rx='12' fill='%233b82f6'/%3E%3Cpath d='M12 34V14l12 13 12-13v20' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,500;0,8..60,600;0,8..60,700;0,8..60,800;1,8..60,500&display=swap" rel="stylesheet">
     <style>
         /* =========================================
-           ЕДИНЫЕ РАДИУСЫ И ТЕМЫ QwizМЭШ
+           ЕДИНЫЕ РАДИУСЫ, ШРИФТЫ (В СТИЛЕ CLAUDE) И ТЕМЫ QwizМЭШ
            ========================================= */
         :root {
-            --r-sm: 8px;
-            --r-md: 12px;
-            --r-lg: 18px;
-            --font-sans: 'Manrope', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
-            --shadow-pop: 0 18px 44px rgba(0, 0, 0, 0.38);
-            --shadow-win: 0 24px 56px rgba(0, 0, 0, 0.36);
+            --r-sm: 10px;
+            --r-md: 14px;
+            --r-lg: 20px;
+            --font-sans: 'Onest', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+            --font-serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+            --shadow-pop: 0 18px 44px rgba(0, 0, 0, 0.42);
+            --shadow-win: 0 28px 68px rgba(0, 0, 0, 0.45);
+            --shadow-card: 0 12px 30px rgba(0, 0, 0, 0.22);
         }
 
         :root,
@@ -196,11 +198,30 @@
 
         body {
             font-family: var(--font-sans);
-            background: var(--bg1);
+            background:
+                radial-gradient(900px circle at 12% 8%, var(--accent-bg), transparent 55%),
+                radial-gradient(760px circle at 88% 18%, var(--accent-bg), transparent 58%),
+                var(--bg1);
+            background-attachment: fixed;
             color: var(--text);
-            line-height: 1.55;
+            line-height: 1.58;
             overflow-x: hidden;
             -webkit-font-smoothing: antialiased;
+        }
+
+        h1, h2, .brand-name {
+            font-family: var(--font-serif);
+            font-optical-sizing: auto;
+        }
+
+        h1 {
+            font-weight: 700 !important;
+            letter-spacing: -0.02em !important;
+        }
+
+        h2 {
+            font-weight: 600 !important;
+            letter-spacing: -0.015em !important;
         }
 
         a {
@@ -234,8 +255,11 @@
             position: sticky;
             top: 0;
             z-index: 100;
-            background: var(--sidebar);
+            background: color-mix(in srgb, var(--sidebar) 84%, transparent);
+            backdrop-filter: blur(18px) saturate(1.3);
+            -webkit-backdrop-filter: blur(18px) saturate(1.3);
             border-bottom: 1px solid var(--border);
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.14);
         }
 
         .header-inner {
@@ -539,10 +563,16 @@
         /* Макет окна приложения */
         .app-window {
             background: var(--surface);
-            border: 1px solid var(--border);
+            border: 1px solid color-mix(in srgb, var(--border-hover) 70%, transparent);
             border-radius: var(--r-lg);
             overflow: hidden;
-            box-shadow: var(--shadow-win);
+            box-shadow: var(--shadow-win), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            transition: transform 0.25s ease, border-color 0.25s ease;
+        }
+
+        .app-window:hover {
+            transform: translateY(-2px);
+            border-color: var(--border-hover);
         }
 
         .app-topbar {
@@ -797,6 +827,7 @@
             border: 1px solid var(--border);
             border-radius: var(--r-lg);
             padding: 28px;
+            box-shadow: var(--shadow-card), inset 0 1px 0 rgba(255, 255, 255, 0.06);
         }
 
         .feature-lead h3 {
@@ -893,6 +924,13 @@
             display: flex;
             flex-direction: column;
             gap: 10px;
+            box-shadow: var(--shadow-card);
+            transition: transform 0.22s ease, border-color 0.22s ease;
+        }
+
+        .shot-card:hover {
+            transform: translateY(-3px);
+            border-color: var(--border-hover);
         }
 
         .shot-btn {
@@ -937,62 +975,89 @@
 
         .lg-stage {
             position: relative;
-            min-height: 330px;
+            min-height: 360px;
             border-radius: var(--r-lg);
             overflow: hidden;
-            border: 1px solid var(--border);
+            border: 1px solid var(--border-hover);
             background:
+                radial-gradient(220px circle at 20% 24%, rgba(56, 189, 248, 0.58), transparent 62%),
+                radial-gradient(260px circle at 82% 30%, rgba(236, 72, 153, 0.45), transparent 64%),
+                radial-gradient(240px circle at 54% 84%, rgba(139, 92, 246, 0.48), transparent 62%),
                 repeating-linear-gradient(
                     -28deg,
-                    rgba(255, 255, 255, 0.05) 0px,
-                    rgba(255, 255, 255, 0.05) 14px,
-                    transparent 14px,
+                    rgba(255, 255, 255, 0.08) 0px,
+                    rgba(255, 255, 255, 0.08) 12px,
+                    transparent 12px,
                     transparent 36px
                 ),
                 linear-gradient(135deg, #0d233a 0%, #163a5c 52%, #0c2233 100%);
-            padding: 22px;
+            padding: 24px;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
             gap: 18px;
+            box-shadow: var(--shadow-win);
         }
 
         .lg-pane {
-            border-radius: var(--r-md);
-            padding: 18px;
+            position: relative;
+            border-radius: 22px;
+            padding: 18px 20px;
             color: #f8fafc;
-            background: rgba(12, 20, 32, var(--demo-alpha, 0.48));
-            border: 1px solid rgba(255, 255, 255, 0.28);
-            backdrop-filter: url(#site-lg-lens) saturate(1.55);
-            -webkit-backdrop-filter: blur(4px) saturate(1.55);
+            background: rgba(12, 20, 32, var(--demo-alpha, 0.24));
+            border: 1px solid rgba(255, 255, 255, 0.34);
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.38);
+            --glass-bezel: 26;
+            --glass-depth: 32;
+            --glass-gap: 14;
+            --glass-ior: 1.58;
+            --glass-blur: 1;
+            --glass-rainbow: 1.6;
+            --glass-shine: 0.72;
+            --glass-saturate: 1.6;
         }
 
         .lg-dock {
+            position: relative;
             align-self: center;
             display: inline-flex;
             gap: 4px;
             padding: 5px;
-            border-radius: var(--r-md);
-            background: rgba(12, 20, 32, 0.62);
-            border: 1px solid rgba(255, 255, 255, 0.28);
-            backdrop-filter: url(#site-lg-lens) saturate(1.5);
-            -webkit-backdrop-filter: blur(4px) saturate(1.5);
+            border-radius: 18px;
+            background: rgba(12, 20, 32, 0.26);
+            border: 1px solid rgba(255, 255, 255, 0.36);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.42);
+            --glass-bezel: 20;
+            --glass-depth: 26;
+            --glass-gap: 12;
+            --glass-ior: 1.56;
+            --glass-blur: 1;
+            --glass-rainbow: 1.4;
+            --glass-shine: 0.75;
+            --glass-pill: rgba(255, 255, 255, 0.28);
+            --glass-accent: #ffffff;
+        }
+
+        .lg-content {
+            position: relative;
+            z-index: 2;
         }
 
         .lg-dock button {
             border: none;
             background: transparent;
-            color: rgba(241, 245, 249, 0.8);
+            color: rgba(241, 245, 249, 0.85);
             font-family: inherit;
             font-size: 12.5px;
             font-weight: 700;
-            padding: 7px 12px;
-            border-radius: var(--r-sm);
+            padding: 8px 13px;
+            border-radius: 13px;
             cursor: pointer;
+            white-space: nowrap;
         }
 
-        .lg-dock button.active {
-            background: rgba(255, 255, 255, 0.22);
+        .lg-dock button.active,
+        .lg-dock button[aria-selected="true"] {
             color: #ffffff;
         }
 
@@ -1034,6 +1099,13 @@
             display: flex;
             flex-direction: column;
             gap: 6px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.14);
+            transition: transform 0.18s ease, border-color 0.18s ease;
+        }
+
+        .store-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--border-hover);
         }
 
         .store-card-head {
@@ -1094,6 +1166,7 @@
             border: 1px solid var(--border);
             border-radius: var(--r-lg);
             padding: 24px;
+            box-shadow: var(--shadow-card), inset 0 1px 0 rgba(255, 255, 255, 0.05);
         }
 
         .acct-status {
@@ -1257,9 +1330,10 @@
             flex-wrap: wrap;
             gap: 20px;
             background: var(--surface);
-            border: 1px solid var(--border);
+            border: 1px solid var(--border-hover);
             border-radius: var(--r-lg);
             padding: 32px;
+            box-shadow: var(--shadow-card), inset 0 1px 0 rgba(255, 255, 255, 0.06);
         }
 
         .cta-row h2 {
@@ -1675,31 +1749,33 @@
                 <div class="lg-layout">
                     <div>
                         <div class="lg-stage" id="lgDemoStage">
-                            <div class="lg-pane" id="lgDemoCard">
-                                <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:6px;">
-                                    <strong style="font-size:16px;" id="lgDemoTitle">Морская (Liquid Glass)</strong>
-                                    <span class="grade-chip grade-5">5</span>
-                                </div>
-                                <div style="font-size:13px; opacity:0.9; line-height:1.5;" id="lgDemoDesc">
-                                    Прозрачные карточки с преломлением и чётким контрастным текстом поверх фона.
+                            <div class="lg-pane" id="lgDemoCard" data-glass="panel">
+                                <div class="lg-content">
+                                    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:6px;">
+                                        <strong style="font-size:16px;" id="lgDemoTitle">Морская (Liquid Glass)</strong>
+                                        <span class="grade-chip grade-5">5</span>
+                                    </div>
+                                    <div style="font-size:13px; opacity:0.92; line-height:1.5;" id="lgDemoDesc">
+                                        Прозрачные карточки с настоящим преломлением millkivey/liquid-glass и чётким контрастным текстом поверх фона.
+                                    </div>
                                 </div>
                             </div>
 
-                            <div class="lg-dock" id="lgDemoDock" role="tablist" aria-label="Пресеты преломления">
-                                <button type="button" class="active" data-lg-tab="sea">Морская</button>
-                                <button type="button" data-lg-tab="sakura-light">Sakura Light</button>
-                                <button type="button" data-lg-tab="sakura-dark">Sakura Dark</button>
+                            <div class="lg-dock" id="lgDemoDock" data-glass="tabs" role="tablist" aria-label="Пресеты преломления">
+                                <button type="button" role="tab" aria-selected="true" class="active" data-lg-tab="sea">Морская</button>
+                                <button type="button" role="tab" aria-selected="false" data-lg-tab="sakura-light">Sakura Light</button>
+                                <button type="button" role="tab" aria-selected="false" data-lg-tab="sakura-dark">Sakura Dark</button>
                             </div>
                         </div>
 
                         <div class="lg-controls">
                             <label>
-                                <span>Преломление: <strong id="lgValDepth">18</strong> px</span>
-                                <input type="range" id="lgRangeDepth" min="0" max="42" value="18">
+                                <span>Преломление (depth): <strong id="lgValDepth">32</strong> px</span>
+                                <input type="range" id="lgRangeDepth" min="8" max="60" value="32">
                             </label>
                             <label>
-                                <span>Плотность подложки: <strong id="lgValAlpha">48</strong>%</span>
-                                <input type="range" id="lgRangeAlpha" min="18" max="78" value="48">
+                                <span>Плотность подложки: <strong id="lgValAlpha">24</strong>%</span>
+                                <input type="range" id="lgRangeAlpha" min="6" max="60" value="24">
                             </label>
                         </div>
                     </div>
@@ -2045,13 +2121,14 @@
             });
         });
 
-        // Демо Liquid Glass
+        // Демо Liquid Glass (@millkivey/liquid-glass)
         const lgRangeDepth = document.getElementById('lgRangeDepth');
         const lgRangeAlpha = document.getElementById('lgRangeAlpha');
         const lgValDepth = document.getElementById('lgValDepth');
         const lgValAlpha = document.getElementById('lgValAlpha');
-        const siteLgDisplace = document.getElementById('siteLgDisplace');
         const lgDemoStage = document.getElementById('lgDemoStage');
+        const lgDemoCard = document.getElementById('lgDemoCard');
+        const lgDemoDock = document.getElementById('lgDemoDock');
         const lgDemoTitle = document.getElementById('lgDemoTitle');
         const lgDemoDesc = document.getElementById('lgDemoDesc');
 
@@ -2060,8 +2137,13 @@
             const alpha = Number(lgRangeAlpha.value) / 100;
             lgValDepth.textContent = String(depth);
             lgValAlpha.textContent = lgRangeAlpha.value;
-            if (siteLgDisplace) siteLgDisplace.setAttribute('scale', String(depth));
             lgDemoStage.style.setProperty('--demo-alpha', String(alpha));
+            lgDemoCard.style.setProperty('--glass-depth', String(depth));
+            lgDemoDock.style.setProperty('--glass-depth', String(Math.max(12, Math.round(depth * 0.85))));
+            if (window.liquidGlass && typeof window.liquidGlass.get === 'function') {
+                try { window.liquidGlass.get(lgDemoCard)?.set({ depth }); } catch {}
+                try { window.liquidGlass.get(lgDemoDock)?.set({ depth: Math.max(12, Math.round(depth * 0.85)) }); } catch {}
+            }
         }
         lgRangeDepth.addEventListener('input', updateGlassDemo);
         lgRangeAlpha.addEventListener('input', updateGlassDemo);
@@ -2070,27 +2152,31 @@
         const DEMO_PRESETS = {
             sea: {
                 title: 'Морская (Liquid Glass)',
-                desc: 'Самая прозрачная тема приложения с чётким контрастным текстом поверх морского видео-фона.',
-                bg: 'repeating-linear-gradient(-28deg, rgba(255,255,255,0.05) 0 14px, transparent 14px 36px), linear-gradient(135deg, #0d233a 0%, #163a5c 52%, #0c2233 100%)',
-                alpha: '48'
+                desc: 'Самая прозрачная тема приложения с настоящим преломлением millkivey/liquid-glass и чётким контрастом.',
+                bg: 'radial-gradient(220px circle at 20% 24%, rgba(56,189,248,0.58), transparent 62%), radial-gradient(260px circle at 82% 30%, rgba(236,72,153,0.45), transparent 64%), radial-gradient(240px circle at 54% 84%, rgba(139,92,246,0.48), transparent 62%), repeating-linear-gradient(-28deg, rgba(255,255,255,0.08) 0 12px, transparent 12px 36px), linear-gradient(135deg, #0d233a 0%, #163a5c 52%, #0c2233 100%)',
+                alpha: '20'
             },
             'sakura-light': {
                 title: 'Sakura Glass (Светлая)',
-                desc: 'Светлая вариация с размытой сакурой и плотной подложкой для комфортного чтения текста.',
-                bg: 'repeating-linear-gradient(-28deg, rgba(255,255,255,0.16) 0 14px, transparent 14px 36px), linear-gradient(135deg, #8a3d58 0%, #b5657d 52%, #5c283c 100%)',
-                alpha: '56'
+                desc: 'Светлая вариация с размытой сакурой, жидким стеклом и мягкой читаемой подложкой.',
+                bg: 'radial-gradient(220px circle at 22% 26%, rgba(244,114,182,0.68), transparent 62%), radial-gradient(260px circle at 82% 34%, rgba(225,29,72,0.48), transparent 64%), repeating-linear-gradient(-28deg, rgba(255,255,255,0.16) 0 12px, transparent 12px 36px), linear-gradient(135deg, #8a3d58 0%, #b5657d 52%, #5c283c 100%)',
+                alpha: '30'
             },
             'sakura-dark': {
                 title: 'Sakura Glass (Тёмная)',
-                desc: 'Тёмная ночная сакура с мягким преломлением границ и спокойной палитрой.',
-                bg: 'repeating-linear-gradient(-28deg, rgba(255,255,255,0.05) 0 14px, transparent 14px 36px), linear-gradient(135deg, #1b0f22 0%, #311a3b 52%, #130b19 100%)',
-                alpha: '50'
+                desc: 'Тёмная ночная сакура с преломлением границ и глубокой дисперсией по краям.',
+                bg: 'radial-gradient(220px circle at 20% 24%, rgba(236,72,153,0.62), transparent 62%), radial-gradient(260px circle at 80% 34%, rgba(168,85,247,0.55), transparent 64%), repeating-linear-gradient(-28deg, rgba(255,255,255,0.06) 0 12px, transparent 12px 36px), linear-gradient(135deg, #1b0f22 0%, #311a3b 52%, #130b19 100%)',
+                alpha: '24'
             }
         };
 
         document.querySelectorAll('[data-lg-tab]').forEach(btn => {
             btn.addEventListener('click', () => {
-                document.querySelectorAll('[data-lg-tab]').forEach(b => b.classList.toggle('active', b === btn));
+                document.querySelectorAll('[data-lg-tab]').forEach(b => {
+                    const active = b === btn;
+                    b.classList.toggle('active', active);
+                    b.setAttribute('aria-selected', String(active));
+                });
                 const p = DEMO_PRESETS[btn.dataset.lgTab];
                 if (!p) return;
                 lgDemoTitle.textContent = p.title;
@@ -2444,6 +2530,12 @@
                 privacyModal.classList.remove('open');
             }
         });
+    </script>
+    <script type="module">
+        import { auto, config, glass } from 'https://cdn.jsdelivr.net/gh/millkivey/liquid-glass@main/dist/liquid-glass.mjs';
+        config.sound = 0;
+        window.liquidGlass = glass;
+        auto();
     </script>
 </body>
 </html>
