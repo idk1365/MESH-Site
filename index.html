@@ -973,10 +973,11 @@
             align-items: start;
         }
 
-        .lg-stage {
+        .glass-demo-stage {
             position: relative;
             isolation: isolate;
             min-height: 360px;
+            width: 100%;
             border-radius: var(--r-lg);
             overflow: hidden;
             border: 1px solid var(--border-hover);
@@ -994,7 +995,7 @@
         }
 
         /* Чёткий контрастный контент позади стекла, чтобы было видно преломление */
-        .lg-stage-bg {
+        .glass-demo-bg {
             position: absolute;
             inset: 0;
             z-index: 0;
@@ -1007,7 +1008,7 @@
             opacity: 0.9;
         }
 
-        .lg-stage-grid {
+        .glass-demo-grid {
             position: absolute;
             inset: -20px;
             background-image:
@@ -1017,7 +1018,7 @@
             transform: rotate(-8deg);
         }
 
-        .lg-stage-word {
+        .glass-demo-word {
             position: relative;
             font-family: var(--font-serif);
             font-size: 72px;
@@ -1028,12 +1029,12 @@
             white-space: nowrap;
         }
 
-        .lg-stage-dot {
+        .glass-demo-dot {
             position: absolute;
             border-radius: 50%;
         }
 
-        .lg-stage-dot.d1 {
+        .glass-demo-dot.d1 {
             width: 140px;
             height: 140px;
             top: 22%;
@@ -1042,7 +1043,7 @@
             opacity: 0.9;
         }
 
-        .lg-stage-dot.d2 {
+        .glass-demo-dot.d2 {
             width: 160px;
             height: 160px;
             bottom: 14%;
@@ -1051,7 +1052,7 @@
             opacity: 0.86;
         }
 
-        .lg-stage-dot.d3 {
+        .glass-demo-dot.d3 {
             width: 96px;
             height: 96px;
             top: 46%;
@@ -1060,7 +1061,7 @@
             opacity: 0.85;
         }
 
-        .lg-pane {
+        .glass-demo-card {
             position: relative;
             z-index: 2;
             border-radius: 22px;
@@ -1082,7 +1083,7 @@
             --glass-saturate: 1.65;
         }
 
-        .lg-dock {
+        .glass-demo-dock {
             position: relative;
             z-index: 2;
             align-self: center;
@@ -1199,7 +1200,7 @@
             z-index: 2;
         }
 
-        .lg-dock button {
+        .glass-demo-dock button {
             border: none;
             background: transparent;
             color: rgba(241, 245, 249, 0.85);
@@ -1212,8 +1213,8 @@
             white-space: nowrap;
         }
 
-        .lg-dock button.active,
-        .lg-dock button[aria-selected="true"] {
+        .glass-demo-dock button.active,
+        .glass-demo-dock button[aria-selected="true"] {
             color: #ffffff;
         }
 
@@ -1906,17 +1907,17 @@
 
                 <div class="lg-layout">
                     <div>
-                        <div class="lg-stage" id="lgDemoStage">
-                            <div class="lg-stage-bg" aria-hidden="true">
-                                <div class="lg-stage-grid"></div>
-                                <div class="lg-stage-dot d1"></div>
-                                <div class="lg-stage-dot d2"></div>
-                                <div class="lg-stage-dot d3"></div>
-                                <div class="lg-stage-word">QwizМЭШ</div>
-                                <div class="lg-stage-word" style="text-align:right;">1.0R Glass</div>
+                        <div class="glass-demo-stage" id="lgDemoStage">
+                            <div class="glass-demo-bg" aria-hidden="true">
+                                <div class="glass-demo-grid"></div>
+                                <div class="glass-demo-dot d1"></div>
+                                <div class="glass-demo-dot d2"></div>
+                                <div class="glass-demo-dot d3"></div>
+                                <div class="glass-demo-word">QwizМЭШ</div>
+                                <div class="glass-demo-word" style="text-align:right;">1.0R Glass</div>
                             </div>
 
-                            <div class="lg-pane" id="lgDemoCard" data-glass="panel">
+                            <div class="glass-demo-card" id="lgDemoCard" data-glass="panel">
                                 <div class="lg-content">
                                     <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:6px;">
                                         <strong style="font-size:16px;" id="lgDemoTitle">Морская (Liquid Glass)</strong>
@@ -1928,7 +1929,7 @@
                                 </div>
                             </div>
 
-                            <div class="lg-dock" id="lgDemoDock" data-glass="tabs" role="tablist" aria-label="Пресеты преломления">
+                            <div class="glass-demo-dock" id="lgDemoDock" data-glass="tabs" role="tablist" aria-label="Пресеты преломления">
                                 <button type="button" role="tab" aria-selected="true" class="active" data-lg-tab="sea">Морская</button>
                                 <button type="button" role="tab" aria-selected="false" data-lg-tab="sakura-light">Sakura Light</button>
                                 <button type="button" role="tab" aria-selected="false" data-lg-tab="sakura-dark">Sakura Dark</button>
@@ -2732,17 +2733,6 @@
         config.sound = 0;
         window.liquidGlass = glass;
         auto();
-        // Плавающая стеклянная кнопка: сворачивается при прокрутке, возвращается при остановке
-        const floatingDlBtn = document.getElementById('floatingDlBtn');
-        let dlScrollTimer = null;
-        window.addEventListener('scroll', () => {
-            if (!floatingDlBtn) return;
-            floatingDlBtn.classList.add('collapsed');
-            clearTimeout(dlScrollTimer);
-            dlScrollTimer = setTimeout(() => {
-                floatingDlBtn.classList.remove('collapsed');
-            }, 300);
-        }, { passive: true });
     </script>
 </body>
 </html>
