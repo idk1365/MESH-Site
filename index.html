@@ -975,21 +975,15 @@
 
         .lg-stage {
             position: relative;
+            isolation: isolate;
             min-height: 360px;
             border-radius: var(--r-lg);
             overflow: hidden;
             border: 1px solid var(--border-hover);
             background:
-                radial-gradient(220px circle at 20% 24%, rgba(56, 189, 248, 0.58), transparent 62%),
-                radial-gradient(260px circle at 82% 30%, rgba(236, 72, 153, 0.45), transparent 64%),
-                radial-gradient(240px circle at 54% 84%, rgba(139, 92, 246, 0.48), transparent 62%),
-                repeating-linear-gradient(
-                    -28deg,
-                    rgba(255, 255, 255, 0.08) 0px,
-                    rgba(255, 255, 255, 0.08) 12px,
-                    transparent 12px,
-                    transparent 36px
-                ),
+                radial-gradient(240px circle at 20% 24%, rgba(56, 189, 248, 0.72), transparent 60%),
+                radial-gradient(260px circle at 82% 30%, rgba(236, 72, 153, 0.58), transparent 62%),
+                radial-gradient(250px circle at 54% 84%, rgba(139, 92, 246, 0.62), transparent 60%),
                 linear-gradient(135deg, #0d233a 0%, #163a5c 52%, #0c2233 100%);
             padding: 24px;
             display: flex;
@@ -999,43 +993,205 @@
             box-shadow: var(--shadow-win);
         }
 
+        /* Чёткий контрастный контент позади стекла, чтобы было видно преломление */
+        .lg-stage-bg {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 12px 18px;
+            opacity: 0.9;
+        }
+
+        .lg-stage-grid {
+            position: absolute;
+            inset: -20px;
+            background-image:
+                linear-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.14) 1px, transparent 1px);
+            background-size: 32px 32px;
+            transform: rotate(-8deg);
+        }
+
+        .lg-stage-word {
+            position: relative;
+            font-family: var(--font-serif);
+            font-size: 72px;
+            font-weight: 800;
+            line-height: 0.95;
+            letter-spacing: -0.04em;
+            color: rgba(255, 255, 255, 0.28);
+            white-space: nowrap;
+        }
+
+        .lg-stage-dot {
+            position: absolute;
+            border-radius: 50%;
+        }
+
+        .lg-stage-dot.d1 {
+            width: 140px;
+            height: 140px;
+            top: 22%;
+            left: 16%;
+            background: radial-gradient(circle at 30% 30%, #7dd3fc, #0284c7 75%);
+            opacity: 0.9;
+        }
+
+        .lg-stage-dot.d2 {
+            width: 160px;
+            height: 160px;
+            bottom: 14%;
+            right: 14%;
+            background: radial-gradient(circle at 30% 30%, #f9a8d4, #e11d48 75%);
+            opacity: 0.86;
+        }
+
+        .lg-stage-dot.d3 {
+            width: 96px;
+            height: 96px;
+            top: 46%;
+            left: 52%;
+            background: radial-gradient(circle at 30% 30%, #fde047, #f97316 75%);
+            opacity: 0.85;
+        }
+
         .lg-pane {
             position: relative;
+            z-index: 2;
             border-radius: 22px;
             padding: 18px 20px;
-            color: #f8fafc;
-            background: rgba(12, 20, 32, var(--demo-alpha, 0.24));
-            border: 1px solid rgba(255, 255, 255, 0.34);
-            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.38);
-            --glass-bezel: 26;
-            --glass-depth: 32;
-            --glass-gap: 14;
-            --glass-ior: 1.58;
+            color: #ffffff;
+            background: rgba(255, 255, 255, var(--demo-alpha, 0.12));
+            border: 1px solid rgba(255, 255, 255, 0.42);
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.48);
+            backdrop-filter: blur(10px) saturate(1.5);
+            -webkit-backdrop-filter: blur(10px) saturate(1.5);
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+            --glass-bezel: 28;
+            --glass-depth: 36;
+            --glass-gap: 16;
+            --glass-ior: 1.62;
             --glass-blur: 1;
-            --glass-rainbow: 1.6;
-            --glass-shine: 0.72;
-            --glass-saturate: 1.6;
+            --glass-rainbow: 1.0;
+            --glass-shine: 0.78;
+            --glass-saturate: 1.65;
         }
 
         .lg-dock {
             position: relative;
+            z-index: 2;
             align-self: center;
             display: inline-flex;
             gap: 4px;
             padding: 5px;
-            border-radius: 18px;
-            background: rgba(12, 20, 32, 0.26);
-            border: 1px solid rgba(255, 255, 255, 0.36);
-            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.42);
-            --glass-bezel: 20;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.42);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.48);
+            backdrop-filter: blur(10px) saturate(1.55);
+            -webkit-backdrop-filter: blur(10px) saturate(1.55);
+            --glass-bezel: 22;
+            --glass-depth: 28;
+            --glass-gap: 14;
+            --glass-ior: 1.58;
+            --glass-blur: 1;
+            --glass-rainbow: 1.0;
+            --glass-shine: 0.8;
+            --glass-pill: rgba(255, 255, 255, 0.3);
+            --glass-accent: #ffffff;
+        }
+
+        /* Стеклянные кнопки */
+        [data-glass="button"],
+        [data-glass="panel"],
+        [data-glass="tabs"] {
+            --glass-blur: 1;
+            --glass-rainbow: 1.0;
+        }
+
+        .btn-glass {
+            position: relative;
+            --glass-bezel: 16;
+            --glass-depth: 22;
+            --glass-gap: 10;
+            --glass-ior: 1.55;
+            --glass-shine: 0.7;
+        }
+
+        /* Плавающая стеклянная кнопка «Скачать» внизу (сворачивается при прокрутке) */
+        .floating-dl-wrap {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 20px;
+            display: flex;
+            justify-content: center;
+            pointer-events: none;
+            z-index: 95;
+        }
+
+        .floating-dl-btn {
+            pointer-events: auto;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            height: 44px;
+            padding: 0 18px;
+            border-radius: 999px;
+            text-decoration: none;
+            color: var(--text);
+            font-size: 13.5px;
+            font-weight: 700;
+            white-space: nowrap;
+            background: color-mix(in srgb, var(--primary) 34%, transparent);
+            border: 1px solid rgba(255, 255, 255, 0.34);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.42);
+            backdrop-filter: blur(14px) saturate(1.55);
+            -webkit-backdrop-filter: blur(14px) saturate(1.55);
+            transition: padding 0.28s cubic-bezier(0.22, 1, 0.36, 1), gap 0.28s ease, transform 0.2s ease, opacity 0.24s ease;
+            --glass-bezel: 18;
             --glass-depth: 26;
             --glass-gap: 12;
-            --glass-ior: 1.56;
+            --glass-ior: 1.58;
             --glass-blur: 1;
-            --glass-rainbow: 1.4;
-            --glass-shine: 0.75;
-            --glass-pill: rgba(255, 255, 255, 0.28);
-            --glass-accent: #ffffff;
+            --glass-rainbow: 1.0;
+            --glass-shine: 0.78;
+        }
+
+        [data-theme="light"] .floating-dl-btn,
+        [data-theme="sakura-light"] .floating-dl-btn {
+            color: #ffffff;
+            background: color-mix(in srgb, var(--primary) 76%, transparent);
+            border-color: rgba(255, 255, 255, 0.52);
+        }
+
+        .floating-dl-btn .dl-text {
+            display: inline-block;
+            max-width: 140px;
+            opacity: 1;
+            overflow: hidden;
+            transition: max-width 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+        }
+
+        .floating-dl-btn.collapsed {
+            padding: 0 13px;
+            gap: 0;
+        }
+
+        .floating-dl-btn.collapsed .dl-text {
+            max-width: 0;
+            opacity: 0;
+        }
+
+        .lg-host {
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
         }
 
         .lg-content {
@@ -1549,10 +1705,12 @@
                             QwizМЭШ собирает расписание на две недели, оценки за все триместры и прошлые года, рейтинг в классе, ЦДЗ-браузер и ИИ-помощник в одном окне на Rust и React.
                         </p>
                         <div class="hero-actions">
-                            <a href="https://github.com/idk1365/QwizMESH-Releases/releases/latest" class="btn-primary" target="_blank" rel="noopener">
-                                Скачать установщик 1.0R
+                            <a href="https://github.com/idk1365/QwizMESH-Releases/releases/latest" class="btn-primary btn-glass" data-glass="button" target="_blank" rel="noopener">
+                                <span class="lg-content">Скачать установщик 1.0R</span>
                             </a>
-                            <a href="#account-manager" class="btn-secondary">Проверить QwizАккаунт</a>
+                            <a href="#account-manager" class="btn-secondary btn-glass" data-glass="button">
+                                <span class="lg-content">Проверить QwizАккаунт</span>
+                            </a>
                         </div>
                         <div class="hero-facts">
                             <span>Стек: Rust + React + TypeScript</span>
@@ -1749,13 +1907,22 @@
                 <div class="lg-layout">
                     <div>
                         <div class="lg-stage" id="lgDemoStage">
+                            <div class="lg-stage-bg" aria-hidden="true">
+                                <div class="lg-stage-grid"></div>
+                                <div class="lg-stage-dot d1"></div>
+                                <div class="lg-stage-dot d2"></div>
+                                <div class="lg-stage-dot d3"></div>
+                                <div class="lg-stage-word">QwizМЭШ</div>
+                                <div class="lg-stage-word" style="text-align:right;">1.0R Glass</div>
+                            </div>
+
                             <div class="lg-pane" id="lgDemoCard" data-glass="panel">
                                 <div class="lg-content">
                                     <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:6px;">
                                         <strong style="font-size:16px;" id="lgDemoTitle">Морская (Liquid Glass)</strong>
                                         <span class="grade-chip grade-5">5</span>
                                     </div>
-                                    <div style="font-size:13px; opacity:0.92; line-height:1.5;" id="lgDemoDesc">
+                                    <div style="font-size:13px; opacity:0.95; line-height:1.5;" id="lgDemoDesc">
                                         Прозрачные карточки с настоящим преломлением millkivey/liquid-glass и чётким контрастным текстом поверх фона.
                                     </div>
                                 </div>
@@ -1977,11 +2144,11 @@
                         <p>Установщик публикуется в разделе Releases на GitHub.</p>
                     </div>
                     <div style="display:flex; flex-wrap:wrap; gap:10px;">
-                        <a href="https://github.com/idk1365/QwizMESH-Releases/releases/latest" class="btn-primary" target="_blank" rel="noopener">
-                            Скачать 1.0R
+                        <a href="https://github.com/idk1365/QwizMESH-Releases/releases/latest" class="btn-primary btn-glass" data-glass="button" target="_blank" rel="noopener">
+                            <span class="lg-content">Скачать 1.0R</span>
                         </a>
-                        <a href="https://github.com/idk1365/QwizMESH-Releases" class="btn-secondary" target="_blank" rel="noopener">
-                            GitHub проекта
+                        <a href="https://github.com/idk1365/QwizMESH-Releases" class="btn-secondary btn-glass" data-glass="button" target="_blank" rel="noopener">
+                            <span class="lg-content">GitHub релизов</span>
                         </a>
                     </div>
                 </div>
@@ -2024,6 +2191,24 @@
                 Токен МЭШ не передаётся в запросы к GigaChat. Для ИИ отправляется только ваш вопрос и текст выбранного контекста уроков.
             </p>
         </div>
+    </div>
+
+    <!-- Плавающая стеклянная кнопка «Скачать 1.0R» (сворачивается при прокрутке) -->
+    <div class="floating-dl-wrap">
+        <a
+            href="https://github.com/idk1365/QwizMESH-Releases/releases/latest"
+            class="floating-dl-btn"
+            id="floatingDlBtn"
+            data-glass="button"
+            target="_blank"
+            rel="noopener"
+            aria-label="Скачать QwizМЭШ 1.0R"
+        >
+            <svg class="lg-content" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
+                <path d="M12 3v12m0 0l-5-5m5 5l5-5M5 20h14"/>
+            </svg>
+            <span class="lg-content dl-text">Скачать 1.0R</span>
+        </a>
     </div>
 
     <script>
@@ -2530,12 +2715,34 @@
                 privacyModal.classList.remove('open');
             }
         });
+        // Плавающая стеклянная кнопка: сворачивается при прокрутке, возвращается при остановке
+        const floatingDlBtn = document.getElementById('floatingDlBtn');
+        let dlScrollTimer = null;
+        window.addEventListener('scroll', () => {
+            if (!floatingDlBtn) return;
+            floatingDlBtn.classList.add('collapsed');
+            clearTimeout(dlScrollTimer);
+            dlScrollTimer = setTimeout(() => {
+                floatingDlBtn.classList.remove('collapsed');
+            }, 300);
+        }, { passive: true });
     </script>
     <script type="module">
         import { auto, config, glass } from 'https://cdn.jsdelivr.net/gh/millkivey/liquid-glass@main/dist/liquid-glass.mjs';
         config.sound = 0;
         window.liquidGlass = glass;
         auto();
+        // Плавающая стеклянная кнопка: сворачивается при прокрутке, возвращается при остановке
+        const floatingDlBtn = document.getElementById('floatingDlBtn');
+        let dlScrollTimer = null;
+        window.addEventListener('scroll', () => {
+            if (!floatingDlBtn) return;
+            floatingDlBtn.classList.add('collapsed');
+            clearTimeout(dlScrollTimer);
+            dlScrollTimer = setTimeout(() => {
+                floatingDlBtn.classList.remove('collapsed');
+            }, 300);
+        }, { passive: true });
     </script>
 </body>
 </html>
