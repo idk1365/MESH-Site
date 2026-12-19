@@ -1185,22 +1185,37 @@
     function buildDockEl(extraClass) {
         const dock = el('nav', 'pwa-dock' + (extraClass ? ' ' + extraClass : ''));
         dock.setAttribute('aria-label', 'Навигация QwizМЭШ');
-        if (!state.settings.reduce_motion) dock.setAttribute('data-glass', 'tabs');
-        NAV_ITEMS.forEach((it) => {
+        const slider = el('div', 'pwa-dock-slider');
+        slider.setAttribute('aria-hidden', 'true');
+        dock.appendChild(slider);
+        const activeIdx = Math.max(0, NAV_ITEMS.findIndex((x) => x.id === state.tab));
+        dock.style.setProperty('--active-idx', String(activeIdx));
+        NAV_ITEMS.forEach((it, idx) => {
             const btn = el('button', 'pwa-dock-btn' + (state.tab === it.id ? ' active' : ''));
             btn.type = 'button';
+            btn.dataset.tabId = it.id;
+            btn.dataset.tabIdx = String(idx);
             btn.append(svgEl(it.icon, 18), el('span', '', it.label));
-            btn.addEventListener('click', () => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (state.tab === it.id) return;
                 state.tab = it.id;
+                updateDockActiveVisual(dock);
                 if (it.id === 'settings' && state.settingsSubTab === 'catalog' && state.communityThemes.length === 0) fetchCommunityThemes();
                 render();
             });
             dock.appendChild(btn);
         });
-        if (!state.settings.reduce_motion && typeof window.liquidGlass === 'function') {
-            setTimeout(() => { try { window.liquidGlass(dock, 'tabs'); } catch {} }, 0);
-        }
         return dock;
+    }
+
+    function updateDockActiveVisual(dock) {
+        if (!dock) return;
+        const activeIdx = Math.max(0, NAV_ITEMS.findIndex((x) => x.id === state.tab));
+        dock.style.setProperty('--active-idx', String(activeIdx));
+        dock.querySelectorAll('.pwa-dock-btn').forEach((b) => {
+            b.classList.toggle('active', b.dataset.tabId === state.tab);
+        });
     }
 
     function getNotificationsList() {
@@ -1312,7 +1327,13 @@
         form.append(el('label', 'pwa-field-label', 'Никнейм QwizАккаунта'), nickIn, el('label', 'pwa-field-label', 'Пароль'), passIn);
         let tokIn = null;
         if (state.authMode !== 'login') {
-            tokIn = el('input', 'pwa-input'); tokIn.placeholder = 'eyJ...'; tokIn.required = true;
+            const mosBtn = el('button', 'pwa-btn pwa-btn-primary', 'Получить доступ через mos.ru');
+            mosBtn.type = 'button';
+            mosBtn.style.marginBottom = '10px';
+            mosBtn.addEventListener('click', () => openMosAuthSheet());
+            form.appendChild(mosBtn);
+            tokIn = el('input', 'pwa-input'); tokIn.placeholder = 'Или вставьте eyJ... токен'; tokIn.required = true;
+            if (state.pendingMosToken) tokIn.value = state.pendingMosToken;
             form.append(el('label', 'pwa-field-label', 'AUPD_TOKEN из МЭШ'), tokIn);
         }
         const subBtn = el('button', 'pwa-btn pwa-btn-primary', state.authBusy ? 'Подключение…' : state.authMode === 'register' ? 'Создать QwizАккаунт' : state.authMode === 'rebind' ? 'Обновить токен и войти' : 'Войти');
@@ -1387,10 +1408,10 @@
         if (state.tokenExpired) {
             const b = el('div', 'pwa-banner warn');
             const body = el('div');
-            body.append(el('strong', '', 'Токен МЭШ устарел'), el('div', '', 'Откройте Профиль (иконка справа сверху) или войдите в QwizМЭШ на ПК.'));
-            const go = el('button', 'pwa-btn pwa-btn-ghost pwa-btn-sm', 'Профиль');
+            body.append(el('strong', '', 'Токен МЭШ устарел'), el('div', '', 'Обновите вход через mos.ru за пару секунд или откройте QwizМЭШ на ПК.'));
+            const go = el('button', 'pwa-btn pwa-btn-primary pwa-btn-sm', 'mos.ru');
             go.type = 'button';
-            go.addEventListener('click', () => { state.profileSheetOpen = true; render(); });
+            go.addEventListener('click', () => openMosAuthSheet());
             b.append(body, go);
             main.appendChild(b);
         } else if (state.isOfflineCache && state.cacheSavedAt) {
@@ -1405,9 +1426,9 @@
         }
     }
 
-    // ---------- About Footer ----------
+    // ---------- Seamless About Footer (div to avoid global site footer bg) ----------
     function renderAboutFooter() {
-        const foot = el('footer', 'pwa-about-footer');
+        const foot = el('div', 'pwa-about-footer');
         foot.appendChild(el('div', 'pwa-about-divider'));
         const row = el('div', 'pwa-about-links');
         row.appendChild(el('strong', '', 'О нас'));
@@ -2470,6 +2491,12 @@
             addR('Токен МЭШ', diff > 60 ? `Активен (${Math.floor(diff / 3600)} ч ${Math.floor((diff % 3600) / 60)} мин)` : 'Устарел', diff > 60 ? 'var(--grade5)' : 'var(--grade3)');
         }
 
+        const mosSyncBtn = el('button', 'pwa-btn pwa-btn-primary', 'Войти / обновить через mos.ru');
+        mosSyncBtn.type = 'button';
+        mosSyncBtn.style.marginTop = '10px';
+        mosSyncBtn.addEventListener('click', () => { state.profileSheetOpen = false; openMosAuthSheet(); });
+        sh.appendChild(mosSyncBtn);
+
         const det = el('details', 'pwa-helper-details');
         det.appendChild(el('summary', '', 'Обновить AUPD_TOKEN вручную'));
         const f = el('form'); f.style.marginTop = '8px';
@@ -2558,73 +2585,274 @@
         return w;
     }
 
-    // ---------- Main Render ----------
+    // ---------- Mobile mos.ru Login / Handoff Sheet ----------
+    let mosPollTimer = null;
+    function stopMosPolling() {
+        if (mosPollTimer) { clearInterval(mosPollTimer); mosPollTimer = null; }
+    }
+
+    async function pollMosHandoffOnce() {
+        if (!state.mosSheetOpen || !state.mosHandoffId) return;
+        try {
+            const res = await apiJson('/auth/mos_handoff/poll', { handoff_id: state.mosHandoffId });
+            if (res.status === 'ready') {
+                stopMosPolling();
+                if (res.synced) {
+                    state.mosSheetOpen = false;
+                    state.mosStatusText = '';
+                    await loadDashboard(true);
+                } else if (res.token) {
+                    state.pendingMosToken = res.token;
+                    state.mosSheetOpen = false;
+                    state.authFeedback = '✓ Токен mos.ru получен! Введите никнейм/пароль и нажмите кнопку.';
+                    state.authOk = true;
+                    render();
+                }
+            }
+        } catch {}
+    }
+
+    async function openMosAuthSheet() {
+        state.mosSheetOpen = true;
+        state.mosStatusText = 'Подготовка ссылки входа mos.ru…';
+        state.mosHandoffId = '';
+        state.mosQuickKey = '';
+        stopMosPolling();
+        render();
+        try {
+            const res = await apiJson('/auth/mos_handoff/start', { session_token: state.sessionToken || '' });
+            state.mosHandoffId = res.handoff_id || '';
+            state.mosQuickKey = res.quick_sync_key || '';
+            state.mosStatusText = 'Ожидание входа на mos.ru… (обновится само)';
+            mosPollTimer = setInterval(pollMosHandoffOnce, 2200);
+        } catch (err) {
+            state.mosStatusText = 'Сервер просыпается. Можно вставить токен из буфера или повторить.';
+        }
+        render();
+    }
+
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && state.mosSheetOpen && state.mosHandoffId) pollMosHandoffOnce();
+    });
+    window.addEventListener('focus', () => {
+        if (state.mosSheetOpen && state.mosHandoffId) pollMosHandoffOnce();
+    });
+
+    function buildMosBookmarklet() {
+        const qp = [];
+        if (state.mosHandoffId) qp.push('id=' + encodeURIComponent(state.mosHandoffId));
+        if (state.mosQuickKey) qp.push('k=' + encodeURIComponent(state.mosQuickKey));
+        const qs = qp.length ? qp.join('&') + '&' : '';
+        return "javascript:(()=>{var m=document.cookie.match(/(?:^|;\\s*)aupd_token=([^;]+)/);location.href='" + QWIZ_API + "/auth/mos_handoff/catch?" + qs + "t='+encodeURIComponent(m?m[1]:'')})()";
+    }
+
+    function renderMosAuthSheet() {
+        const bd = el('div', 'pwa-sheet-backdrop');
+        const sh = el('div', 'pwa-sheet');
+        const hd = el('div', 'pwa-sheet-head');
+        hd.appendChild(el('h3', '', 'Вход через mos.ru'));
+        const cl = el('button', 'pwa-icon-btn', '×'); cl.type = 'button'; cl.style.fontSize = '20px';
+        cl.addEventListener('click', () => { state.mosSheetOpen = false; stopMosPolling(); render(); });
+        hd.appendChild(cl); sh.appendChild(hd);
+
+        const stBox = el('div', 'pwa-banner announce');
+        stBox.appendChild(el('span', '', state.mosStatusText || 'Готово к входу через mos.ru'));
+        sh.appendChild(stBox);
+
+        const s1 = el('div', 'pwa-card pwa-card-compact');
+        s1.appendChild(el('strong', '', '1. Сохраните закладку (один раз)'));
+        const d1 = el('div', 'pwa-day-meta', 'Нажмите кнопку ниже, создайте закладку в Safari/Chrome с именем «QwizМЭШ» и вставьте скопированный код в поле адреса.');
+        d1.style.margin = '4px 0 8px';
+        const copyBm = el('button', 'pwa-btn pwa-btn-ghost pwa-btn-sm', 'Скопировать код закладки');
+        copyBm.type = 'button';
+        copyBm.addEventListener('click', () => {
+            const bm = buildMosBookmarklet();
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(bm).then(() => {
+                    copyBm.textContent = '✓ Скопировано!';
+                    setTimeout(() => { copyBm.textContent = 'Скопировать код закладки'; }, 2000);
+                }).catch(() => { window.prompt('Скопируйте код закладки:', bm); });
+            } else {
+                window.prompt('Скопируйте код закладки:', bm);
+            }
+        });
+        s1.append(d1, copyBm);
+        sh.appendChild(s1);
+
+        const s2 = el('div', 'pwa-card pwa-card-compact');
+        s2.appendChild(el('strong', '', '2. Войдите на mos.ru'));
+        const d2 = el('div', 'pwa-day-meta', 'Войдите в дневник на school.mos.ru, затем нажмите закладку «QwizМЭШ» — доступ автоматически вернётся в приложение.');
+        d2.style.margin = '4px 0 8px';
+        const openMos = el('a', 'pwa-btn pwa-btn-primary', 'Открыть вход mos.ru');
+        openMos.href = 'https://school.mos.ru/v3/auth/sudir/login';
+        openMos.target = '_blank';
+        openMos.rel = 'noopener';
+        s2.append(d2, openMos);
+        sh.appendChild(s2);
+
+        const clipBtn = el('button', 'pwa-btn pwa-btn-ghost', 'Вставить токен из буфера обмена');
+        clipBtn.type = 'button';
+        clipBtn.addEventListener('click', async () => {
+            try {
+                const txt = await navigator.clipboard.readText();
+                const m = String(txt || '').match(/eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}/);
+                if (!m) { alert('В буфере обмена не найден токен МЭШ (eyJ...).'); return; }
+                const tok = m[0];
+                if (state.sessionToken) {
+                    await apiJson('/account/token/sync', { session_token: state.sessionToken, token: tok });
+                    state.mosSheetOpen = false;
+                    stopMosPolling();
+                    await loadDashboard(true);
+                } else {
+                    state.pendingMosToken = tok;
+                    state.mosSheetOpen = false;
+                    stopMosPolling();
+                    state.authFeedback = '✓ Токен подставлен!';
+                    state.authOk = true;
+                    render();
+                }
+            } catch {
+                alert('Браузер не разрешил чтение буфера — используйте закладку или вставьте токен вручную в Профиле.');
+            }
+        });
+        sh.appendChild(clipBtn);
+
+        const note = el('div', 'pwa-day-meta', 'Совет: сервер теперь сам продлевает сессию mos.ru в фоне, поэтому входить заново нужно гораздо реже. Также вход на ПК автоматически обновляет телефон.');
+        note.style.textAlign = 'center';
+        sh.appendChild(note);
+
+        bd.appendChild(sh);
+        bd.addEventListener('click', (e) => { if (e.target === bd) { state.mosSheetOpen = false; stopMosPolling(); render(); } });
+        return bd;
+    }
+
+    // ---------- Persistent Shell Main Render (Zero Dock Teardown & Scroll Preservation) ----------
+    let persistentNavPos = '';
+    let persistentDockEl = null;
+    let persistentBodyLayout = null;
+    let persistentTopbar = null;
+    let persistentMain = null;
+    let persistentDaysBottomHost = null;
+    let persistentModalsHost = null;
+    let persistentMode = ''; // 'maint' | 'auth' | 'app'
+    let lastRenderedTab = '';
+
     function render() {
         applyThemeVariables(getActiveTheme());
         syncWallpaperLayer();
 
-        Array.from(root.children).forEach((ch) => {
-            if (ch !== wallpaperEl) root.removeChild(ch);
-        });
+        const nextMode = (state.serverState && state.serverState.maintenance && !state.adminSheetOpen)
+            ? 'maint'
+            : (!state.sessionToken ? 'auth' : 'app');
 
-        if (state.serverState && state.serverState.maintenance && !state.adminSheetOpen) {
-            root.appendChild(renderMaintenanceOverlay());
-            return;
-        }
-
-        root.appendChild(renderTopbar());
-
-        if (!state.sessionToken) {
+        if (nextMode !== 'app') {
+            persistentMode = nextMode;
+            persistentNavPos = '';
+            persistentDockEl = null;
+            persistentBodyLayout = null;
+            persistentTopbar = null;
+            persistentMain = null;
+            persistentDaysBottomHost = null;
+            persistentModalsHost = null;
+            Array.from(root.children).forEach((ch) => { if (ch !== wallpaperEl) root.removeChild(ch); });
+            if (nextMode === 'maint') {
+                root.appendChild(renderMaintenanceOverlay());
+                return;
+            }
+            root.appendChild(renderTopbar());
             root.appendChild(renderAuthScreen());
             if (state.adminSheetOpen) root.appendChild(renderAdminSheet());
+            if (state.mosSheetOpen) root.appendChild(renderMosAuthSheet());
             return;
         }
 
         const navPos = state.settings.nav_position || 'bottom';
         const hasDaysBottom = state.tab === 'diary' && (state.settings.days_position || 'top') === 'bottom';
-        const bodyLayout = el('div', `pwa-body-layout nav-${navPos}` + (hasDaysBottom ? ' has-days-bottom' : ''));
 
-        if (navPos === 'top') {
-            const topNav = el('div', 'pwa-nav-top-wrap');
-            topNav.appendChild(buildDockEl());
-            bodyLayout.appendChild(topNav);
+        if (persistentMode !== 'app' || persistentNavPos !== navPos) {
+            persistentMode = 'app';
+            persistentNavPos = navPos;
+            Array.from(root.children).forEach((ch) => { if (ch !== wallpaperEl) root.removeChild(ch); });
+
+            persistentTopbar = renderTopbar();
+            root.appendChild(persistentTopbar);
+
+            persistentBodyLayout = el('div', `pwa-body-layout nav-${navPos}` + (hasDaysBottom ? ' has-days-bottom' : ''));
+            persistentDockEl = null;
+
+            if (navPos === 'top') {
+                const topNav = el('div', 'pwa-nav-top-wrap');
+                persistentDockEl = buildDockEl();
+                topNav.appendChild(persistentDockEl);
+                persistentBodyLayout.appendChild(topNav);
+            } else if (navPos === 'left') {
+                const rail = el('aside', 'pwa-nav-left-rail');
+                NAV_ITEMS.forEach((it) => {
+                    const btn = el('button', 'pwa-dock-btn' + (state.tab === it.id ? ' active' : ''));
+                    btn.type = 'button';
+                    btn.dataset.tabId = it.id;
+                    btn.style.padding = '9px 2px';
+                    btn.append(svgEl(it.icon, 18), el('span', '', it.label.slice(0, 7)));
+                    btn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        if (state.tab === it.id) return;
+                        state.tab = it.id;
+                        render();
+                    });
+                    rail.appendChild(btn);
+                });
+                persistentDockEl = rail;
+                persistentBodyLayout.appendChild(rail);
+            }
+
+            persistentMain = el('main', 'pwa-main' + (state.tab === 'ai' ? ' is-ai' : ''));
+            persistentBodyLayout.appendChild(persistentMain);
+
+            persistentDaysBottomHost = el('div');
+            persistentBodyLayout.appendChild(persistentDaysBottomHost);
+
+            if (navPos === 'bottom') {
+                const dockWrap = el('div', 'pwa-dock-wrap');
+                persistentDockEl = buildDockEl();
+                dockWrap.appendChild(persistentDockEl);
+                persistentBodyLayout.appendChild(dockWrap);
+            }
+
+            root.appendChild(persistentBodyLayout);
+
+            persistentModalsHost = el('div');
+            root.appendChild(persistentModalsHost);
+        } else {
+            // Replace topbar cleanly (badges/avatar/spinner) without touching dock or scroll
+            const newTopbar = renderTopbar();
+            root.replaceChild(newTopbar, persistentTopbar);
+            persistentTopbar = newTopbar;
+            persistentBodyLayout.className = `pwa-body-layout nav-${navPos}` + (hasDaysBottom ? ' has-days-bottom' : '');
+            persistentMain.className = 'pwa-main' + (state.tab === 'ai' ? ' is-ai' : '');
+            updateDockActiveVisual(persistentDockEl);
         }
 
-        if (navPos === 'left') {
-            const rail = el('aside', 'pwa-nav-left-rail');
-            NAV_ITEMS.forEach((it) => {
-                const btn = el('button', 'pwa-dock-btn' + (state.tab === it.id ? ' active' : ''));
-                btn.type = 'button'; btn.style.padding = '9px 2px';
-                btn.append(svgEl(it.icon, 18), el('span', '', it.label.slice(0, 7)));
-                btn.addEventListener('click', () => { state.tab = it.id; render(); });
-                rail.appendChild(btn);
-            });
-            bodyLayout.appendChild(rail);
-        }
+        const prevScroll = (lastRenderedTab === state.tab) ? persistentMain.scrollTop : 0;
+        lastRenderedTab = state.tab;
 
-        const main = el('main', 'pwa-main' + (state.tab === 'ai' ? ' is-ai' : ''));
-        renderBanners(main);
+        persistentMain.textContent = '';
+        persistentDaysBottomHost.textContent = '';
+        renderBanners(persistentMain);
 
-        if (state.tab === 'diary') renderDiaryTab(main, bodyLayout);
-        else if (state.tab === 'marks') renderMarksTab(main);
-        else if (state.tab === 'overview') renderOverviewTab(main);
-        else if (state.tab === 'ai') renderAiTab(main);
-        else renderSettingsTab(main);
+        if (state.tab === 'diary') renderDiaryTab(persistentMain, persistentDaysBottomHost);
+        else if (state.tab === 'marks') renderMarksTab(persistentMain);
+        else if (state.tab === 'overview') renderOverviewTab(persistentMain);
+        else if (state.tab === 'ai') renderAiTab(persistentMain);
+        else renderSettingsTab(persistentMain);
 
-        bodyLayout.appendChild(main);
+        persistentMain.scrollTop = prevScroll;
 
-        if (navPos === 'bottom') {
-            const dockWrap = el('div', 'pwa-dock-wrap');
-            dockWrap.appendChild(buildDockEl());
-            bodyLayout.appendChild(dockWrap);
-        }
-
-        root.appendChild(bodyLayout);
-
-        if (state.notifOpen) root.appendChild(renderNotificationsSheet());
-        if (state.themeSheetOpen) root.appendChild(renderThemeSheet());
-        if (state.profileSheetOpen) root.appendChild(renderProfileSheet());
-        if (state.adminSheetOpen) root.appendChild(renderAdminSheet());
+        persistentModalsHost.textContent = '';
+        if (state.notifOpen) persistentModalsHost.appendChild(renderNotificationsSheet());
+        if (state.themeSheetOpen) persistentModalsHost.appendChild(renderThemeSheet());
+        if (state.profileSheetOpen) persistentModalsHost.appendChild(renderProfileSheet());
+        if (state.adminSheetOpen) persistentModalsHost.appendChild(renderAdminSheet());
+        if (state.mosSheetOpen) persistentModalsHost.appendChild(renderMosAuthSheet());
     }
 
     // Boot
