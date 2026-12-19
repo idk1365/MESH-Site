@@ -7,6 +7,7 @@
 
     const QWIZ_API = 'https://mesh-ai-proxy.onrender.com';
     const WEB_SESSION_KEY = 'qwiz_web_session_v1';
+    const MES_TOKEN_KEY = 'qwiz_pwa_mes_token_v1';
     const THEME_KEY = 'qwiz_site_theme';
     const CUSTOM_THEMES_KEY = 'qwiz_pwa_custom_themes_v1';
     const SETTINGS_KEY = 'qwiz_pwa_settings_v1';
@@ -898,6 +899,251 @@
         return [{ id: null, name: `${sy}/${sy + 1}`, begin_date: `${sy}-09-01`, end_date: `${sy + 1}-06-15`, current_year: true }];
     }
 
+    // ---------- iOS Standalone True Physical Screen Height Sync ----------
+    function syncViewportHeight() {
+        let h = window.innerHeight;
+        const isPortrait = !window.matchMedia || window.matchMedia('(orientation: portrait)').matches;
+        if (window.navigator.standalone && window.screen && window.screen.height) {
+            const sh = isPortrait
+                ? Math.max(window.screen.height, window.screen.width)
+                : Math.min(window.screen.height, window.screen.width);
+            if (sh >= h && sh - h <= 95) {
+                h = sh;
+            }
+        }
+        const vv = window.visualViewport;
+        if (vv && h - vv.height > 140) {
+            document.documentElement.setAttribute('data-kb-open', '1');
+            document.documentElement.style.setProperty('--pwa-app-h', Math.round(vv.height) + 'px');
+            return;
+        }
+        document.documentElement.removeAttribute('data-kb-open');
+        document.documentElement.style.setProperty('--pwa-app-h', Math.round(h) + 'px');
+    }
+    syncViewportHeight();
+    window.addEventListener('resize', syncViewportHeight);
+    window.addEventListener('orientationchange', () => setTimeout(syncViewportHeight, 120));
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', syncViewportHeight);
+
+    // ---------- Direct Browser -> school.mos.ru CORS Client ----------
+    function decodeJwtPayload(token) {
+        try {
+            const parts = String(token || '').trim().split('.');
+            if (parts.length !== 3) return null;
+            let b64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+            while (b64.length % 4) b64 += '=';
+            const bin = atob(b64);
+            const bytes = Uint8Array.from(bin, (ch) => ch.charCodeAt(0));
+            return JSON.parse(new TextDecoder().decode(bytes));
+        } catch {
+            return null;
+        }
+    }
+
+    function getTokenExp(token) {
+        const p = decodeJwtPayload(token);
+        return p && typeof p.exp === 'number' ? Math.floor(p.exp) : null;
+    }
+
+    function isValidMesJwt(token) {
+        const t = String(token || '').trim();
+        return t.length > 100 && t.startsWith('eyJ') && t.split('.').length === 3;
+    }
+
+    function getLocalMesToken() {
+        try { return localStorage.getItem(MES_TOKEN_KEY) || ''; } catch { return ''; }
+    }
+
+    function setLocalMesToken(token) {
+        try {
+            if (token) localStorage.setItem(MES_TOKEN_KEY, token.trim());
+            else localStorage.removeItem(MES_TOKEN_KEY);
+        } catch {}
+    }
+
+    async function fetchWithTimeout(url, opts, timeoutMs = 10000) {
+        const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+        const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
+        try {
+            return await fetch(url, ctrl ? Object.assign({}, opts, { signal: ctrl.signal }) : opts);
+        } finally {
+            if (timer) clearTimeout(timer);
+        }
+    }
+
+    async function mesFetch(pathAndQuery, token, extraHeaders = {}, strict = false) {
+        // NEVER send 'client-type' — school.mos.ru CORS preflight rejects it with HTTP 400
+        const headers = Object.assign({
+            'Accept': 'application/json',
+            'Authorization': 'Bearer ' + token,
+            'auth-token': token,
+            'x-mes-subsystem': 'familymp'
+        }, extraHeaders);
+        try {
+            const resp = await fetchWithTimeout('https://school.mos.ru' + pathAndQuery, { method: 'GET', headers }, 18000);
+            if (resp.status === 401 || resp.status === 403) {
+                if (strict) {
+                    const err = new Error('Токен МЭШ устарел');
+                    err.status = 401;
+                    err.detail = 'MESH_TOKEN_EXPIRED';
+                    throw err;
+                }
+                return null;
+            }
+            if (!resp.ok) {
+                if (strict) throw new Error(`МЭШ HTTP ${resp.status}`);
+                return null;
+            }
+            return await resp.json().catch(() => null);
+        } catch (err) {
+            if (strict) throw err;
+            return null;
+        }
+    }
+
+    function moscowDateParts() {
+        const now = new Date(Date.now() + 3 * 3600 * 1000);
+        const y = now.getUTCFullYear();
+        const m = String(now.getUTCMonth() + 1).padStart(2, '0');
+        const d = String(now.getUTCDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+    }
+
+    function buildDefaultAcademicYears() {
+        const now = new Date();
+        const curSy = now.getMonth() >= 7 ? now.getFullYear() : now.getFullYear() - 1;
+        const arr = [];
+        for (let off = 0; off < 5; off++) {
+            const sy = curSy - off;
+            const ey = sy + 1;
+            arr.push({ id: null, name: `${sy}/${ey}`, begin_date: `${sy}-09-01`, end_date: `${ey}-06-15`, current_year: off === 0 });
+        }
+        return arr;
+    }
+
+    async function fetchDirectMesDashboard(token, accountMeta, serverState) {
+        const family = await mesFetch('/api/family/mobile/v1/profile', token, {}, true);
+        if (!family || typeof family !== 'object') throw new Error('Не удалось получить профиль МЭШ');
+
+        const profObj = family.profile || {};
+        const children = Array.isArray(family.children) ? family.children : [];
+        const child = children[0] || {};
+        const jwt = decodeJwtPayload(token) || {};
+
+        const studentId = child.id;
+        if (!studentId) throw new Error('В профиле МЭШ не найден ученик');
+        const profileId = Number(profObj.id || child.user_id || studentId || 0);
+        const personId = String(child.contingent_guid || jwt.msh || '');
+        const mesRole = String(profObj.type || 'student');
+        const classUnitId = child.class_unit_id || null;
+        const schoolObj = child.school && typeof child.school === 'object' ? child.school : {};
+        const schoolId = schoolObj.id || child.school_id || null;
+        const contractId = child.contract_id || null;
+
+        const pHdr = profileId ? { 'profile-id': String(profileId) } : {};
+        const rHdr = Object.assign({}, pHdr, { 'x-mes-role': mesRole });
+
+        const today = moscowDateParts();
+        const yesterday = addDaysIso(today, -1);
+        const dow = new Date(today + 'T12:00:00').getDay();
+        const monday = addDaysIso(today, dow === 0 ? -6 : 1 - dow);
+        const endEvents = addDaysIso(monday, 13);
+        const fromMarks = addDaysIso(today, -30);
+        const toHw = addDaysIso(today, 7);
+        const fromVisits = addDaysIso(today, -14);
+
+        const nonEmpty = (v) => {
+            if (!v) return false;
+            if (Array.isArray(v)) return v.length > 0;
+            if (typeof v === 'object') {
+                if (Array.isArray(v.payload)) return v.payload.length > 0;
+                if (Array.isArray(v.response)) return v.response.length > 0;
+                return Object.keys(v).length > 0;
+            }
+            return true;
+        };
+
+        const rankSubjectsTask = async () => {
+            const r1 = await mesFetch(`/api/ej/rating/v1/rank/subjects?personId=${encodeURIComponent(personId)}&date=${today}`, token, rHdr);
+            if (nonEmpty(r1)) return r1;
+            const r2 = await mesFetch(`/api/ej/rating/v1/rank/subjects?personId=${encodeURIComponent(personId)}&date=${yesterday}`, token, rHdr);
+            if (nonEmpty(r2)) return r2;
+            return mesFetch(`/api/ej/rating/v1/rank/subjects?personId=${encodeURIComponent(personId)}`, token, rHdr);
+        };
+
+        const rankClassTask = async () => {
+            if (!classUnitId) return null;
+            const r1 = await mesFetch(`/api/ej/rating/v1/rank/class?personId=${encodeURIComponent(personId)}&person_id=${encodeURIComponent(personId)}&classUnitId=${classUnitId}&date=${today}`, token, rHdr);
+            if (nonEmpty(r1)) return r1;
+            return mesFetch(`/api/ej/rating/v1/rank/class?personId=${encodeURIComponent(personId)}&person_id=${encodeURIComponent(personId)}&classUnitId=${classUnitId}`, token, rHdr);
+        };
+
+        const [
+            events,
+            subjectMarks,
+            subjectMarksFull,
+            marks,
+            homeworks,
+            notifications,
+            ratingShort,
+            ratingSubjects,
+            ratingClass,
+            visits,
+            schoolInfo
+        ] = await Promise.all([
+            mesFetch(`/api/eventcalendar/v1/api/events?person_ids=${encodeURIComponent(personId)}&begin_date=${monday}&end_date=${endEvents}&expand=marks,homework,absence_reason_id,health_status,nonattendance_reason_id`, token, { 'x-mes-role': mesRole }, true),
+            mesFetch(`/api/family/mobile/v1/subject_marks/short?student_id=${studentId}`, token, pHdr),
+            mesFetch(`/api/family/mobile/v1/subject_marks?student_id=${studentId}`, token, pHdr),
+            mesFetch(`/api/family/mobile/v1/marks?student_id=${studentId}&from=${fromMarks}&to=${today}`, token, pHdr),
+            mesFetch(`/api/family/mobile/v1/homeworks/short?student_id=${studentId}&from=${today}&to=${toHw}&sort_column=date&sort_direction=asc`, token, pHdr),
+            mesFetch(`/api/family/mobile/v1/notifications/search?student_id=${studentId}`, token, pHdr),
+            mesFetch(`/api/ej/rating/v1/rank/rankShort?personId=${encodeURIComponent(personId)}&beginDate=${fromMarks}&endDate=${today}`, token, rHdr),
+            rankSubjectsTask(),
+            rankClassTask(),
+            contractId ? mesFetch(`/api/family/mobile/v1/visits?student_id=${studentId}&contract_id=${contractId}&from=${fromVisits}&to=${today}`, token, pHdr) : Promise.resolve(null),
+            (schoolId && classUnitId) ? mesFetch(`/api/family/mobile/v1/school_info?school_id=${schoolId}&class_unit_id=${classUnitId}`, token, pHdr) : Promise.resolve(null)
+        ]);
+
+        const name = extractPersonName(child) || String(profObj.name || '') || 'Ученик';
+        return {
+            state: serverState || state.serverState || { maintenance: false, announcement: {} },
+            account: {
+                nickname: (accountMeta && accountMeta.nickname) || 'QwizАккаунт',
+                avatar_b64: (accountMeta && accountMeta.avatar_b64) || '',
+                token_exp: getTokenExp(token)
+            },
+            profile_id: profileId,
+            student_id: studentId,
+            profile: {
+                profile_id: profileId,
+                person_id: personId,
+                name,
+                school: String(schoolObj.name || ''),
+                class: String(child.class_name || ''),
+                role: mesRole,
+                email: String(profObj.email || ''),
+                phone: String(profObj.phone || ''),
+                birthday: String(child.birth_date || '')
+            },
+            events,
+            subject_marks: subjectMarks,
+            subject_marks_full: subjectMarksFull,
+            academic_years: buildDefaultAcademicYears(),
+            marks,
+            extra: {
+                homeworks,
+                notifications,
+                rating_short: ratingShort,
+                rating_subjects: ratingSubjects,
+                rating_class: ratingClass,
+                visits,
+                meals: null,
+                school_info: schoolInfo,
+                class_members: null
+            }
+        };
+    }
+
     async function loadDashboard(isManual = false) {
         if (!state.sessionToken) return;
         state.loading = true;
@@ -912,10 +1158,66 @@
             }
         }
         render();
+
+        // 1. Fetch QwizAccount metadata & server token (short timeout so Render never blocks МЭШ!)
+        let accountMeta = (state.dashboard && state.dashboard.account) || { nickname: 'QwizАккаунт', avatar_b64: '' };
+        let serverState = state.serverState;
+        let serverToken = '';
+        let authInvalid = false;
+
         try {
-            const data = await apiJson('/mobile/dashboard', { session_token: state.sessionToken });
+            const [stRes, profRes, tokRes] = await Promise.all([
+                fetchWithTimeout(`${QWIZ_API}/state`, { cache: 'no-store' }, 9000).then((r) => r.ok ? r.json() : null).catch(() => null),
+                apiJson('/account/profile/get', { session_token: state.sessionToken }).catch((e) => { if (e && e.status === 401) authInvalid = true; return null; }),
+                apiJson('/account/token', { session_token: state.sessionToken }).catch((e) => { if (e && e.status === 401) authInvalid = true; return null; })
+            ]);
+            if (stRes) serverState = stRes;
+            if (profRes) accountMeta = { nickname: profRes.nickname || accountMeta.nickname, avatar_b64: profRes.avatar_b64 || '' };
+            if (tokRes && tokRes.access_token) serverToken = String(tokRes.access_token).trim();
+        } catch {}
+
+        if (serverState) state.serverState = serverState;
+
+        if (authInvalid && !getLocalMesToken()) {
+            state.sessionToken = '';
+            try { localStorage.removeItem(WEB_SESSION_KEY); } catch {}
+            state.authFeedback = 'Сессия истекла. Войдите снова.';
+            state.authOk = false;
+            state.loading = false;
+            render();
+            return;
+        }
+
+        // 2. Choose the freshest valid МЭШ token (local vs server)
+        const localToken = getLocalMesToken();
+        const localExp = isValidMesJwt(localToken) ? (getTokenExp(localToken) || 0) : -1;
+        const serverExp = isValidMesJwt(serverToken) ? (getTokenExp(serverToken) || 0) : -1;
+        let activeToken = '';
+        if (localExp >= serverExp && localExp > -1) activeToken = localToken;
+        else if (serverExp > -1) activeToken = serverToken;
+
+        if (activeToken) {
+            setLocalMesToken(activeToken);
+            if (activeToken === localToken && localExp > serverExp && state.sessionToken) {
+                // Background sync newer local token to server without blocking UI
+                apiJson('/account/token/sync', { session_token: state.sessionToken, token: activeToken }).catch(() => {});
+            }
+        }
+
+        const nowSec = Math.floor(Date.now() / 1000);
+        const activeExp = activeToken ? getTokenExp(activeToken) : null;
+        if (!activeToken || (activeExp !== null && activeExp <= nowSec + 30)) {
+            state.tokenExpired = true;
+            state.errorText = 'Токен МЭШ устарел. Обновите его через mos.ru или вставьте вручную.';
+            state.loading = false;
+            render();
+            return;
+        }
+
+        // 3. Fetch lessons, marks, ratings DIRECTLY from school.mos.ru via browser CORS (~150ms!)
+        try {
+            const data = await fetchDirectMesDashboard(activeToken, accountMeta, serverState);
             state.dashboard = data;
-            if (data.state) state.serverState = data.state;
             state.tokenExpired = false;
             state.isOfflineCache = false;
             state.errorText = '';
@@ -926,20 +1228,14 @@
                 state.selectedYearKey = (yl.find((y) => y.current_year) || yl[0]).name;
             }
         } catch (err) {
-            if (err.detail === 'MESH_TOKEN_EXPIRED') {
+            if (err && (err.detail === 'MESH_TOKEN_EXPIRED' || err.status === 401)) {
                 state.tokenExpired = true;
-                state.errorText = 'Токен МЭШ устарел. Обновите его в Профиле или откройте QwizМЭШ на ПК.';
-                fetchServerStateOnly();
-            } else if (err.status === 401) {
-                state.sessionToken = '';
-                try { localStorage.removeItem(WEB_SESSION_KEY); } catch {}
-                state.authFeedback = 'Сессия истекла. Войдите снова.';
-                state.authOk = false;
+                state.errorText = 'Токен МЭШ устарел. Обновите его через mos.ru или вставьте вручную.';
             } else if (state.dashboard) {
                 state.isOfflineCache = true;
-                state.errorText = isManual ? 'Не удалось обновить — показан офлайн-кэш.' : '';
+                state.errorText = isManual ? 'Не удалось обновить данные — показан кэш.' : '';
             } else {
-                state.errorText = err.message || 'Сервер временно недоступен или просыпается на Render.';
+                state.errorText = (err && err.message) || 'Не удалось связаться с school.mos.ru.';
             }
         } finally {
             state.loading = false;
@@ -949,7 +1245,7 @@
 
     async function fetchServerStateOnly() {
         try {
-            const resp = await fetch(`${QWIZ_API}/state`, { cache: 'no-store' });
+            const resp = await fetchWithTimeout(`${QWIZ_API}/state`, { cache: 'no-store' }, 9000);
             if (resp.ok) { state.serverState = await resp.json(); render(); }
         } catch {}
     }
@@ -960,16 +1256,18 @@
         if (state.lessonDetailsCache[key]) return;
         state.lessonDetailsCache[key] = { loading: true, teacher: '', replacementTeacher: '' };
         render();
+        const token = getLocalMesToken();
+        const pHdr = state.dashboard.profile_id ? { 'profile-id': String(state.dashboard.profile_id) } : {};
         try {
-            const res = await apiJson('/mobile/lesson_details', {
-                session_token: state.sessionToken,
-                profile_id: state.dashboard.profile_id,
-                student_id: state.dashboard.student_id,
-                lesson_id: lesson.eventId,
-                replaced: Boolean(lesson.replaced),
-                source: lesson.source || 'PLAN'
-            });
-            state.lessonDetailsCache[key] = { loading: false, teacher: res.teacher || '', replacementTeacher: res.replacement_teacher || '' };
+            const src = (lesson.source && String(lesson.source).toUpperCase() === 'FACT') ? 'FACT' : 'PLAN';
+            const plan = await mesFetch(`/api/family/mobile/v1/lesson_schedule_items/${lesson.eventId}?student_id=${state.dashboard.student_id}&type=${src}`, token, pHdr);
+            const teacher = plan ? extractPersonName(plan.teacher) : '';
+            let replacementTeacher = '';
+            if (lesson.replaced) {
+                const fact = await mesFetch(`/api/family/mobile/v1/lesson_schedule_items/${lesson.eventId}?student_id=${state.dashboard.student_id}&type=FACT`, token, pHdr);
+                if (fact) replacementTeacher = extractPersonName(fact.teacher);
+            }
+            state.lessonDetailsCache[key] = { loading: false, teacher, replacementTeacher };
         } catch {
             state.lessonDetailsCache[key] = { loading: false, teacher: '', replacementTeacher: '' };
         }
@@ -983,20 +1281,37 @@
         if (year.current_year || state.historyCache[year.name] || !state.dashboard) { render(); return; }
         state.loadingYearKey = year.name;
         render();
+        const token = getLocalMesToken();
+        const sid = state.dashboard.student_id;
+        const pHdr = state.dashboard.profile_id ? { 'profile-id': String(state.dashboard.profile_id) } : {};
         try {
-            const res = await apiJson('/mobile/marks_history', {
-                session_token: state.sessionToken,
-                profile_id: state.dashboard.profile_id,
-                student_id: state.dashboard.student_id,
-                person_id: (state.dashboard.profile && state.dashboard.profile.person_id) || '',
-                mes_role: (state.dashboard.profile && state.dashboard.profile.role) || 'student',
-                academic_year_id: year.id || null,
-                begin_date: year.begin_date,
-                end_date: year.end_date
+            const dStart = new Date((year.begin_date || '') + 'T12:00:00');
+            const dEnd = new Date((year.end_date || '') + 'T12:00:00');
+            const totalMs = Math.max(86400000, dEnd.getTime() - dStart.getTime());
+            const isoOf = (ms) => new Date(ms).toISOString().slice(0, 10);
+            const c1End = isoOf(dStart.getTime() + totalMs / 3);
+            const c2Start = addDaysIso(c1End, 1);
+            const c2End = isoOf(dStart.getTime() + (totalMs * 2) / 3);
+            const c3Start = addDaysIso(c2End, 1);
+
+            const [periodsSched, m1, m2, m3] = await Promise.all([
+                mesFetch(`/api/family/mobile/v1/periods_schedules?student_id=${sid}&from=${year.begin_date}&to=${year.end_date}`, token, pHdr),
+                mesFetch(`/api/family/mobile/v1/marks?student_id=${sid}&from=${year.begin_date}&to=${c1End}`, token, pHdr),
+                mesFetch(`/api/family/mobile/v1/marks?student_id=${sid}&from=${c2Start}&to=${c2End}`, token, pHdr),
+                mesFetch(`/api/family/mobile/v1/marks?student_id=${sid}&from=${c3Start}&to=${year.end_date}`, token, pHdr)
+            ]);
+            const seen = new Set();
+            const merged = [];
+            [m1, m2, m3].forEach((chunk) => {
+                const arr = Array.isArray(chunk) ? chunk : ((chunk && (chunk.payload || chunk.response)) || []);
+                arr.forEach((item) => {
+                    const k = item && item.id ? `id:${item.id}` : `${item && item.subject_name}|${item && item.date}|${item && item.value}`;
+                    if (!seen.has(k)) { seen.add(k); merged.push(item); }
+                });
             });
-            state.historyCache[year.name] = normalizeHistoricalYear(res, year);
+            state.historyCache[year.name] = normalizeHistoricalYear({ class_name: '', progress: null, periods_schedules: periodsSched, marks: merged, final_marks: [] }, year);
         } catch (err) {
-            state.historyError = err.message || 'Не удалось загрузить архив оценок';
+            state.historyError = (err && err.message) || 'Не удалось загрузить архив оценок';
         } finally {
             state.loadingYearKey = '';
             render();
@@ -2505,11 +2820,15 @@
         f.append(ti, sb);
         f.addEventListener('submit', async (e) => {
             e.preventDefault();
-            if (!ti.value.trim()) return;
+            const tok = ti.value.trim();
+            if (!isValidMesJwt(tok)) { alert('Проверьте AUPD_TOKEN (должен начинаться с eyJ...).'); return; }
             sb.disabled = true;
-            try { await apiJson('/account/token/sync', { session_token: state.sessionToken, token: ti.value.trim() }); ti.value = ''; state.profileSheetOpen = false; await loadDashboard(true); }
-            catch (err) { alert(err.message); }
-            finally { sb.disabled = false; }
+            setLocalMesToken(tok);
+            ti.value = '';
+            state.profileSheetOpen = false;
+            apiJson('/account/token/sync', { session_token: state.sessionToken, token: tok }).catch(() => {});
+            sb.disabled = false;
+            await loadDashboard(true);
         });
         det.appendChild(f); sh.appendChild(det);
 
@@ -2699,9 +3018,10 @@
                 if (!m) { alert('В буфере обмена не найден токен МЭШ (eyJ...).'); return; }
                 const tok = m[0];
                 if (state.sessionToken) {
-                    await apiJson('/account/token/sync', { session_token: state.sessionToken, token: tok });
+                    setLocalMesToken(tok);
                     state.mosSheetOpen = false;
                     stopMosPolling();
+                    apiJson('/account/token/sync', { session_token: state.sessionToken, token: tok }).catch(() => {});
                     await loadDashboard(true);
                 } else {
                     state.pendingMosToken = tok;
