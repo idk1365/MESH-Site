@@ -1,5 +1,6 @@
 /* ============================================================
-   QwizМЭШ 1.0R — Mobile Web App (PWA) & Installer Controller
+   QwizМЭШ 1.0R — Mobile Web App (PWA) Full PC-Parity Controller
+   Zero innerHTML for untrusted data. No .lg-* custom class collisions.
    ============================================================ */
 (function () {
     'use strict';
@@ -7,67 +8,92 @@
     const QWIZ_API = 'https://mesh-ai-proxy.onrender.com';
     const WEB_SESSION_KEY = 'qwiz_web_session_v1';
     const THEME_KEY = 'qwiz_site_theme';
+    const CUSTOM_THEMES_KEY = 'qwiz_pwa_custom_themes_v1';
+    const SETTINGS_KEY = 'qwiz_pwa_settings_v1';
     const CACHE_KEY = 'qwiz_pwa_dashboard_cache_v1';
-    const REDUCED_FX_KEY = 'qwiz_pwa_reduced_fx';
     const SECRET_CODE = 'qwiz_unlock_ai_dev';
+    const CATALOG_URL = 'https://raw.githubusercontent.com/idk1365/QwizThemes/main/index.json';
 
-    const THEMES = [
-        { id: 'dark', name: 'Тёмная', bg: '#111214', primary: '#3b82f6' },
-        { id: 'light', name: 'Светлая', bg: '#f4f5f7', primary: '#2563eb' },
-        { id: 'purple', name: 'Фиолетовая', bg: '#161121', primary: '#7c3aed' },
-        { id: 'sakura-light', name: 'Sakura Light', bg: '#faf4f6', primary: '#be123c' },
-        { id: 'sakura-dark', name: 'Sakura Dark', bg: '#160e18', primary: '#db2777' },
-        { id: 'sea', name: 'Морская Glass', bg: '#0b1622', primary: '#0ea5e9' },
-        { id: 'amber', name: 'Янтарная', bg: '#171310', primary: '#f59e0b' }
+    const BUILTIN_THEMES = [
+        {
+            format: 'qwiztheme', schemaVersion: 1, id: 'purple', name: 'Тёмно-фиолетовая', author: 'QwizМЭШ', version: '1.0R',
+            description: 'Фирменная тёмно-фиолетовая палитра QwizМЭШ', mode: 'dark', builtin: true,
+            colors: { bg1: '#1a1128', bg2: '#0f0a1a', sidebar: '#1c1428', card: '#2a1d40', cardHover: '#3a2955', border: '#4a3a70', borderHover: '#6b5a95', primary: '#8b5cf6', primarySoft: '#a78bfa', accentBg: '#2d1f4a', text: '#ede9fe', muted: '#9b8fc0', divider: '#2c1f42', grade5: '#4ade80', grade4: '#60a5fa', grade3: '#fbbf24', grade2: '#f87171', replacedBg: '#fb923c' },
+            effects: { glassBlur: 18, cardRadius: 16, cardOpacity: 0.84, liquidGlass: false },
+            wallpaper: { type: 'none', url: '', opacity: 0.35, playbackRate: 0.6 }
+        },
+        {
+            format: 'qwiztheme', schemaVersion: 1, id: 'sakura-glass-light', name: 'Sakura Glass (Светлая)', author: 'QwizМЭШ', version: '1.0R',
+            description: 'Ультра-прозрачное жидкое стекло поверх сакуры и молний', mode: 'light', builtin: true,
+            colors: { bg1: '#fff3f7', bg2: '#ffe2ec', sidebar: '#fff8fa', card: '#ffffff', cardHover: '#fff0f5', border: '#fbcfe8', borderHover: '#f472b6', primary: '#e11d48', primarySoft: '#f43f5e', accentBg: '#ffe4ec', text: '#280d19', muted: '#7d465c', divider: '#fbd5e5', grade5: '#16a34a', grade4: '#2563eb', grade3: '#d97706', grade2: '#dc2626', replacedBg: '#ea580c' },
+            effects: { glassBlur: 20, cardRadius: 20, cardOpacity: 0.38, liquidGlass: true, glassPreset: 'standard' },
+            wallpaper: { type: 'video', url: 'media/bg_sakura.mp4', opacity: 0.92, blur: 10, saturate: 1.22, playbackRate: 0.85, scale: 1.12 }
+        },
+        {
+            format: 'qwiztheme', schemaVersion: 1, id: 'sakura-glass-dark', name: 'Sakura Glass (Тёмная)', author: 'QwizМЭШ', version: '1.0R',
+            description: 'Ночная сакура в грозу с жидким стеклом', mode: 'dark', builtin: true,
+            colors: { bg1: '#140818', bg2: '#09040d', sidebar: '#1a0c20', card: '#24112d', cardHover: '#31173d', border: '#5e2c6d', borderHover: '#f472b6', primary: '#ec4899', primarySoft: '#f9a8d4', accentBg: '#361642', text: '#fdf2f8', muted: '#e4c7ed', divider: '#381b45', grade5: '#34d399', grade4: '#60a5fa', grade3: '#fbbf24', grade2: '#fb7185', replacedBg: '#fb923c' },
+            effects: { glassBlur: 22, cardRadius: 20, cardOpacity: 0.36, liquidGlass: true, glassPreset: 'standard' },
+            wallpaper: { type: 'video', url: 'media/bg_sakura.mp4', opacity: 0.92, blur: 10, saturate: 1.22, playbackRate: 0.85, scale: 1.12 }
+        },
+        {
+            format: 'qwiztheme', schemaVersion: 1, id: 'light', name: 'Светлая', author: 'QwizМЭШ', version: '1.0R',
+            description: 'Чистая дневная тема с индиго-акцентом', mode: 'light', builtin: true,
+            colors: { bg1: '#f7f7fb', bg2: '#e6e7f2', sidebar: '#ffffff', card: '#ffffff', cardHover: '#f5f5fc', border: '#d8d8e8', borderHover: '#a8a8d0', primary: '#6366f1', primarySoft: '#818cf8', accentBg: '#e0e7ff', text: '#1f2033', muted: '#6b6f85', divider: '#e5e7eb', grade5: '#16a34a', grade4: '#2563eb', grade3: '#d97706', grade2: '#dc2626', replacedBg: '#ea580c' },
+            effects: { glassBlur: 14, cardRadius: 16, cardOpacity: 0.92, liquidGlass: false },
+            wallpaper: { type: 'none', url: '', opacity: 0.35, playbackRate: 0.6 }
+        },
+        {
+            format: 'qwiztheme', schemaVersion: 1, id: 'dark', name: 'Тёмная', author: 'QwizМЭШ', version: '1.0R',
+            description: 'Нейтральная графитовая тема для повседневной учёбы', mode: 'dark', builtin: true,
+            colors: { bg1: '#1e1e22', bg2: '#111114', sidebar: '#202024', card: '#28282f', cardHover: '#3e3e48', border: '#454552', borderHover: '#70708a', primary: '#818cf8', primarySoft: '#a5b4fc', accentBg: '#2a2a3a', text: '#e8e8f0', muted: '#9a9aa8', divider: '#2a2a32', grade5: '#4ade80', grade4: '#60a5fa', grade3: '#fbbf24', grade2: '#f87171', replacedBg: '#fb923c' },
+            effects: { glassBlur: 16, cardRadius: 16, cardOpacity: 0.88, liquidGlass: false },
+            wallpaper: { type: 'none', url: '', opacity: 0.35, playbackRate: 0.6 }
+        },
+        {
+            format: 'qwiztheme', schemaVersion: 1, id: 'sea', name: 'Морская (Liquid Glass)', author: 'QwizМЭШ', version: '1.0R',
+            description: 'Самая стеклянная тема поверх морских волн', mode: 'dark', builtin: true,
+            colors: { bg1: '#0a1e32', bg2: '#051428', sidebar: '#0f2540', card: '#1c2e4a', cardHover: '#243a5c', border: '#5fa8d3', borderHover: '#90e0ef', primary: '#38bdf8', primarySoft: '#7dd3fc', accentBg: '#1a3d5f', text: '#f0f9ff', muted: '#bae6fd', divider: '#234560', grade5: '#4ade80', grade4: '#60a5fa', grade3: '#fbbf24', grade2: '#f87171', replacedBg: '#fb923c' },
+            effects: { glassBlur: 18, cardRadius: 20, cardOpacity: 0.28, liquidGlass: true, glassPreset: 'ultra' },
+            wallpaper: { type: 'video', url: 'media/bg1.mp4', opacity: 0.94, blur: 0, saturate: 1.25, playbackRate: 0.65, scale: 1.08 }
+        },
+        {
+            format: 'qwiztheme', schemaVersion: 1, id: 'winter', name: 'Зимняя (видео)', author: 'QwizМЭШ', version: '1.0R',
+            description: 'Живой зимний видео-фон с ледяным голубым акцентом', mode: 'dark', builtin: true,
+            colors: { bg1: '#141a2c', bg2: '#0a0f1e', sidebar: '#1a2238', card: '#222b42', cardHover: '#303b58', border: '#46547a', borderHover: '#6a7aa8', primary: '#38bdf8', primarySoft: '#7dd3fc', accentBg: '#1f2d4d', text: '#e8f1ff', muted: '#9cb2d6', divider: '#2a3552', grade5: '#4ade80', grade4: '#60a5fa', grade3: '#fbbf24', grade2: '#f87171', replacedBg: '#fb923c' },
+            effects: { glassBlur: 16, cardRadius: 16, cardOpacity: 0.68, liquidGlass: false },
+            wallpaper: { type: 'video', url: 'media/bg2.mp4', opacity: 0.85, blur: 2, saturate: 1.1, playbackRate: 0.7, scale: 1.05 }
+        }
     ];
 
-    const THEME_COLORS = {
-        dark: '#111214',
-        light: '#f4f5f7',
-        purple: '#161121',
-        'sakura-light': '#faf4f6',
-        'sakura-dark': '#160e18',
-        sea: '#0b1622',
-        amber: '#171310'
+    const DEFAULT_SETTINGS = {
+        nav_position: 'bottom',
+        days_position: 'top',
+        ui_scale: 100,
+        compact_cards: false,
+        show_time_scale: true,
+        pause_video_blur: true,
+        reduce_motion: false
     };
 
-    const pwaStateInfo = window.__QWIZ_PWA_STATE__ || {
-        isPwa: false,
-        isRealStandalone: false,
-        isPreviewParam: false
-    };
+    const pwaStateInfo = window.__QWIZ_PWA_STATE__ || { isPwa: false, isRealStandalone: false, isPreviewParam: false };
 
-    // ---------- Register Service Worker ----------
+    // ---------- Service Worker ----------
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
             navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
         });
     }
 
-    // Listen for live switch to standalone mode after install
     if (window.matchMedia) {
         try {
             const mq = window.matchMedia('(display-mode: standalone)');
-            const onChange = (e) => {
-                if (e.matches && !pwaStateInfo.isPwa) {
-                    location.reload();
-                }
-            };
+            const onChange = (e) => { if (e.matches && !pwaStateInfo.isPwa) location.reload(); };
             if (mq.addEventListener) mq.addEventListener('change', onChange);
         } catch {}
     }
 
-    // ---------- Theme Sync ----------
-    function applyTheme(themeId) {
-        const valid = THEMES.some((t) => t.id === themeId) ? themeId : 'dark';
-        document.documentElement.setAttribute('data-theme', valid);
-        try { localStorage.setItem(THEME_KEY, valid); } catch {}
-        const meta = document.getElementById('metaThemeColor');
-        if (meta) meta.setAttribute('content', THEME_COLORS[valid] || '#111214');
-        return valid;
-    }
-
-    // ---------- Safe DOM Helper (Zero innerHTML for untrusted data) ----------
+    // ---------- Safe DOM Helpers ----------
     function el(tag, className, text) {
         const node = document.createElement(tag);
         if (className) node.className = className;
@@ -75,7 +101,7 @@
         return node;
     }
 
-    function svgEl(pathD, size = 20, viewBox = '0 0 24 24', fill = 'none') {
+    function svgEl(pathD, size = 19, viewBox = '0 0 24 24', fill = 'none') {
         const ns = 'http://www.w3.org/2000/svg';
         const svg = document.createElementNS(ns, 'svg');
         svg.setAttribute('width', String(size));
@@ -87,8 +113,7 @@
         svg.setAttribute('stroke-linecap', 'round');
         svg.setAttribute('stroke-linejoin', 'round');
         svg.setAttribute('aria-hidden', 'true');
-        const paths = Array.isArray(pathD) ? pathD : [pathD];
-        paths.forEach((d) => {
+        (Array.isArray(pathD) ? pathD : [pathD]).forEach((d) => {
             const p = document.createElementNS(ns, 'path');
             p.setAttribute('d', d);
             svg.appendChild(p);
@@ -96,7 +121,7 @@
         return svg;
     }
 
-    // ---------- Website PWA Installer (when NOT in PWA mode) ----------
+    // ---------- Website PWA Installer + Scannable QR Modal ----------
     let deferredInstallPrompt = null;
 
     function detectPlatform() {
@@ -118,15 +143,26 @@
         icon.src = 'icons/icon-180.png';
         icon.alt = 'Иконка QwizМЭШ';
         const pInfo = el('div');
-        pInfo.append(
-            el('strong', '', 'QwizМЭШ 1.0R · Web App'),
-            el('div', '', 'Расписание, оценки, профиль и ИИ-помощник прямо с рабочего стола телефона.')
-        );
-        pInfo.lastChild.style.fontSize = '12.5px';
-        pInfo.lastChild.style.color = 'var(--muted)';
-        pInfo.lastChild.style.marginTop = '2px';
+        const sub = el('div', '', 'Все вкладки с ПК: Дневник, Оценки и архив, Обзор, ИИ и QwizThemes.');
+        sub.style.fontSize = '12px';
+        sub.style.color = 'var(--muted)';
+        sub.style.marginTop = '2px';
+        pInfo.append(el('strong', '', 'QwizМЭШ 1.0R · Web App'), sub);
         preview.append(icon, pInfo);
         container.appendChild(preview);
+
+        if (!isIOS && !isAndroid) {
+            const qrWrap = el('div', 'pwa-promo-qr');
+            qrWrap.style.marginBottom = '12px';
+            const qrImg = document.createElement('img');
+            qrImg.src = 'icons/qr-pwa.svg';
+            qrImg.alt = 'QR-код QwizМЭШ';
+            qrImg.className = 'pwa-qr-img';
+            qrImg.style.width = '168px';
+            qrImg.style.height = '168px';
+            qrWrap.append(qrImg, el('strong', '', 'Отсканируйте камерой телефона'));
+            container.appendChild(qrWrap);
+        }
 
         const steps = el('div', 'pwa-install-steps');
         const addStep = (n, text) => {
@@ -134,21 +170,18 @@
             s.append(el('span', 'pwa-step-num', String(n)), el('span', '', text));
             steps.appendChild(s);
         };
-
         if (isIOS) {
-            addStep(1, 'Откройте этот сайт в браузере Safari на iPhone или iPad.');
-            addStep(2, 'Нажмите кнопку «Поделиться» (квадрат со стрелкой вверх) на нижней панели.');
-            addStep(3, 'Прокрутите вниз и выберите «На экран „Домой“».');
-            addStep(4, 'Нажмите «Добавить» — появится чёрная иконка МЭШ. При запуске с неё откроется мобильное приложение без адресной строки.');
+            addStep(1, 'Откройте сайт в Safari на iPhone или iPad.');
+            addStep(2, 'Нажмите «Поделиться» (квадрат со стрелкой вверх).');
+            addStep(3, 'Выберите «На экран „Домой“» → «Добавить».');
+            addStep(4, 'Запустите с чёрной иконки МЭШ — откроется мобильное приложение без адресной строки.');
         } else if (isAndroid) {
-            addStep(1, 'Откройте страницу в Chrome, Edge или Samsung Internet.');
-            addStep(2, 'Нажмите меню браузера «⋮» в правом верхнем углу.');
-            addStep(3, 'Выберите «Установить приложение» или «Добавить на главный экран».');
-            addStep(4, 'Запускайте QwizМЭШ с новой иконки — сайт сам переключится в режим приложения.');
+            addStep(1, 'Откройте сайт в Chrome, Edge или Samsung Internet.');
+            addStep(2, 'Нажмите меню «⋮» → «Установить приложение» / «Добавить на главный экран».');
+            addStep(3, 'Запустите с иконки МЭШ — сайт сам определит режим Web App.');
         } else {
-            addStep(1, 'Откройте этот адрес (idk1365.github.io/MESH-Site) на телефоне в Safari (iOS) или Chrome (Android).');
-            addStep(2, 'Добавьте страницу на главный экран — иконка МЭШ будет такой же, как у ПК-версии.');
-            addStep(3, 'А если хотите посмотреть мобильный интерфейс прямо сейчас на компьютере, нажмите кнопку предпросмотра ниже.');
+            addStep(1, 'Наведите камеру телефона на QR-код выше или откройте idk1365.github.io/MESH-Site.');
+            addStep(2, 'На iOS: Safari → «Поделиться» → «На экран „Домой“». На Android: Chrome → «Установить».');
         }
         container.appendChild(steps);
 
@@ -156,7 +189,7 @@
         actions.style.display = 'flex';
         actions.style.flexWrap = 'wrap';
         actions.style.gap = '10px';
-        actions.style.marginTop = '12px';
+        actions.style.marginTop = '10px';
 
         if (deferredInstallPrompt) {
             const installNow = el('button', 'btn-primary', 'Установить сейчас');
@@ -174,18 +207,17 @@
             actions.appendChild(installNow);
         }
 
-        const previewLink = el('a', 'btn-secondary', 'Предпросмотр веб-приложения');
+        const previewLink = el('a', 'btn-secondary', 'Открыть предпросмотр (?app=1)');
         previewLink.href = '?app=1';
         actions.appendChild(previewLink);
         container.appendChild(actions);
     }
 
     function openInstallModal() {
-        if (deferredInstallPrompt) {
+        const { isIOS, isAndroid } = detectPlatform();
+        if (deferredInstallPrompt && (isIOS || isAndroid)) {
             deferredInstallPrompt.prompt();
-            deferredInstallPrompt.userChoice.finally(() => {
-                deferredInstallPrompt = null;
-            });
+            deferredInstallPrompt.userChoice.finally(() => { deferredInstallPrompt = null; });
             return;
         }
         buildInstallModalContent();
@@ -196,61 +228,62 @@
     window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();
         deferredInstallPrompt = e;
-        const btn = document.getElementById('openPwaInstallBtn');
-        if (btn) {
-            const inner = btn.querySelector('.lg-content') || btn;
-            inner.textContent = 'Установить на телефон';
-        }
     });
-
-    window.addEventListener('appinstalled', () => {
-        deferredInstallPrompt = null;
-    });
+    window.addEventListener('appinstalled', () => { deferredInstallPrompt = null; });
 
     function wireSiteInstallerButtons() {
         const modal = document.getElementById('pwaInstallModal');
-        const openBtns = document.querySelectorAll('#openPwaInstallBtn, .js-open-pwa-install');
-        openBtns.forEach((b) => b.addEventListener('click', openInstallModal));
+        document.querySelectorAll('#openPwaInstallBtn, .js-open-pwa-install').forEach((b) => b.addEventListener('click', openInstallModal));
         const closeBtn = document.getElementById('closePwaInstallBtn');
-        if (closeBtn && modal) {
-            closeBtn.addEventListener('click', () => modal.classList.remove('open'));
-        }
-        if (modal) {
-            modal.addEventListener('click', (e) => {
-                if (e.target === modal) modal.classList.remove('open');
-            });
-        }
+        if (closeBtn && modal) closeBtn.addEventListener('click', () => modal.classList.remove('open'));
+        if (modal) modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('open'); });
     }
 
     if (!pwaStateInfo.isPwa) {
-        if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', wireSiteInstallerButtons);
-        } else {
-            wireSiteInstallerButtons();
-        }
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wireSiteInstallerButtons);
+        else wireSiteInstallerButtons();
         return;
     }
 
     // ============================================================
-    // STANDALONE MOBILE WEB APP (QwizМЭШ 1.0R)
+    // STANDALONE MOBILE WEB APP (QwizМЭШ 1.0R — FULL PC PARITY)
     // ============================================================
-
     const root = document.getElementById('qwizPwaRoot');
     if (!root) return;
 
-    const savedTheme = (() => {
-        try { return localStorage.getItem(THEME_KEY) || 'dark'; } catch { return 'dark'; }
-    })();
-    let currentTheme = applyTheme(savedTheme);
-    let reducedFx = (() => {
-        try { return localStorage.getItem(REDUCED_FX_KEY) === '1'; } catch { return false; }
-    })();
-    if (reducedFx) document.documentElement.setAttribute('data-reduced-fx', '1');
+    function loadJsonLS(key, fallback) {
+        try {
+            const raw = localStorage.getItem(key);
+            if (!raw) return fallback;
+            const parsed = JSON.parse(raw);
+            return parsed !== null && parsed !== undefined ? parsed : fallback;
+        } catch {
+            return fallback;
+        }
+    }
+
+    function saveJsonLS(key, val) {
+        try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+    }
+
+    function makeDraftTheme() {
+        const base = BUILTIN_THEMES[0];
+        return {
+            format: 'qwiztheme', schemaVersion: 1, id: 'my-custom-theme', name: 'Моя QwizТема', author: 'idk-user',
+            version: '1.0.0', description: 'Создано в конструкторе QwizМЭШ', mode: 'dark', builtin: false,
+            colors: Object.assign({}, base.colors),
+            effects: { glassBlur: 18, cardRadius: 16, cardOpacity: 0.84, liquidGlass: false },
+            wallpaper: { type: 'none', url: '', opacity: 0.65, blur: 4, playbackRate: 0.7 }
+        };
+    }
 
     const state = {
-        tab: 'diary', // 'diary' | 'marks' | 'ai' | 'profile'
+        tab: 'diary', // 'diary' | 'marks' | 'overview' | 'ai' | 'settings'
         sessionToken: (() => { try { return localStorage.getItem(WEB_SESSION_KEY) || ''; } catch { return ''; } })(),
-        authMode: 'login', // 'login' | 'register' | 'rebind'
+        settings: Object.assign({}, DEFAULT_SETTINGS, loadJsonLS(SETTINGS_KEY, {})),
+        customThemes: Array.isArray(loadJsonLS(CUSTOM_THEMES_KEY, [])) ? loadJsonLS(CUSTOM_THEMES_KEY, []) : [],
+        activeThemeId: (() => { try { return localStorage.getItem(THEME_KEY) || 'dark'; } catch { return 'dark'; } })(),
+        authMode: 'login',
         authBusy: false,
         authFeedback: '',
         authOk: null,
@@ -263,44 +296,185 @@
         dashboard: null,
         selectedDay: '',
         weekOffset: 0,
+        diaryViewMode: 'day', // 'day' | 'week'
         expandedLessonKey: '',
         lessonDetailsCache: {},
+        // Marks state
+        selectedYearKey: '',
+        historyCache: {},
+        loadingYearKey: '',
+        historyError: '',
         marksPeriod: 'ALL',
-        aiMessages: [
-            {
-                role: 'ai',
-                text: 'Привет! Я ИИ-помощник QwizМЭШ 1.0R. Я уже вижу твоё расписание, домашки и оценки — спроси о чём угодно или выбери быстрый запрос ниже.'
-            }
-        ],
+        marksQuery: '',
+        marksSort: 'name',
+        marksTarget: 4.5,
+        expandedSubj: {},
+        // Overview state
+        schoolInfoOpen: false,
+        // AI state
+        aiMessages: [{ role: 'ai', text: 'Привет! Я ИИ-помощник QwizМЭШ 1.0R. Я вижу твоё расписание, оценки и рейтинг — спрашивай что угодно!' }],
         aiBusy: false,
         aiUnrestricted: false,
+        // Settings state
+        settingsSubTab: 'layout', // 'layout' | 'catalog' | 'studio'
+        communityThemes: [],
+        catalogLoading: false,
+        catalogError: '',
+        catalogQuery: '',
+        installingThemeId: '',
+        draftTheme: makeDraftTheme(),
+        studioStatus: '',
+        // Popovers / Modals
         notifOpen: false,
+        themeSheetOpen: false,
+        profileSheetOpen: false,
+        adminSheetOpen: false,
+        adminUnlocked: false,
+        adminPwd: '',
+        adminPwdErr: '',
+        adminBusy: false,
+        adminStatus: '',
+        adminDraft: null,
+        logoClicks: 0,
+        logoLastClick: 0,
         errorText: ''
     };
 
-    // ---------- Helpers ----------
+    function allThemes() {
+        return [...BUILTIN_THEMES, ...state.customThemes];
+    }
+
+    function getActiveTheme() {
+        return allThemes().find((t) => t.id === state.activeThemeId) || BUILTIN_THEMES.find((t) => t.id === 'dark') || BUILTIN_THEMES[0];
+    }
+
+    function applyThemeVariables(theme) {
+        const doc = document.documentElement;
+        const c = theme.colors || BUILTIN_THEMES[0].colors;
+        const ef = theme.effects || {};
+        doc.setAttribute('data-theme', theme.id);
+        doc.setAttribute('data-mode', theme.mode || 'dark');
+        if (state.settings.reduce_motion) doc.setAttribute('data-reduced-fx', '1');
+        else doc.removeAttribute('data-reduced-fx');
+
+        const map = {
+            '--bg1': c.bg1, '--bg2': c.bg2 || c.bg1, '--sidebar': c.sidebar || c.card,
+            '--surface': c.card, '--surface-2': c.cardHover || c.card,
+            '--border': c.border, '--border-hover': c.borderHover || c.border,
+            '--primary': c.primary, '--primary-soft': c.primarySoft || c.primary,
+            '--accent-bg': c.accentBg || 'rgba(59,130,246,0.14)',
+            '--text': c.text, '--muted': c.muted, '--divider': c.divider || c.border,
+            '--grade5': c.grade5 || '#22c55e', '--grade4': c.grade4 || '#3b82f6',
+            '--grade3': c.grade3 || '#eab308', '--grade2': c.grade2 || '#ef4444',
+            '--replaced': c.replacedBg || '#f97316'
+        };
+        Object.keys(map).forEach((k) => { if (map[k]) doc.style.setProperty(k, map[k]); });
+
+        const meta = document.getElementById('metaThemeColor');
+        if (meta && c.sidebar) meta.setAttribute('content', c.sidebar);
+
+        root.style.setProperty('--pwa-card-radius', `${Number(ef.cardRadius || 16)}px`);
+        root.style.setProperty('--pwa-glass-blur', `${state.settings.reduce_motion ? 0 : Number(ef.glassBlur ?? 16)}px`);
+        root.style.setProperty('--pwa-card-alpha', String(state.settings.reduce_motion ? 0.96 : Number(ef.cardOpacity ?? 0.84)));
+
+        const scalePct = Number(state.settings.ui_scale || 100) / 100;
+        root.style.fontSize = `${Math.round(16 * scalePct)}px`;
+    }
+
+    function selectTheme(id) {
+        state.activeThemeId = id;
+        try { localStorage.setItem(THEME_KEY, id); } catch {}
+        applyThemeVariables(getActiveTheme());
+        syncWallpaperLayer();
+        render();
+    }
+
+    function updateSettings(patch) {
+        state.settings = Object.assign({}, state.settings, patch);
+        saveJsonLS(SETTINGS_KEY, state.settings);
+        applyThemeVariables(getActiveTheme());
+        syncWallpaperLayer();
+        render();
+    }
+
+    // Persistent wallpaper DOM layer so video doesn't restart on every state render!
+    let wallpaperEl = null;
+    let currentWallpaperKey = '';
+    function syncWallpaperLayer() {
+        const theme = getActiveTheme();
+        const wp = theme.wallpaper || { type: 'none', url: '' };
+        const key = state.settings.reduce_motion ? 'none' : `${wp.type}|${wp.url}|${wp.opacity}|${wp.blur}|${wp.saturate}|${wp.playbackRate}|${wp.scale}`;
+        if (key === currentWallpaperKey && wallpaperEl) return;
+        currentWallpaperKey = key;
+
+        if (!wallpaperEl) {
+            wallpaperEl = el('div', 'pwa-wallpaper');
+            root.prepend(wallpaperEl);
+        }
+        wallpaperEl.textContent = '';
+
+        if (state.settings.reduce_motion || !wp.url || wp.type === 'none') {
+            wallpaperEl.style.display = 'none';
+            return;
+        }
+        wallpaperEl.style.display = 'block';
+
+        const filters = [];
+        if (wp.blur) filters.push(`blur(${wp.blur}px)`);
+        if (wp.saturate) filters.push(`saturate(${wp.saturate})`);
+        const mediaStyle = (node) => {
+            node.style.opacity = String(wp.opacity ?? 0.88);
+            if (filters.length) node.style.filter = filters.join(' ');
+            if (wp.scale) node.style.transform = `scale(${wp.scale})`;
+        };
+
+        if (wp.type === 'video') {
+            const vid = document.createElement('video');
+            vid.src = wp.url;
+            vid.autoplay = true;
+            vid.loop = true;
+            vid.muted = true;
+            vid.playsInline = true;
+            vid.setAttribute('playsinline', '');
+            vid.playbackRate = Number(wp.playbackRate || 0.75);
+            mediaStyle(vid);
+            wallpaperEl.appendChild(vid);
+            vid.play().catch(() => {});
+        } else if (wp.type === 'image') {
+            const img = document.createElement('img');
+            img.src = wp.url;
+            img.alt = '';
+            mediaStyle(img);
+            wallpaperEl.appendChild(img);
+        }
+        wallpaperEl.appendChild(el('div', 'pwa-wallpaper-scrim'));
+    }
+
+    document.addEventListener('visibilitychange', () => {
+        if (!wallpaperEl || !state.settings.pause_video_blur) return;
+        const vid = wallpaperEl.querySelector('video');
+        if (!vid) return;
+        if (document.hidden) vid.pause();
+        else vid.play().catch(() => {});
+    });
+
+    // ---------- Date / Lesson / Grade Helpers ----------
     function todayIso() {
         const now = new Date();
-        const y = now.getFullYear();
-        const m = String(now.getMonth() + 1).padStart(2, '0');
-        const d = String(now.getDate()).padStart(2, '0');
-        return `${y}-${m}-${d}`;
+        return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
     }
+    state.selectedDay = todayIso();
 
     function addDaysIso(iso, delta) {
         const dt = new Date(iso + 'T12:00:00');
         dt.setDate(dt.getDate() + delta);
-        const y = dt.getFullYear();
-        const m = String(dt.getMonth() + 1).padStart(2, '0');
-        const d = String(dt.getDate()).padStart(2, '0');
-        return `${y}-${m}-${d}`;
+        return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
     }
 
     function getCurrentMondayIso() {
         const now = new Date();
-        const dow = now.getDay(); // 0=Sun..6=Sat
-        const diff = dow === 0 ? -6 : 1 - dow;
-        return addDaysIso(todayIso(), diff);
+        const dow = now.getDay();
+        return addDaysIso(todayIso(), dow === 0 ? -6 : 1 - dow);
     }
 
     function prettyDayLong(dayStr) {
@@ -327,22 +501,20 @@
         if (s.startsWith('4')) return 'var(--grade4)';
         if (s.startsWith('3')) return 'var(--grade3)';
         if (s.startsWith('2') || s.startsWith('1')) return 'var(--grade2)';
+        const n = Number(s.replace(',', '.'));
+        if (Number.isFinite(n) && n > 0) {
+            if (n >= 4.5) return 'var(--grade5)';
+            if (n >= 3.5) return 'var(--grade4)';
+            if (n >= 2.5) return 'var(--grade3)';
+            return 'var(--grade2)';
+        }
         return 'var(--muted)';
     }
 
-    function avgColorVar(avg) {
-        const n = Number(avg);
-        if (!Number.isFinite(n) || n <= 0) return 'var(--muted)';
-        if (n >= 4.5) return 'var(--grade5)';
-        if (n >= 3.5) return 'var(--grade4)';
-        if (n >= 2.5) return 'var(--grade3)';
-        return 'var(--grade2)';
-    }
-
-    function applyGradeChipStyle(node, val) {
+    function applyGradeStyle(node, val) {
         const col = gradeColorVar(val);
         node.style.color = col;
-        node.style.background = `color-mix(in srgb, ${col} 16%, transparent)`;
+        node.style.background = `color-mix(in srgb, ${col} 15%, transparent)`;
         node.style.borderColor = `color-mix(in srgb, ${col} 36%, transparent)`;
     }
 
@@ -354,108 +526,95 @@
             const n = extractPersonName(nested);
             if (n) return n;
         }
-        const parts = [
-            person.last_name || person.lastName || '',
-            person.first_name || person.firstName || '',
-            person.middle_name || person.middleName || ''
-        ].map((x) => String(x).trim()).filter(Boolean);
+        const parts = [person.last_name || person.lastName || '', person.first_name || person.firstName || '', person.middle_name || person.middleName || ''].map((x) => String(x).trim()).filter(Boolean);
         if (parts.length) return parts.join(' ');
         return String(person.name || person.full_name || person.fullName || person.display_name || person.short_name || '').trim();
     }
 
+    function formatAddress(val) {
+        if (!val) return '';
+        if (typeof val === 'string') return val.trim();
+        if (typeof val === 'object') return [val.address, val.district].filter(Boolean).join(', ');
+        return String(val);
+    }
+
     function parseLesson(ev, idx) {
-        const startIso = String(ev && ev.start_at || '');
-        const finishIso = String(ev && ev.finish_at || '');
-        const fmtTime = (iso) => {
-            const m = iso.match(/(\d{2}):(\d{2})/);
-            return m ? `${m[1]}:${m[2]}` : '';
-        };
-        const sT = fmtTime(startIso);
-        const fT = fmtTime(finishIso);
+        const startIso = String((ev && ev.start_at) || '');
+        const finishIso = String((ev && ev.finish_at) || '');
+        const hm = (iso) => (iso.match(/(\d{2}:\d{2})/) || [])[1] || '';
+        const sT = hm(startIso);
+        const fT = hm(finishIso);
         const time = sT && fT ? `${sT} – ${fT}` : sT;
-
-        const roomName = String(ev && ev.room_name || '').trim();
-        const roomNum = String(ev && ev.room_number || '').trim();
-        let cabinet = '';
-        if (roomNum) cabinet = roomName ? `${roomName} ${roomNum}` : `каб. ${roomNum}`;
-        else if (roomName) cabinet = roomName;
-
+        const roomName = String((ev && ev.room_name) || '').trim();
+        const roomNum = String((ev && ev.room_number) || '').trim();
+        const cabinet = roomNum ? (roomName ? `${roomName} ${roomNum}` : `каб. ${roomNum}`) : roomName;
         const hwParts = [];
         let materialCount = 0;
         const hw = ev && ev.homework;
         if (hw) {
-            if (Array.isArray(hw.descriptions)) {
-                hw.descriptions.forEach((d) => { if (d && String(d).trim()) hwParts.push(String(d).trim()); });
-            }
-            if (Array.isArray(hw.entries)) {
-                hw.entries.forEach((entry) => {
-                    if (entry && entry.description && String(entry.description).trim()) {
-                        hwParts.push(String(entry.description).trim());
-                    }
-                    if (entry && Array.isArray(entry.attachments)) materialCount += entry.attachments.length;
-                });
-            }
-            if (hw.materials) {
-                materialCount += Number(hw.materials.count_execute || 0) + Number(hw.materials.count_learn || 0);
-            }
+            if (Array.isArray(hw.descriptions)) hw.descriptions.forEach((d) => { if (d && String(d).trim()) hwParts.push(String(d).trim()); });
+            if (Array.isArray(hw.entries)) hw.entries.forEach((en) => {
+                if (en && en.description && String(en.description).trim()) hwParts.push(String(en.description).trim());
+                if (en && Array.isArray(en.attachments)) materialCount += en.attachments.length;
+            });
+            if (hw.materials) materialCount += Number(hw.materials.count_execute || 0) + Number(hw.materials.count_learn || 0);
         }
         const homework = Array.from(new Set(hwParts)).join(' • ');
-
         const grades = [];
-        if (ev && Array.isArray(ev.marks)) {
-            ev.marks.forEach((m) => { if (m && m.value) grades.push(String(m.value)); });
-        }
-
-        const dateMatch = startIso.match(/^(\d{4}-\d{2}-\d{2})/);
-        const dateStr = dateMatch ? dateMatch[1] : 'no-date';
-
+        if (ev && Array.isArray(ev.marks)) ev.marks.forEach((m) => { if (m && m.value) grades.push(String(m.value)); });
+        const dm = startIso.match(/^(\d{4}-\d{2}-\d{2})/);
         return {
-            num: idx + 1,
-            time,
-            sT,
-            fT,
-            startIso,
-            finishIso,
-            cabinet,
-            subject: (ev && ev.subject_name) || 'Урок',
-            homework,
-            grades,
-            materialCount,
-            replaced: Boolean(ev && ev.replaced),
-            eventId: ev && ev.id !== undefined ? ev.id : null,
+            num: idx + 1, time, sT, fT, startIso, finishIso, cabinet,
+            subject: (ev && ev.subject_name) || 'Урок', homework, grades, materialCount,
+            replaced: Boolean(ev && ev.replaced), eventId: ev && ev.id !== undefined ? ev.id : null,
             teacher: extractPersonName(ev && (ev.teacher || ev.teacher_name)),
             replacementTeacher: extractPersonName(ev && (ev.replacement_teacher || ev.substitute_teacher || ev.replaced_by_teacher)),
-            dateStr,
-            source: (ev && ev.source) || 'PLAN',
-            hasCdz: /цдз/i.test(homework)
+            dateStr: dm ? dm[1] : 'no-date', source: (ev && ev.source) || 'PLAN', hasCdz: /цдз/i.test(homework)
         };
     }
 
     function groupEventsByDate(eventsPayload) {
-        const rawList = Array.isArray(eventsPayload)
-            ? eventsPayload
-            : ((eventsPayload && (eventsPayload.response || eventsPayload.payload)) || []);
+        const rawList = Array.isArray(eventsPayload) ? eventsPayload : ((eventsPayload && (eventsPayload.response || eventsPayload.payload)) || []);
         const buckets = {};
         rawList.forEach((ev) => {
-            const m = String(ev && ev.start_at || '').match(/^(\d{4}-\d{2}-\d{2})/);
-            const key = m ? m[1] : 'no-date';
-            if (!buckets[key]) buckets[key] = [];
-            buckets[key].push(ev);
+            const m = String((ev && ev.start_at) || '').match(/^(\d{4}-\d{2}-\d{2})/);
+            const k = m ? m[1] : 'no-date';
+            if (!buckets[k]) buckets[k] = [];
+            buckets[k].push(ev);
         });
-        const result = {};
+        const out = {};
         Object.keys(buckets).sort().forEach((k) => {
-            const sorted = buckets[k].sort((a, b) => String(a && a.start_at || '').localeCompare(String(b && b.start_at || '')));
-            result[k] = sorted.map((ev, i) => parseLesson(ev, i));
+            out[k] = buckets[k].slice().sort((a, b) => String((a && a.start_at) || '').localeCompare(String((b && b.start_at) || ''))).map((ev, i) => parseLesson(ev, i));
         });
-        return result;
+        return out;
     }
 
-    function timeToMinutes(hhmm) {
-        const m = String(hhmm || '').match(/^(\d{2}):(\d{2})$/);
-        if (!m) return null;
-        return Number(m[1]) * 60 + Number(m[2]);
+    function computeLessonStatuses(lessons) {
+        const now = Date.now();
+        const today = todayIso();
+        const out = {};
+        let nextIdx = -1;
+        lessons.forEach((l, i) => {
+            if (l.dateStr !== today) return;
+            const st = Date.parse(l.startIso);
+            const en = Date.parse(l.finishIso);
+            if (!Number.isNaN(st) && !Number.isNaN(en)) {
+                if (st <= now && now < en) out[i] = 'current';
+                else if (st > now && nextIdx === -1) nextIdx = i;
+            }
+        });
+        if (!Object.values(out).includes('current') && nextIdx >= 0) out[nextIdx] = 'next';
+        return out;
     }
 
+    function timeDiffMin(aIso, bIso) {
+        const a = Date.parse(aIso);
+        const b = Date.parse(bIso);
+        if (Number.isNaN(a) || Number.isNaN(b)) return 0;
+        return Math.round((b - a) / 60000);
+    }
+
+    // ---------- cleanLatex + Safe Markdown ----------
     function cleanLatex(text) {
         if (!text) return '';
         const segments = String(text).split(/(```[\s\S]*?```)/g);
@@ -486,123 +645,232 @@
         }).join('').replace(/\n{3,}/g, '\n\n').trim();
     }
 
-    // Safe inline Markdown renderer (**bold**, *italic*, `code`)
     function appendInlineMd(parent, text) {
         const regex = /(\*\*[^*]+\*\*|`[^`]+`|\*[^*\n]+\*)/g;
-        let last = 0;
-        let match;
+        let last = 0, match;
         while ((match = regex.exec(text)) !== null) {
-            if (match.index > last) {
-                parent.appendChild(document.createTextNode(text.slice(last, match.index)));
-            }
+            if (match.index > last) parent.appendChild(document.createTextNode(text.slice(last, match.index)));
             const tok = match[0];
-            if (tok.startsWith('**')) {
-                parent.appendChild(el('strong', '', tok.slice(2, -2)));
-            } else if (tok.startsWith('`')) {
-                parent.appendChild(el('code', '', tok.slice(1, -1)));
-            } else {
-                parent.appendChild(el('em', '', tok.slice(1, -1)));
-            }
+            if (tok.startsWith('**')) parent.appendChild(el('strong', '', tok.slice(2, -2)));
+            else if (tok.startsWith('`')) parent.appendChild(el('code', '', tok.slice(1, -1)));
+            else parent.appendChild(el('em', '', tok.slice(1, -1)));
             last = regex.lastIndex;
         }
-        if (last < text.length) {
-            parent.appendChild(document.createTextNode(text.slice(last)));
-        }
+        if (last < text.length) parent.appendChild(document.createTextNode(text.slice(last)));
     }
 
     function renderSafeMarkdown(container, rawText) {
         const cleaned = cleanLatex(rawText);
-        const blocks = cleaned.split(/(```[\s\S]*?```)/g);
-        blocks.forEach((blk) => {
+        cleaned.split(/(```[\s\S]*?```)/g).forEach((blk) => {
             if (blk.startsWith('```') && blk.endsWith('```')) {
-                const codeText = blk.slice(3, -3).replace(/^[a-zA-Z0-9_-]*\n/, '');
                 const pre = el('pre');
-                pre.appendChild(el('code', '', codeText));
+                pre.appendChild(el('code', '', blk.slice(3, -3).replace(/^[a-zA-Z0-9_-]*\n/, '')));
                 container.appendChild(pre);
                 return;
             }
-            const lines = blk.split('\n');
-            let listEl = null;
-            let listType = '';
-            const flushList = () => { listEl = null; listType = ''; };
-            lines.forEach((line) => {
-                const trimmed = line.trim();
-                if (!trimmed) { flushList(); return; }
-                const hMatch = trimmed.match(/^(#{1,4})\s+(.+)/);
-                if (hMatch) {
-                    flushList();
-                    const h = el(hMatch[1].length <= 2 ? 'h3' : 'h4');
-                    appendInlineMd(h, hMatch[2]);
-                    container.appendChild(h);
-                    return;
-                }
-                const ulMatch = trimmed.match(/^[-•*]\s+(.+)/);
-                if (ulMatch) {
-                    if (listType !== 'ul') {
-                        listEl = el('ul');
-                        listType = 'ul';
-                        container.appendChild(listEl);
-                    }
-                    const li = el('li');
-                    appendInlineMd(li, ulMatch[1]);
-                    listEl.appendChild(li);
-                    return;
-                }
-                const olMatch = trimmed.match(/^\d+[.)]\s+(.+)/);
-                if (olMatch) {
-                    if (listType !== 'ol') {
-                        listEl = el('ol');
-                        listType = 'ol';
-                        container.appendChild(listEl);
-                    }
-                    const li = el('li');
-                    appendInlineMd(li, olMatch[1]);
-                    listEl.appendChild(li);
-                    return;
-                }
-                flushList();
+            let listEl = null, listType = '';
+            const flush = () => { listEl = null; listType = ''; };
+            blk.split('\n').forEach((line) => {
+                const tr = line.trim();
+                if (!tr) { flush(); return; }
+                const hm = tr.match(/^(#{1,4})\s+(.+)/);
+                if (hm) { flush(); const h = el(hm[1].length <= 2 ? 'h3' : 'h4'); appendInlineMd(h, hm[2]); container.appendChild(h); return; }
+                const ul = tr.match(/^[-•*]\s+(.+)/);
+                if (ul) { if (listType !== 'ul') { listEl = el('ul'); listType = 'ul'; container.appendChild(listEl); } const li = el('li'); appendInlineMd(li, ul[1]); listEl.appendChild(li); return; }
+                const ol = tr.match(/^\d+[.)]\s+(.+)/);
+                if (ol) { if (listType !== 'ol') { listEl = el('ol'); listType = 'ol'; container.appendChild(listEl); } const li = el('li'); appendInlineMd(li, ol[1]); listEl.appendChild(li); return; }
+                flush();
                 const p = el('p');
-                appendInlineMd(p, trimmed);
+                appendInlineMd(p, tr);
                 container.appendChild(p);
             });
         });
     }
 
-    function buildAiContext() {
-        const d = state.dashboard;
-        if (!d) return '';
-        const byDate = groupEventsByDate(d.events);
-        const parts = [];
-        if (state.selectedDay && byDate[state.selectedDay]) {
-            const ls = byDate[state.selectedDay];
-            const lines = ls.map((l) => `  • ${l.time} ${l.subject}${l.homework ? ' — ДЗ: ' + l.homework : ''}${l.grades.length ? ' [оценки: ' + l.grades.join(', ') + ']' : ''}`);
-            parts.push(`ВЫБРАННЫЙ ДЕНЬ (${prettyDayLong(state.selectedDay)}):\n${lines.join('\n')}`);
+    // ---------- Marks Normalization (Exact Port of MarksPage.tsx) ----------
+    function parseNumericGrade(val) {
+        if (val === null || val === undefined) return null;
+        const n = parseFloat(String(val).trim().replace(',', '.'));
+        return Number.isFinite(n) && n > 0 && n <= 10 ? n : null;
+    }
+
+    function weightedAverage(marks) {
+        let sum = 0, wSum = 0;
+        marks.forEach((m) => {
+            const num = parseNumericGrade(m.value);
+            if (num !== null) { const w = m.weight > 0 ? m.weight : 1; sum += num * w; wSum += w; }
+        });
+        return wSum > 0 ? sum / wSum : null;
+    }
+
+    function normalizeMarkEntry(m) {
+        const val = m && (m.value !== undefined ? m.value : m.mark);
+        if (val === undefined || val === null || String(val).trim() === '') return null;
+        return {
+            value: String(val).trim(),
+            weight: Number((m && m.weight) || 1) || 1,
+            date: String((m && (m.date || m.point_date || m.created_at)) || '').slice(0, 10),
+            controlForm: String((m && (m.control_form_name || m.controlFormName)) || '').trim(),
+            comment: String((m && m.comment) || '').trim()
+        };
+    }
+
+    function extractSubjectName(m) {
+        let s = (m && (m.subject_name || m.subjectName)) || '';
+        if (!s && m && m.subject) s = typeof m.subject === 'string' ? m.subject : (m.subject.name || m.subject.title || '');
+        return String(s || '').trim();
+    }
+
+    function normalizeCurrentYear(d) {
+        const fullRaw = d && d.subject_marks_full;
+        const shortRaw = d && d.subject_marks;
+        const rawMarks = d && d.marks;
+        const fullPayload = Array.isArray(fullRaw) ? fullRaw : ((fullRaw && fullRaw.payload) || []);
+        const shortPayload = Array.isArray(shortRaw) ? shortRaw : ((shortRaw && shortRaw.payload) || []);
+        const rawList = Array.isArray(rawMarks) ? rawMarks : ((rawMarks && (rawMarks.payload || rawMarks.response)) || []);
+
+        const rawBySubj = {};
+        rawList.forEach((m) => {
+            const subj = extractSubjectName(m);
+            const norm = normalizeMarkEntry(m);
+            if (subj && norm) { const k = subj.toLowerCase(); if (!rawBySubj[k]) rawBySubj[k] = []; rawBySubj[k].push(norm); }
+        });
+        const shortBySubj = {};
+        shortPayload.forEach((s) => { const n = String((s && s.subject_name) || '').trim(); if (n) shortBySubj[n.toLowerCase()] = s; });
+
+        if (fullPayload.length > 0) {
+            return fullPayload.map((item) => {
+                const subjectName = String(item.subject_name || item.subjectName || '—').trim();
+                const shortEntry = shortBySubj[subjectName.toLowerCase()];
+                const periods = (Array.isArray(item.periods) ? item.periods : []).map((p, idx) => {
+                    const title = String(p.title || p.name || `${idx + 1} период`).trim();
+                    const marks = (Array.isArray(p.marks) ? p.marks : []).map(normalizeMarkEntry).filter(Boolean);
+                    const avg = parseNumericGrade(p.value) ?? weightedAverage(marks);
+                    const fixedRaw = p.fixed_value !== undefined ? p.fixed_value : p.fixedValue;
+                    return { key: title, title, avg, fixedMark: fixedRaw !== null && fixedRaw !== undefined && String(fixedRaw).trim() ? String(fixedRaw).trim() : null, count: Number(p.count ?? marks.length) || marks.length, marks };
+                });
+                const withAvg = periods.filter((p) => p.avg !== null);
+                const overallAvg = parseNumericGrade(item.average_by_all) ?? parseNumericGrade(item.average) ?? parseNumericGrade(shortEntry && shortEntry.average) ?? (withAvg.length ? withAvg.reduce((a, b) => a + b.avg, 0) / withAvg.length : null);
+                const ymRaw = item.year_mark !== undefined ? item.year_mark : item.yearMark;
+                const yearMark = ymRaw && typeof ymRaw === 'object' ? String(ymRaw.value || ymRaw.fixed_value || '') || null : (ymRaw ? String(ymRaw).trim() : null);
+                return { subjectName, overallAvg, yearMark, dynamic: String(item.dynamic || (shortEntry && shortEntry.dynamic) || 'NONE'), periods };
+            }).filter((s) => s.subjectName !== '—');
         }
-        const schedLines = [];
-        Object.keys(byDate).forEach((dayStr) => {
-            if (dayStr === 'no-date') return;
-            schedLines.push(`\n### ${prettyDayShort(dayStr)}`);
-            byDate[dayStr].forEach((l) => {
-                let line = `  • ${l.time} ${l.subject}`;
-                if (l.cabinet) line += ` (${l.cabinet})`;
-                if (l.replaced) line += ' [ЗАМЕНА]';
-                if (l.grades.length) line += ` [оценки: ${l.grades.join(', ')}]`;
-                schedLines.push(line);
-                if (l.homework) schedLines.push(`      ДЗ: ${l.homework}`);
+        return shortPayload.map((s) => {
+            const subjectName = String(s.subject_name || '—').trim();
+            const marks = rawBySubj[subjectName.toLowerCase()] || [];
+            const title = String(s.period || 'Текущий период').trim();
+            const avg = parseNumericGrade(s.average) ?? weightedAverage(marks);
+            return { subjectName, overallAvg: avg, yearMark: null, dynamic: String(s.dynamic || 'NONE'), periods: [{ key: title, title, avg, fixedMark: null, count: Number(s.count ?? marks.length) || marks.length, marks }] };
+        });
+    }
+
+    function defaultTrimesterBucket(dateStr) {
+        const m = parseInt((dateStr || '').slice(5, 7), 10);
+        if (m >= 9 && m <= 11) return '1 триместр';
+        if (m === 12 || m === 1 || m === 2) return '2 триместр';
+        return '3 триместр';
+    }
+
+    function normalizeHistoricalYear(res, year) {
+        const className = String((res && res.class_name) || '').trim();
+        const prog = res && res.progress;
+        const progArr = Array.isArray(prog) ? prog : ((prog && (prog.subjects || prog.payload)) || []);
+        if (Array.isArray(progArr) && progArr.length > 0 && progArr[0] && progArr[0].periods) {
+            const subjects = progArr.map((item) => {
+                const subjectName = String(item.subject_name || item.name || item.subjectName || '—').trim();
+                const periods = (Array.isArray(item.periods) ? item.periods : []).map((p, idx) => {
+                    const title = String(p.title || p.name || `${idx + 1} период`).trim();
+                    const marks = (Array.isArray(p.marks) ? p.marks : []).map(normalizeMarkEntry).filter(Boolean);
+                    const avg = parseNumericGrade(p.avg_five ?? p.average ?? p.value) ?? weightedAverage(marks);
+                    const fx = p.fixed_value ?? p.final_mark ?? null;
+                    return { key: title, title, avg, fixedMark: fx ? String(fx).trim() : null, count: Number(p.count ?? marks.length) || marks.length, marks };
+                });
+                const ym = item.year_mark ?? item.final_mark ?? null;
+                const withAvg = periods.filter((p) => p.avg !== null);
+                return {
+                    subjectName,
+                    overallAvg: parseNumericGrade(item.avg_five ?? item.average) ?? (withAvg.length ? withAvg.reduce((a, b) => a + b.avg, 0) / withAvg.length : null),
+                    yearMark: ym && typeof ym === 'object' ? String(ym.value || '') || null : (ym ? String(ym) : null),
+                    dynamic: 'NONE',
+                    periods
+                };
+            }).filter((s) => s.subjectName !== '—');
+            if (subjects.length > 0) return { subjects, className };
+        }
+        const marksArr = Array.isArray(res && res.marks) ? res.marks : [];
+        const rawScheds = Array.isArray(res && res.periods_schedules) ? res.periods_schedules : ((res && res.periods_schedules && res.periods_schedules.payload) || []);
+        const periodDefs = [];
+        const seen = new Set();
+        rawScheds.forEach((ps) => {
+            const plist = Array.isArray(ps && ps.periods) ? ps.periods : [ps];
+            plist.forEach((p) => {
+                const title = String((p && (p.title || p.name)) || '').trim();
+                const startIso = String((p && (p.start || p.begin_date || p.start_iso)) || '').slice(0, 10);
+                const endIso = String((p && (p.end || p.end_date || p.end_iso)) || '').slice(0, 10);
+                if (title && !seen.has(title)) { seen.add(title); periodDefs.push({ key: title, title, startIso, endIso }); }
             });
         });
-        if (schedLines.length) parts.push('РАСПИСАНИЕ И ДОМАШКИ:\n' + schedLines.join('\n'));
-        const subjPayload = Array.isArray(d.subject_marks) ? d.subject_marks : ((d.subject_marks && d.subject_marks.payload) || []);
-        if (subjPayload.length) {
-            const mLines = subjPayload.map((s) => s.average ? `  • ${s.subject_name}: средний ${s.average} (${s.count || 0} оценок)` : `  • ${s.subject_name}: нет оценок`);
-            parts.push('СРЕДНИЕ БАЛЛЫ:\n' + mLines.join('\n'));
+        if (periodDefs.length === 0) {
+            const sy = Number((year.begin_date || '').slice(0, 4)) || new Date().getFullYear() - 1;
+            const ey = Number((year.end_date || '').slice(0, 4)) || sy + 1;
+            periodDefs.push(
+                { key: '1 триместр', title: '1 триместр', startIso: `${sy}-09-01`, endIso: `${sy}-11-30` },
+                { key: '2 триместр', title: '2 триместр', startIso: `${sy}-12-01`, endIso: `${ey}-02-29` },
+                { key: '3 триместр', title: '3 триместр', startIso: `${ey}-03-01`, endIso: `${ey}-06-15` }
+            );
         }
-        if (d.profile) {
-            const p = d.profile;
-            const pl = [p.name && `Имя: ${p.name}`, p.school && `Школа: ${p.school}`, p.class && `Класс: ${p.class}`].filter(Boolean);
-            if (pl.length) parts.push('ПРОФИЛЬ:\n' + pl.join('\n'));
+        const bySubj = {};
+        marksArr.forEach((m) => {
+            const subj = extractSubjectName(m);
+            const norm = normalizeMarkEntry(m);
+            if (!subj || !norm) return;
+            let pKey = '';
+            for (const pd of periodDefs) {
+                if (pd.startIso && pd.endIso && norm.date >= pd.startIso && norm.date <= pd.endIso) { pKey = pd.key; break; }
+            }
+            if (!pKey) pKey = defaultTrimesterBucket(norm.date);
+            if (!bySubj[subj]) bySubj[subj] = {};
+            if (!bySubj[subj][pKey]) bySubj[subj][pKey] = [];
+            bySubj[subj][pKey].push(norm);
+        });
+        const finalBySubj = {};
+        (Array.isArray(res && res.final_marks) ? res.final_marks : []).forEach((fm) => {
+            const s = extractSubjectName(fm);
+            const v = fm && (fm.value ?? fm.mark ?? fm.grade);
+            if (s && v !== undefined && v !== null) finalBySubj[s.toLowerCase()] = String(v).trim();
+        });
+        const subjects = Object.keys(bySubj).sort((a, b) => a.localeCompare(b, 'ru')).map((subjectName) => {
+            const pMap = bySubj[subjectName];
+            const periods = periodDefs.map((pd) => {
+                const list = (pMap[pd.key] || []).slice().sort((a, b) => a.date.localeCompare(b.date));
+                return { key: pd.key, title: pd.title, avg: weightedAverage(list), fixedMark: null, count: list.length, marks: list };
+            }).filter((p) => p.marks.length > 0 || periodDefs.length <= 4);
+            const withAvg = periods.filter((p) => p.avg !== null);
+            return {
+                subjectName,
+                overallAvg: withAvg.length ? withAvg.reduce((a, b) => a + b.avg, 0) / withAvg.length : null,
+                yearMark: finalBySubj[subjectName.toLowerCase()] || null,
+                dynamic: 'NONE',
+                periods
+            };
+        });
+        return { subjects, className };
+    }
+
+    function neededFives(avg, marks, count, goal) {
+        if (!avg || avg >= goal) return 0;
+        if (goal >= 5.0) return Infinity;
+        let totalW = 0, weightedSum = 0;
+        if (marks.length > 0) {
+            marks.forEach((m) => {
+                const v = parseNumericGrade(m.value);
+                if (v !== null) { const w = m.weight > 0 ? m.weight : 1; totalW += w; weightedSum += v * w; }
+            });
         }
-        return parts.join('\n\n');
+        if (totalW === 0 && count > 0) { totalW = count; weightedSum = avg * count; }
+        if (totalW === 0) return 0;
+        return Math.max(1, Math.ceil((goal * totalW - weightedSum) / (5 - goal)));
     }
 
     // ---------- API Calls ----------
@@ -622,32 +890,12 @@
         return data;
     }
 
-    function saveCache(dash) {
-        try {
-            const payload = { savedAt: Date.now(), data: dash };
-            localStorage.setItem(CACHE_KEY, JSON.stringify(payload));
-            state.cacheSavedAt = payload.savedAt;
-        } catch {}
-    }
-
-    function loadCache() {
-        try {
-            const raw = localStorage.getItem(CACHE_KEY);
-            if (!raw) return null;
-            const parsed = JSON.parse(raw);
-            if (parsed && parsed.data) return parsed;
-        } catch {}
-        return null;
-    }
-
-    async function fetchServerStateOnly() {
-        try {
-            const resp = await fetch(`${QWIZ_API}/state`, { cache: 'no-store' });
-            if (resp.ok) {
-                state.serverState = await resp.json();
-                render();
-            }
-        } catch {}
+    function getYearsList() {
+        const list = state.dashboard && Array.isArray(state.dashboard.academic_years) ? state.dashboard.academic_years : [];
+        if (list.length > 0) return list;
+        const now = new Date();
+        const sy = now.getMonth() >= 7 ? now.getFullYear() : now.getFullYear() - 1;
+        return [{ id: null, name: `${sy}/${sy + 1}`, begin_date: `${sy}-09-01`, end_date: `${sy + 1}-06-15`, current_year: true }];
     }
 
     async function loadDashboard(isManual = false) {
@@ -655,8 +903,8 @@
         state.loading = true;
         state.errorText = '';
         if (!state.dashboard) {
-            const cached = loadCache();
-            if (cached) {
+            const cached = loadJsonLS(CACHE_KEY, null);
+            if (cached && cached.data) {
                 state.dashboard = cached.data;
                 state.cacheSavedAt = cached.savedAt || 0;
                 state.isOfflineCache = true;
@@ -664,7 +912,6 @@
             }
         }
         render();
-
         try {
             const data = await apiJson('/mobile/dashboard', { session_token: state.sessionToken });
             state.dashboard = data;
@@ -672,29 +919,39 @@
             state.tokenExpired = false;
             state.isOfflineCache = false;
             state.errorText = '';
-            saveCache(data);
+            saveJsonLS(CACHE_KEY, { savedAt: Date.now(), data });
+            state.cacheSavedAt = Date.now();
+            if (!state.selectedYearKey) {
+                const yl = getYearsList();
+                state.selectedYearKey = (yl.find((y) => y.current_year) || yl[0]).name;
+            }
         } catch (err) {
             if (err.detail === 'MESH_TOKEN_EXPIRED') {
                 state.tokenExpired = true;
-                state.errorText = 'Токен МЭШ устарел. Обновите его в Профиле или откройте QwizМЭШ на ПК для автоматической синхронизации.';
-                await fetchServerStateOnly();
+                state.errorText = 'Токен МЭШ устарел. Обновите его в Профиле или откройте QwizМЭШ на ПК.';
+                fetchServerStateOnly();
             } else if (err.status === 401) {
                 state.sessionToken = '';
                 try { localStorage.removeItem(WEB_SESSION_KEY); } catch {}
                 state.authFeedback = 'Сессия истекла. Войдите снова.';
                 state.authOk = false;
+            } else if (state.dashboard) {
+                state.isOfflineCache = true;
+                state.errorText = isManual ? 'Не удалось обновить — показан офлайн-кэш.' : '';
             } else {
-                if (state.dashboard) {
-                    state.isOfflineCache = true;
-                    state.errorText = isManual ? 'Не удалось обновить данные — показан кэш.' : '';
-                } else {
-                    state.errorText = err.message || 'Сервер временно недоступен или просыпается на Render.';
-                }
+                state.errorText = err.message || 'Сервер временно недоступен или просыпается на Render.';
             }
         } finally {
             state.loading = false;
             render();
         }
+    }
+
+    async function fetchServerStateOnly() {
+        try {
+            const resp = await fetch(`${QWIZ_API}/state`, { cache: 'no-store' });
+            if (resp.ok) { state.serverState = await resp.json(); render(); }
+        } catch {}
     }
 
     async function ensureLessonDetails(lesson) {
@@ -712,15 +969,125 @@
                 replaced: Boolean(lesson.replaced),
                 source: lesson.source || 'PLAN'
             });
-            state.lessonDetailsCache[key] = {
-                loading: false,
-                teacher: res.teacher || '',
-                replacementTeacher: res.replacement_teacher || ''
-            };
+            state.lessonDetailsCache[key] = { loading: false, teacher: res.teacher || '', replacementTeacher: res.replacement_teacher || '' };
         } catch {
             state.lessonDetailsCache[key] = { loading: false, teacher: '', replacementTeacher: '' };
         }
         render();
+    }
+
+    async function handleSelectYear(year) {
+        state.selectedYearKey = year.name;
+        state.marksPeriod = 'ALL';
+        state.historyError = '';
+        if (year.current_year || state.historyCache[year.name] || !state.dashboard) { render(); return; }
+        state.loadingYearKey = year.name;
+        render();
+        try {
+            const res = await apiJson('/mobile/marks_history', {
+                session_token: state.sessionToken,
+                profile_id: state.dashboard.profile_id,
+                student_id: state.dashboard.student_id,
+                person_id: (state.dashboard.profile && state.dashboard.profile.person_id) || '',
+                mes_role: (state.dashboard.profile && state.dashboard.profile.role) || 'student',
+                academic_year_id: year.id || null,
+                begin_date: year.begin_date,
+                end_date: year.end_date
+            });
+            state.historyCache[year.name] = normalizeHistoricalYear(res, year);
+        } catch (err) {
+            state.historyError = err.message || 'Не удалось загрузить архив оценок';
+        } finally {
+            state.loadingYearKey = '';
+            render();
+        }
+    }
+
+    async function fetchCommunityThemes() {
+        state.catalogLoading = true;
+        state.catalogError = '';
+        render();
+        try {
+            const resp = await fetch(CATALOG_URL, { cache: 'no-store' });
+            if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+            const data = await resp.json();
+            state.communityThemes = Array.isArray(data.themes) ? data.themes : (Array.isArray(data) ? data : []);
+        } catch (err) {
+            state.catalogError = `Не удалось загрузить каталог: ${err.message}`;
+        } finally {
+            state.catalogLoading = false;
+            render();
+        }
+    }
+
+    async function installCommunityTheme(entry) {
+        state.installingThemeId = entry.id;
+        render();
+        try {
+            const resp = await fetch(entry.downloadUrl, { cache: 'no-store' });
+            if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+            const theme = await resp.json();
+            if (theme.format !== 'qwiztheme' || !theme.id || !theme.colors) throw new Error('Некорректный формат .qwiztheme.json');
+            saveCustomTheme(theme);
+            selectTheme(theme.id);
+        } catch (err) {
+            alert(err.message || 'Ошибка установки темы');
+        } finally {
+            state.installingThemeId = '';
+            render();
+        }
+    }
+
+    function saveCustomTheme(theme) {
+        const clean = Object.assign({}, theme, { builtin: false });
+        const idx = state.customThemes.findIndex((t) => t.id === clean.id);
+        if (idx >= 0) state.customThemes[idx] = clean;
+        else state.customThemes.push(clean);
+        saveJsonLS(CUSTOM_THEMES_KEY, state.customThemes);
+    }
+
+    function deleteCustomTheme(id) {
+        state.customThemes = state.customThemes.filter((t) => t.id !== id);
+        saveJsonLS(CUSTOM_THEMES_KEY, state.customThemes);
+        if (state.activeThemeId === id) selectTheme('dark');
+        else render();
+    }
+
+    function exportThemeJson(t) {
+        const clean = Object.assign({}, t);
+        delete clean.builtin;
+        const blob = new Blob([JSON.stringify(clean, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${clean.id || 'theme'}.qwiztheme.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+    }
+
+    function buildAiContext() {
+        const d = state.dashboard;
+        if (!d) return '';
+        const byDate = groupEventsByDate(d.events);
+        const parts = [];
+        if (state.selectedDay && byDate[state.selectedDay]) {
+            const ls = byDate[state.selectedDay].map((l) => `  • ${l.time} ${l.subject}${l.homework ? ' — ДЗ: ' + l.homework : ''}${l.grades.length ? ' [оценки: ' + l.grades.join(', ') + ']' : ''}`);
+            parts.push(`ВЫБРАННЫЙ ДЕНЬ (${prettyDayLong(state.selectedDay)}):\n${ls.join('\n')}`);
+        }
+        const schedLines = [];
+        Object.keys(byDate).forEach((dayStr) => {
+            if (dayStr === 'no-date') return;
+            schedLines.push(`\n### ${prettyDayShort(dayStr)}`);
+            byDate[dayStr].forEach((l) => {
+                schedLines.push(`  • ${l.time} ${l.subject}${l.cabinet ? ` (${l.cabinet})` : ''}${l.replaced ? ' [ЗАМЕНА]' : ''}${l.grades.length ? ` [оценки: ${l.grades.join(', ')}]` : ''}`);
+                if (l.homework) schedLines.push(`      ДЗ: ${l.homework}`);
+            });
+        });
+        if (schedLines.length) parts.push('РАСПИСАНИЕ И ДОМАШКИ:\n' + schedLines.join('\n'));
+        const sp = Array.isArray(d.subject_marks) ? d.subject_marks : ((d.subject_marks && d.subject_marks.payload) || []);
+        if (sp.length) parts.push('СРЕДНИЕ БАЛЛЫ:\n' + sp.map((s) => s.average ? `  • ${s.subject_name}: ${s.average}` : `  • ${s.subject_name}: —`).join('\n'));
+        if (d.profile) parts.push(`ПРОФИЛЬ: ${d.profile.name || ''}, ${d.profile.class || ''}, ${d.profile.school || ''}`);
+        return parts.join('\n\n');
     }
 
     async function sendAiQuestion(questionText) {
@@ -728,71 +1095,75 @@
         if (!q || state.aiBusy) return;
         if (q === SECRET_CODE) {
             state.aiUnrestricted = !state.aiUnrestricted;
-            state.aiMessages.push({
-                role: 'ai',
-                text: state.aiUnrestricted
-                    ? 'Режим разработчика (Developer Mode) активирован.'
-                    : 'Режим разработчика выключен. Возвращаемся к школьному режиму.'
-            });
+            state.aiMessages.push({ role: 'ai', text: state.aiUnrestricted ? 'Developer Mode активирован.' : 'Developer Mode выключен.' });
             render();
             return;
         }
         state.aiMessages.push({ role: 'user', text: q });
         state.aiBusy = true;
         render();
-        scrollAiToBottom();
+        scrollAiBottom();
         try {
-            const res = await apiJson('/ask', {
-                question: q,
-                context: buildAiContext(),
-                unrestricted: state.aiUnrestricted
-            });
+            const res = await apiJson('/ask', { question: q, context: buildAiContext(), unrestricted: state.aiUnrestricted });
             state.aiMessages.push({ role: 'ai', text: res.answer || 'Пустой ответ от ИИ.' });
         } catch (err) {
-            state.aiMessages.push({ role: 'ai', text: `Ошибка ИИ: ${err.message || 'нет связи с сервером'}` });
+            state.aiMessages.push({ role: 'ai', text: `Ошибка ИИ: ${err.message || 'нет связи'}` });
         } finally {
             state.aiBusy = false;
             render();
-            scrollAiToBottom();
+            scrollAiBottom();
         }
     }
 
-    function scrollAiToBottom() {
-        setTimeout(() => {
-            const box = document.getElementById('pwaAiMsgs');
-            if (box) box.scrollTop = box.scrollHeight;
-        }, 30);
+    function scrollAiBottom() {
+        setTimeout(() => { const b = document.getElementById('pwaAiMsgs'); if (b) b.scrollTop = b.scrollHeight; }, 25);
     }
 
-    function askAiAbout(text) {
+    function askAiAbout(prompt) {
         state.tab = 'ai';
         render();
-        sendAiQuestion(text);
+        sendAiQuestion(prompt);
     }
 
-    // ---------- Initial Day Selection ----------
-    state.selectedDay = todayIso();
+    function resizeImageToBase64(file, maxSize = 320) {
+        return new Promise((resolve, reject) => {
+            const r = new FileReader();
+            r.onerror = () => reject(new Error('Не удалось прочитать фото'));
+            r.onload = () => {
+                const img = new Image();
+                img.onerror = () => reject(new Error('Неподдерживаемый формат'));
+                img.onload = () => {
+                    const sc = Math.min(1, maxSize / Math.max(img.width, img.height));
+                    const w = Math.max(1, Math.round(img.width * sc));
+                    const h = Math.max(1, Math.round(img.height * sc));
+                    const c = document.createElement('canvas');
+                    c.width = w; c.height = h;
+                    c.getContext('2d').drawImage(img, 0, 0, w, h);
+                    const du = c.toDataURL('image/jpeg', 0.84);
+                    resolve(du.includes(',') ? du.split(',')[1] : du);
+                };
+                img.src = String(r.result || '');
+            };
+            r.readAsDataURL(file);
+        });
+    }
 
     // ---------- Touch Swipe for Diary ----------
-    let touchStartX = 0;
-    let touchStartY = 0;
-    function attachSwipeHandlers(node) {
+    let tStartX = 0, tStartY = 0;
+    function attachSwipe(node) {
         node.addEventListener('touchstart', (e) => {
             if (!e.touches || !e.touches[0]) return;
-            touchStartX = e.touches[0].clientX;
-            touchStartY = e.touches[0].clientY;
+            tStartX = e.touches[0].clientX;
+            tStartY = e.touches[0].clientY;
         }, { passive: true });
         node.addEventListener('touchend', (e) => {
-            if (!e.changedTouches || !e.changedTouches[0]) return;
-            const dx = e.changedTouches[0].clientX - touchStartX;
-            const dy = e.changedTouches[0].clientY - touchStartY;
+            if (!e.changedTouches || !e.changedTouches[0] || state.diaryViewMode !== 'day') return;
+            const dx = e.changedTouches[0].clientX - tStartX;
+            const dy = e.changedTouches[0].clientY - tStartY;
             if (Math.abs(dx) > 58 && Math.abs(dx) > Math.abs(dy) * 1.6) {
-                const delta = dx < 0 ? 1 : -1;
-                const next = addDaysIso(state.selectedDay, delta);
                 const mon0 = getCurrentMondayIso();
-                const minDay = mon0;
-                const maxDay = addDaysIso(mon0, 13);
-                if (next >= minDay && next <= maxDay) {
+                const next = addDaysIso(state.selectedDay, dx < 0 ? 1 : -1);
+                if (next >= mon0 && next <= addDaysIso(mon0, 13)) {
                     state.selectedDay = next;
                     state.weekOffset = next >= addDaysIso(mon0, 7) ? 1 : 0;
                     state.expandedLessonKey = '';
@@ -802,300 +1173,225 @@
         }, { passive: true });
     }
 
-    // ---------- Image Downscale for Phone Avatar Upload ----------
-    function resizeImageToBase64(file, maxSize = 320) {
-        return new Promise((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onerror = () => reject(new Error('Не удалось прочитать фото'));
-            reader.onload = () => {
-                const img = new Image();
-                img.onerror = () => reject(new Error('Неподдерживаемый формат изображения'));
-                img.onload = () => {
-                    const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
-                    const w = Math.max(1, Math.round(img.width * scale));
-                    const h = Math.max(1, Math.round(img.height * scale));
-                    const canvas = document.createElement('canvas');
-                    canvas.width = w;
-                    canvas.height = h;
-                    const ctx = canvas.getContext('2d');
-                    ctx.drawImage(img, 0, 0, w, h);
-                    const dataUrl = canvas.toDataURL('image/jpeg', 0.84);
-                    resolve(dataUrl.includes(',') ? dataUrl.split(',')[1] : dataUrl);
-                };
-                img.src = String(reader.result || '');
-            };
-            reader.readAsDataURL(file);
+    // ---------- Shared Nav Items ----------
+    const NAV_ITEMS = [
+        { id: 'diary', label: 'Дневник', icon: 'M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z' },
+        { id: 'marks', label: 'Оценки', icon: 'M18 20V10M12 20V4M6 20v-6' },
+        { id: 'overview', label: 'Обзор', icon: ['M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2z', 'M16.24 7.76l-2.12 6.36-6.36 2.12 2.12-6.36 6.36-2.12z'] },
+        { id: 'ai', label: 'ИИ', icon: 'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z' },
+        { id: 'settings', label: 'Настройки', icon: ['M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', 'M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z'] }
+    ];
+
+    function buildDockEl(extraClass) {
+        const dock = el('nav', 'pwa-dock' + (extraClass ? ' ' + extraClass : ''));
+        dock.setAttribute('aria-label', 'Навигация QwizМЭШ');
+        if (!state.settings.reduce_motion) dock.setAttribute('data-glass', 'tabs');
+        NAV_ITEMS.forEach((it) => {
+            const btn = el('button', 'pwa-dock-btn' + (state.tab === it.id ? ' active' : ''));
+            btn.type = 'button';
+            btn.append(svgEl(it.icon, 18), el('span', '', it.label));
+            btn.addEventListener('click', () => {
+                state.tab = it.id;
+                if (it.id === 'settings' && state.settingsSubTab === 'catalog' && state.communityThemes.length === 0) fetchCommunityThemes();
+                render();
+            });
+            dock.appendChild(btn);
         });
+        if (!state.settings.reduce_motion && typeof window.liquidGlass === 'function') {
+            setTimeout(() => { try { window.liquidGlass(dock, 'tabs'); } catch {} }, 0);
+        }
+        return dock;
     }
 
-    // ---------- Render Views ----------
-    function renderMaintenanceOverlay() {
-        const wrap = el('div', 'pwa-maintenance');
-        const icon = document.createElement('img');
-        icon.src = 'icons/icon-180.png';
-        icon.alt = 'QwizМЭШ';
-        icon.className = 'pwa-auth-icon';
-        wrap.appendChild(icon);
-        wrap.appendChild(el('h1', '', 'Технические работы'));
-        const ann = state.serverState && state.serverState.announcement;
-        const msg = (ann && ann.text) ? String(ann.text) : 'QwizМЭШ временно недоступен — идёт обновление сервера. Попробуйте зайти чуть позже.';
-        wrap.appendChild(el('p', '', msg));
-        const btn = el('button', 'pwa-btn pwa-btn-primary', 'Проверить снова');
-        btn.style.maxWidth = '240px';
-        btn.type = 'button';
-        btn.addEventListener('click', () => {
-            if (state.sessionToken) loadDashboard(true);
-            else fetchServerStateOnly();
-        });
-        wrap.appendChild(btn);
-        return wrap;
+    function getNotificationsList() {
+        const raw = state.dashboard && state.dashboard.extra && state.dashboard.extra.notifications;
+        const list = Array.isArray(raw) ? raw : ((raw && (raw.payload || raw.response || raw.items)) || []);
+        return Array.isArray(list) ? list : [];
     }
 
+    // ---------- Topbar ----------
+    function renderTopbar() {
+        const bar = el('header', 'pwa-topbar');
+        const brandBtn = el('button', 'pwa-brand-btn');
+        brandBtn.type = 'button';
+        brandBtn.setAttribute('title', 'QwizМЭШ');
+        const wm = el('span', 'pwa-wordmark');
+        brandBtn.append(
+            wm,
+            el('span', 'pwa-ver-pill', '1.0R'),
+            el('span', pwaStateInfo.isRealStandalone ? 'pwa-mode-badge' : 'pwa-mode-badge is-web', pwaStateInfo.isRealStandalone ? 'Web App' : 'Preview')
+        );
+        brandBtn.addEventListener('click', () => {
+            const now = Date.now();
+            const next = now - state.logoLastClick < 1500 ? state.logoClicks + 1 : 1;
+            state.logoLastClick = now;
+            if (next >= 3) {
+                state.logoClicks = 0;
+                const st = state.serverState || {};
+                const ann = st.announcement || {};
+                state.adminDraft = { maintenance: Boolean(st.maintenance), enabled: Boolean(ann.enabled), title: ann.title || '', text: ann.text || '', image_b64: ann.image_b64 || '', image_height: Number(ann.image_height || 150) };
+                state.adminStatus = '';
+                state.adminSheetOpen = true;
+                render();
+            } else {
+                state.logoClicks = next;
+            }
+        });
+
+        const actions = el('div', 'pwa-top-actions');
+        if (pwaStateInfo.isPreviewParam) {
+            const sl = el('a', 'pwa-site-link', 'Сайт');
+            sl.href = '?site=1';
+            actions.appendChild(sl);
+        }
+
+        const themeBtn = el('button', 'pwa-icon-btn');
+        themeBtn.type = 'button';
+        themeBtn.setAttribute('aria-label', 'Выбрать тему');
+        themeBtn.appendChild(svgEl(['M12 22a10 10 0 1 1 10-10c0 2.76-2.24 4-5 4h-1.5a1.5 1.5 0 0 0-1.5 1.5c0 .4.16.78.44 1.06.28.28.44.66.44 1.06A2.38 2.38 0 0 1 12 22z'], 17));
+        themeBtn.addEventListener('click', () => { state.themeSheetOpen = true; render(); });
+
+        const notifs = getNotificationsList();
+        const bellBtn = el('button', 'pwa-icon-btn allow-overflow');
+        bellBtn.type = 'button';
+        bellBtn.setAttribute('aria-label', 'Уведомления МЭШ');
+        bellBtn.appendChild(svgEl(['M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9', 'M13.73 21a2 2 0 0 1-3.46 0'], 17));
+        if (notifs.length > 0) bellBtn.appendChild(el('span', 'pwa-badge-dot', notifs.length > 9 ? '9+' : String(notifs.length)));
+        bellBtn.addEventListener('click', () => { state.notifOpen = true; render(); });
+
+        const refBtn = el('button', 'pwa-icon-btn' + (state.loading ? ' spinning' : ''));
+        refBtn.type = 'button';
+        refBtn.setAttribute('aria-label', 'Обновить');
+        refBtn.appendChild(svgEl(['M21 12a9 9 0 1 1-2.64-6.36', 'M21 3v6h-6'], 16));
+        refBtn.addEventListener('click', () => loadDashboard(true));
+
+        const profBtn = el('button', 'pwa-icon-btn');
+        profBtn.type = 'button';
+        profBtn.setAttribute('aria-label', 'QwizАккаунт');
+        const acct = (state.dashboard && state.dashboard.account) || {};
+        if (acct.avatar_b64 && /^[A-Za-z0-9+/=]+$/.test(acct.avatar_b64)) {
+            const img = document.createElement('img');
+            img.src = 'data:image/jpeg;base64,' + acct.avatar_b64;
+            img.alt = 'Аватар';
+            profBtn.appendChild(img);
+        } else {
+            profBtn.appendChild(svgEl(['M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2', 'M12 7a4 4 0 1 0 0-8 4 4 0 0 0 0 8z'], 17));
+        }
+        profBtn.addEventListener('click', () => { state.profileSheetOpen = true; render(); });
+
+        actions.append(themeBtn, bellBtn, refBtn, profBtn);
+        bar.append(brandBtn, actions);
+        return bar;
+    }
+
+    // ---------- Auth Screen ----------
     function renderAuthScreen() {
         const wrap = el('div', 'pwa-auth-wrap');
-
         const hero = el('div', 'pwa-auth-hero');
         const icon = document.createElement('img');
         icon.src = 'icons/icon-180.png';
         icon.alt = 'QwizМЭШ';
         icon.className = 'pwa-auth-icon';
-        hero.append(
-            icon,
-            el('h1', '', 'QwizМЭШ 1.0R'),
-            el('p', '', 'Войдите в свой QwizАккаунт, чтобы открыть расписание, оценки и ИИ-помощника на телефоне.')
-        );
+        hero.append(icon, el('h1', '', 'QwizМЭШ 1.0R'), el('p', '', 'Войдите в QwizАккаунт: расписание, оценки и архив, обзор, ИИ и QwizThemes — 1 в 1 как на ПК.'));
         wrap.appendChild(hero);
 
         const card = el('div', 'pwa-card');
         const seg = el('div', 'pwa-seg');
-        [
-            ['login', 'Вход'],
-            ['register', 'Регистрация'],
-            ['rebind', 'Токен']
-        ].forEach(([mode, label]) => {
-            const b = el('button', state.authMode === mode ? 'active' : '', label);
+        seg.style.marginBottom = '11px';
+        [['login', 'Вход'], ['register', 'Регистрация'], ['rebind', 'Токен']].forEach(([m, lbl]) => {
+            const b = el('button', state.authMode === m ? 'active' : '', lbl);
             b.type = 'button';
-            b.addEventListener('click', () => {
-                state.authMode = mode;
-                state.authFeedback = '';
-                render();
-            });
+            b.addEventListener('click', () => { state.authMode = m; state.authFeedback = ''; render(); });
             seg.appendChild(b);
         });
         card.appendChild(seg);
 
         const form = el('form');
-        const nickLabel = el('label', 'pwa-field-label', 'Никнейм QwizАккаунта');
-        const nickInput = el('input', 'pwa-input');
-        nickInput.type = 'text';
-        nickInput.placeholder = 'Например: alex_qwiz';
-        nickInput.autocomplete = 'username';
-        nickInput.required = true;
-
-        const passLabel = el('label', 'pwa-field-label', 'Пароль');
-        const passInput = el('input', 'pwa-input');
-        passInput.type = 'password';
-        passInput.placeholder = 'Минимум 8 символов';
-        passInput.autocomplete = state.authMode === 'login' ? 'current-password' : 'new-password';
-        passInput.required = true;
-
-        form.append(nickLabel, nickInput, passLabel, passInput);
-
-        let tokenInput = null;
+        const nickIn = el('input', 'pwa-input'); nickIn.placeholder = 'Никнейм'; nickIn.required = true; nickIn.autocomplete = 'username';
+        const passIn = el('input', 'pwa-input'); passIn.type = 'password'; passIn.placeholder = 'Пароль (от 8 символов)'; passIn.required = true;
+        form.append(el('label', 'pwa-field-label', 'Никнейм QwizАккаунта'), nickIn, el('label', 'pwa-field-label', 'Пароль'), passIn);
+        let tokIn = null;
         if (state.authMode !== 'login') {
-            const tokLabel = el('label', 'pwa-field-label', 'AUPD_TOKEN из МЭШ');
-            tokenInput = el('input', 'pwa-input');
-            tokenInput.type = 'text';
-            tokenInput.placeholder = 'eyJ...';
-            tokenInput.required = true;
-            form.append(tokLabel, tokenInput);
+            tokIn = el('input', 'pwa-input'); tokIn.placeholder = 'eyJ...'; tokIn.required = true;
+            form.append(el('label', 'pwa-field-label', 'AUPD_TOKEN из МЭШ'), tokIn);
         }
-
-        const submitBtn = el(
-            'button',
-            'pwa-btn pwa-btn-primary',
-            state.authBusy
-                ? 'Подключение…'
-                : state.authMode === 'register'
-                ? 'Создать QwizАккаунт'
-                : state.authMode === 'rebind'
-                ? 'Обновить токен и войти'
-                : 'Войти в дневник'
-        );
-        submitBtn.type = 'submit';
-        submitBtn.disabled = state.authBusy;
-        form.appendChild(submitBtn);
-
+        const subBtn = el('button', 'pwa-btn pwa-btn-primary', state.authBusy ? 'Подключение…' : state.authMode === 'register' ? 'Создать QwizАккаунт' : state.authMode === 'rebind' ? 'Обновить токен и войти' : 'Войти');
+        subBtn.type = 'submit'; subBtn.disabled = state.authBusy;
+        form.appendChild(subBtn);
         form.addEventListener('submit', async (e) => {
             e.preventDefault();
-            const nickname = nickInput.value.trim();
-            const password = passInput.value;
-            const token = tokenInput ? tokenInput.value.trim() : '';
-            state.authBusy = true;
-            state.authFeedback = 'Проверка на сервере…';
-            state.authOk = null;
-            render();
+            state.authBusy = true; state.authFeedback = 'Проверка…'; state.authOk = null; render();
             try {
+                const payload = { nickname: nickIn.value.trim(), password: passIn.value };
                 let res;
-                if (state.authMode === 'register') res = await apiJson('/register', { nickname, password, token });
-                else if (state.authMode === 'rebind') res = await apiJson('/account/rebind', { nickname, password, token });
-                else res = await apiJson('/login', { nickname, password });
+                if (state.authMode === 'register') res = await apiJson('/register', Object.assign(payload, { token: tokIn.value.trim() }));
+                else if (state.authMode === 'rebind') res = await apiJson('/account/rebind', Object.assign(payload, { token: tokIn.value.trim() }));
+                else res = await apiJson('/login', payload);
                 if (res && res.session_token) {
                     state.sessionToken = res.session_token;
                     try { localStorage.setItem(WEB_SESSION_KEY, res.session_token); } catch {}
-                    state.authFeedback = '';
-                    state.authBusy = false;
+                    state.authFeedback = ''; state.authBusy = false;
                     await loadDashboard(true);
                     return;
                 }
             } catch (err) {
-                state.authFeedback = err.message || 'Не удалось войти';
+                state.authFeedback = err.message || 'Ошибка входа';
                 state.authOk = false;
             } finally {
-                state.authBusy = false;
-                render();
+                state.authBusy = false; render();
             }
         });
-
         card.appendChild(form);
-
         if (state.authFeedback) {
             const fb = el('div', 'pwa-feedback', state.authFeedback);
             fb.style.color = state.authOk === true ? 'var(--grade5)' : state.authOk === false ? 'var(--grade2)' : 'var(--muted)';
             card.appendChild(fb);
         }
-
-        const helper = el('details', 'pwa-helper-details');
-        helper.appendChild(el('summary', '', 'Где взять AUPD_TOKEN?'));
-        helper.appendChild(el('p', '', 'Если вы уже вошли в QwizМЭШ на компьютере — на телефоне токен вводить НЕ нужно: просто выберите «Вход» и введите никнейм + пароль. Для новой регистрации скопируйте cookie aupd_token на school.mos.ru.'));
-        card.appendChild(helper);
-
+        const hd = el('details', 'pwa-helper-details');
+        hd.append(el('summary', '', 'Нужен ли токен?'), el('p', '', 'Если вы уже вошли в QwizМЭШ на компьютере — токен на телефоне НЕ нужен! Просто введите никнейм и пароль во вкладке «Вход».'));
+        card.appendChild(hd);
         wrap.appendChild(card);
 
         if (pwaStateInfo.isPreviewParam) {
-            const back = el('a', 'pwa-btn pwa-btn-ghost', 'Вернуться на обычный сайт');
+            const back = el('a', 'pwa-btn pwa-btn-ghost', 'Вернуться на сайт');
             back.href = '?site=1';
             wrap.appendChild(back);
         }
-
         return wrap;
     }
 
-    function renderTopbar() {
-        const bar = el('header', 'pwa-topbar');
-        const brand = el('div', 'pwa-brand');
-        const wordmark = el('div', 'pwa-wordmark');
-        wordmark.setAttribute('aria-label', 'МЭШ');
-        brand.append(
-            wordmark,
-            el('span', 'pwa-ver-pill', '1.0R'),
-            el('span', pwaStateInfo.isRealStandalone ? 'pwa-mode-badge' : 'pwa-mode-badge is-web', pwaStateInfo.isRealStandalone ? 'Web App' : 'Preview')
-        );
-
-        const actions = el('div', 'pwa-top-actions');
-        if (pwaStateInfo.isPreviewParam) {
-            const siteLink = el('a', 'pwa-site-link', 'Сайт');
-            siteLink.href = '?site=1';
-            actions.appendChild(siteLink);
-        }
-
-        const notifs = getNotificationsList();
-        const bellBtn = el('button', 'pwa-icon-btn');
-        bellBtn.type = 'button';
-        bellBtn.setAttribute('aria-label', 'Уведомления');
-        bellBtn.appendChild(svgEl(['M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9', 'M13.73 21a2 2 0 0 1-3.46 0'], 18));
-        if (notifs.length > 0) {
-            bellBtn.appendChild(el('span', 'pwa-badge-dot', notifs.length > 9 ? '9+' : String(notifs.length)));
-        }
-        bellBtn.addEventListener('click', () => {
-            state.notifOpen = true;
-            render();
-        });
-
-        const refBtn = el('button', 'pwa-icon-btn' + (state.loading ? ' spinning' : ''));
-        refBtn.type = 'button';
-        refBtn.setAttribute('aria-label', 'Обновить расписание');
-        refBtn.appendChild(svgEl(['M21 12a9 9 0 1 1-2.64-6.36', 'M21 3v6h-6'], 17));
-        refBtn.addEventListener('click', () => loadDashboard(true));
-
-        actions.append(bellBtn, refBtn);
-        bar.append(brand, actions);
-        return bar;
-    }
-
-    function getNotificationsList() {
-        const raw = state.dashboard && state.dashboard.extra && state.dashboard.extra.notifications;
-        if (!raw) return [];
-        const list = Array.isArray(raw) ? raw : (raw.payload || raw.response || raw.items || []);
-        return Array.isArray(list) ? list : [];
-    }
-
-    function renderNotificationsSheet() {
-        const backdrop = el('div', 'pwa-sheet-backdrop');
-        const sheet = el('div', 'pwa-sheet');
-        const head = el('div', 'pwa-sheet-head');
-        head.appendChild(el('h3', '', 'Уведомления МЭШ'));
-        const closeBtn = el('button', 'pwa-icon-btn', '×');
-        closeBtn.type = 'button';
-        closeBtn.style.fontSize = '20px';
-        closeBtn.addEventListener('click', () => { state.notifOpen = false; render(); });
-        head.appendChild(closeBtn);
-        sheet.appendChild(head);
-
-        const list = getNotificationsList();
-        if (!list.length) {
-            sheet.appendChild(el('div', 'pwa-empty', 'Новых уведомлений пока нет.'));
-        } else {
-            list.slice(0, 25).forEach((item) => {
-                const box = el('div', 'pwa-notif-item');
-                const title = item.event_type || item.title || item.subject_name || 'Событие МЭШ';
-                const body = item.text || item.message || item.new_mark_value || item.description || '';
-                const dateStr = item.created_at || item.datetime || item.date || '';
-                const tEl = el('strong', '', String(title));
-                box.appendChild(tEl);
-                if (body) box.appendChild(el('div', '', String(body)));
-                if (dateStr) {
-                    const dEl = el('div', '', String(dateStr).slice(0, 16).replace('T', ' '));
-                    dEl.style.fontSize = '11px';
-                    dEl.style.color = 'var(--muted)';
-                    dEl.style.marginTop = '3px';
-                    box.appendChild(dEl);
-                }
-                sheet.appendChild(box);
-            });
-        }
-        backdrop.appendChild(sheet);
-        backdrop.addEventListener('click', (e) => {
-            if (e.target === backdrop) { state.notifOpen = false; render(); }
-        });
-        return backdrop;
-    }
-
-    function renderStatusBanners(main) {
+    // ---------- Banners ----------
+    function renderBanners(main) {
         const ann = state.serverState && state.serverState.announcement;
-        if (!state.announceDismissed && ann && ann.enabled && (ann.title || ann.text)) {
+        if (!state.announceDismissed && ann && ann.enabled && (ann.title || ann.text || ann.image_b64)) {
             const b = el('div', 'pwa-banner announce');
             const body = el('div');
+            body.style.flex = '1';
             if (ann.title) body.appendChild(el('strong', '', String(ann.title)));
             if (ann.text) body.appendChild(el('div', '', String(ann.text)));
-            const close = el('button', 'pwa-banner-close', '×');
-            close.type = 'button';
-            close.addEventListener('click', () => { state.announceDismissed = true; render(); });
-            b.append(body, close);
+            if (ann.image_b64 && /^[A-Za-z0-9+/=]+$/.test(ann.image_b64)) {
+                const img = document.createElement('img');
+                img.src = 'data:image/png;base64,' + ann.image_b64;
+                img.alt = 'Объявление';
+                img.className = 'pwa-announce-img';
+                img.style.maxHeight = `${Math.max(50, Math.min(260, Number(ann.image_height || 150)))}px`;
+                body.appendChild(img);
+            }
+            const x = el('button', 'pwa-banner-close', '×');
+            x.type = 'button';
+            x.addEventListener('click', () => { state.announceDismissed = true; render(); });
+            b.append(body, x);
             main.appendChild(b);
         }
 
         if (state.tokenExpired) {
             const b = el('div', 'pwa-banner warn');
             const body = el('div');
-            body.append(
-                el('strong', '', 'Токен МЭШ устарел'),
-                el('div', '', 'Показаны сохранённые данные. Обновите токен в разделе «Профиль» или откройте QwizМЭШ на ПК.')
-            );
-            const goBtn = el('button', 'pwa-btn pwa-btn-ghost pwa-btn-sm', 'Профиль');
-            goBtn.type = 'button';
-            goBtn.addEventListener('click', () => { state.tab = 'profile'; render(); });
-            b.append(body, goBtn);
+            body.append(el('strong', '', 'Токен МЭШ устарел'), el('div', '', 'Откройте Профиль (иконка справа сверху) или войдите в QwizМЭШ на ПК.'));
+            const go = el('button', 'pwa-btn pwa-btn-ghost pwa-btn-sm', 'Профиль');
+            go.type = 'button';
+            go.addEventListener('click', () => { state.profileSheetOpen = true; render(); });
+            b.append(body, go);
             main.appendChild(b);
         } else if (state.isOfflineCache && state.cacheSavedAt) {
             const tm = new Date(state.cacheSavedAt).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
@@ -1109,40 +1405,47 @@
         }
     }
 
-    function renderDiaryTab(main) {
-        const byDate = state.dashboard ? groupEventsByDate(state.dashboard.events) : {};
+    // ---------- About Footer ----------
+    function renderAboutFooter() {
+        const foot = el('footer', 'pwa-about-footer');
+        foot.appendChild(el('div', 'pwa-about-divider'));
+        const row = el('div', 'pwa-about-links');
+        row.appendChild(el('strong', '', 'О нас'));
+        const mkLink = (href, label, imgSrc) => {
+            const a = el('a', 'pwa-about-link');
+            a.href = href; a.target = '_blank'; a.rel = 'noopener';
+            if (imgSrc) {
+                const i = document.createElement('img');
+                i.src = imgSrc; i.alt = ''; i.style.width = '14px'; i.style.height = '14px'; i.style.borderRadius = '3px';
+                a.appendChild(i);
+            }
+            a.appendChild(document.createTextNode(label));
+            return a;
+        };
+        row.append(
+            mkLink('https://github.com/idk1365/MESH', 'GitHub (idk1365)'),
+            mkLink('https://github.com/OctoDiary/OctoDiary', 'OctoDiary API', 'icons/octodiary_icon.png'),
+            mkLink('https://github.com/idk1365/QwizThemes', 'QwizThemes'),
+            mkLink('https://idk1365.github.io/MESH-Site/?site=1', 'Сайт')
+        );
+        foot.append(row, el('div', 'pwa-about-divider'), el('div', '', '© 2026 QwizМЭШ · 1.0R · Работает на базе OctoDiary API'));
+        return foot;
+    }
+
+    // ---------- Tab 1: ДНЕВНИК (DiaryPage 1-to-1) ----------
+    function buildDaysStrip(byDate) {
         const mon0 = getCurrentMondayIso();
         const today = todayIso();
-
-        const weekToggle = el('div', 'pwa-week-toggle');
-        [
-            [0, 'Эта неделя'],
-            [1, 'Следующая неделя']
-        ].forEach(([offset, label]) => {
-            const b = el('button', state.weekOffset === offset ? 'active' : '', label);
-            b.type = 'button';
-            b.addEventListener('click', () => {
-                state.weekOffset = offset;
-                const weekStart = addDaysIso(mon0, offset * 7);
-                state.selectedDay = (today >= weekStart && today <= addDaysIso(weekStart, 6)) ? today : weekStart;
-                state.expandedLessonKey = '';
-                render();
-            });
-            weekToggle.appendChild(b);
-        });
-        main.appendChild(weekToggle);
-
         const strip = el('div', 'pwa-day-strip');
         const wdLabels = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
-        const weekStart = addDaysIso(mon0, state.weekOffset * 7);
+        const ws = addDaysIso(mon0, state.weekOffset * 7);
         for (let i = 0; i < 7; i++) {
-            const dIso = addDaysIso(weekStart, i);
+            const dIso = addDaysIso(ws, i);
             const lessons = byDate[dIso] || [];
             const hasGrades = lessons.some((l) => l.grades.length > 0);
             const pill = el('button', 'pwa-day-pill' + (dIso === state.selectedDay ? ' active' : '') + (dIso === today ? ' is-today' : ''));
             pill.type = 'button';
-            const dayNum = String(new Date(dIso + 'T12:00:00').getDate());
-            pill.append(el('span', 'wd', wdLabels[i]), el('span', 'num', dayNum));
+            pill.append(el('span', 'wd', wdLabels[i]), el('span', 'num', String(new Date(dIso + 'T12:00:00').getDate())));
             const dots = el('span', 'dots');
             if (dIso === today) dots.appendChild(el('span', 'dot today'));
             else if (lessons.length > 0) dots.appendChild(el('span', 'dot'));
@@ -1150,561 +1453,1121 @@
             pill.appendChild(dots);
             pill.addEventListener('click', () => {
                 state.selectedDay = dIso;
+                state.diaryViewMode = 'day';
                 state.expandedLessonKey = '';
                 render();
             });
             strip.appendChild(pill);
         }
-        main.appendChild(strip);
+        return strip;
+    }
 
-        const lessons = byDate[state.selectedDay] || [];
-        const dayHeader = el('div', 'pwa-day-header');
-        const dhLeft = el('div');
-        dhLeft.appendChild(el('h2', '', prettyDayLong(state.selectedDay)));
-        const metaText = lessons.length
-            ? `${lessons.length} ур. · ${lessons[0].sT || ''}${lessons[lessons.length - 1].fT ? ' – ' + lessons[lessons.length - 1].fT : ''}`
-            : 'Выходной или нет уроков';
-        dhLeft.appendChild(el('div', 'pwa-day-meta', metaText));
-        dayHeader.appendChild(dhLeft);
+    function renderDiaryTab(main, shellExtraWrap) {
+        const byDate = state.dashboard ? groupEventsByDate(state.dashboard.events) : {};
+        const mon0 = getCurrentMondayIso();
+        const today = todayIso();
+        const daysPos = state.settings.days_position || 'top';
 
-        if (lessons.length) {
-            const sumBtn = el('button', 'pwa-ai-chip-btn');
-            sumBtn.type = 'button';
-            sumBtn.append(svgEl('M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z', 14), document.createTextNode('Сводка ДЗ'));
-            sumBtn.addEventListener('click', () => {
-                askAiAbout(`Сделай краткую и удобную сводку домашних заданий на ${prettyDayLong(state.selectedDay)}.`);
-            });
-            dayHeader.appendChild(sumBtn);
+        // Toolbar: Day/Week, Today, Week switch, ЦДЗ
+        const toolbar = el('div', 'pwa-diary-toolbar');
+        const leftGrp = el('div');
+        leftGrp.style.display = 'flex'; leftGrp.style.gap = '5px'; leftGrp.style.flexWrap = 'wrap';
+        const mkT = (label, active, onClick) => {
+            const b = el('button', 'pwa-btn pwa-btn-ghost pwa-btn-sm' + (active ? ' active' : ''), label);
+            b.type = 'button'; b.addEventListener('click', onClick); return b;
+        };
+        leftGrp.append(
+            mkT('День', state.diaryViewMode === 'day', () => { state.diaryViewMode = 'day'; render(); }),
+            mkT('Неделя', state.diaryViewMode === 'week', () => { state.diaryViewMode = 'week'; render(); }),
+            mkT('Сегодня', false, () => { state.selectedDay = today; state.weekOffset = 0; state.diaryViewMode = 'day'; render(); }),
+            mkT(state.weekOffset === 0 ? 'След. нед.' : 'Эта нед.', false, () => {
+                state.weekOffset = state.weekOffset === 0 ? 1 : 0;
+                const ws = addDaysIso(mon0, state.weekOffset * 7);
+                state.selectedDay = (today >= ws && today <= addDaysIso(ws, 6)) ? today : ws;
+                render();
+            })
+        );
+        const cdzBtn = el('a', 'pwa-btn pwa-btn-ghost pwa-btn-sm', 'ЦДЗ');
+        cdzBtn.href = 'https://uchebnik.mos.ru/'; cdzBtn.target = '_blank'; cdzBtn.rel = 'noopener';
+        toolbar.append(leftGrp, cdzBtn);
+        main.appendChild(toolbar);
+
+        const layout = el('div', 'pwa-diary-layout days-' + daysPos);
+        if (daysPos === 'top' || daysPos === 'left') {
+            layout.appendChild(buildDaysStrip(byDate));
+        } else if (daysPos === 'bottom') {
+            const bBar = el('div', 'pwa-days-bottom-bar');
+            const inner = el('div', 'pwa-days-bottom-inner');
+            inner.appendChild(buildDaysStrip(byDate));
+            bBar.appendChild(inner);
+            shellExtraWrap.appendChild(bBar);
         }
-        main.appendChild(dayHeader);
 
-        const listWrap = el('div', 'pwa-lessons');
-        attachSwipeHandlers(listWrap);
+        const feed = el('div', 'pwa-lessons');
+        attachSwipe(feed);
+
+        const ws = addDaysIso(mon0, state.weekOffset * 7);
+        const displayDays = state.diaryViewMode === 'week'
+            ? [0, 1, 2, 3, 4, 5, 6].map((i) => addDaysIso(ws, i)).filter((d) => (byDate[d] || []).length > 0)
+            : [state.selectedDay];
 
         if (state.loading && !state.dashboard) {
-            listWrap.appendChild(el('div', 'pwa-empty', 'Загружаем расписание из МЭШ… (первый запуск сервера на Render может занять до 30 сек)'));
-            main.appendChild(listWrap);
-            return;
-        }
-
-        if (!lessons.length) {
-            listWrap.appendChild(el('div', 'pwa-empty', 'На этот день уроков нет. Свайпните влево или вправо, чтобы переключить день.'));
-            main.appendChild(listWrap);
-            return;
-        }
-
-        lessons.forEach((lesson, idx) => {
-            if (idx > 0) {
-                const prevEnd = timeToMinutes(lessons[idx - 1].fT);
-                const curStart = timeToMinutes(lesson.sT);
-                if (prevEnd !== null && curStart !== null) {
-                    const gap = curStart - prevEnd;
-                    if (gap >= 3 && gap <= 90) {
-                        listWrap.appendChild(el('div', 'pwa-break-pill', `Перемена ${gap} мин`));
-                    }
-                }
-            }
-
-            const key = `${state.selectedDay}_${lesson.eventId || idx}`;
-            const isExp = state.expandedLessonKey === key;
-            const card = el('div', 'pwa-lesson-card' + (isExp ? ' expanded' : ''));
-            const headBtn = el('button', 'pwa-lesson-head');
-            headBtn.type = 'button';
-
-            headBtn.appendChild(el('span', 'pwa-lesson-num', String(lesson.num)));
-            const body = el('div', 'pwa-lesson-body');
-            const top = el('div', 'pwa-lesson-top');
-            top.appendChild(el('div', 'pwa-lesson-subj', lesson.subject));
-            if (lesson.grades.length) {
-                const gRow = el('div', 'pwa-grades');
-                lesson.grades.forEach((g) => {
-                    const chip = el('span', 'pwa-grade-chip', g);
-                    applyGradeChipStyle(chip, g);
-                    gRow.appendChild(chip);
-                });
-                top.appendChild(gRow);
-            }
-            body.appendChild(top);
-
-            const meta = el('div', 'pwa-lesson-meta');
-            if (lesson.time) meta.appendChild(el('span', '', lesson.time));
-            if (lesson.cabinet) meta.appendChild(el('span', '', `· ${lesson.cabinet}`));
-            if (lesson.replaced) meta.appendChild(el('span', 'pwa-tag replaced', 'ЗАМЕНА'));
-            if (lesson.hasCdz) meta.appendChild(el('span', 'pwa-tag cdz', 'ЦДЗ'));
-            if (lesson.materialCount > 0) meta.appendChild(el('span', '', `· 📎 ${lesson.materialCount}`));
-            body.appendChild(meta);
-
-            if (!isExp && lesson.homework) {
-                body.appendChild(el('div', 'pwa-hw-preview', lesson.homework));
-            }
-            headBtn.appendChild(body);
-            headBtn.addEventListener('click', () => {
-                if (isExp) {
-                    state.expandedLessonKey = '';
-                } else {
-                    state.expandedLessonKey = key;
-                    ensureLessonDetails(lesson);
-                }
-                render();
-            });
-            card.appendChild(headBtn);
-
-            if (isExp) {
-                const detail = el('div', 'pwa-lesson-detail');
-                const detKey = `${lesson.eventId}_${lesson.replaced ? '1' : '0'}`;
-                const det = state.lessonDetailsCache[detKey];
-                const teacher = lesson.teacher || (det && det.teacher) || '';
-                const replTeacher = lesson.replacementTeacher || (det && det.replacementTeacher) || '';
-
-                if (det && det.loading) {
-                    detail.appendChild(el('div', 'pwa-detail-label', 'Загружаем данные об учителе…'));
-                } else if (teacher || replTeacher) {
-                    const tRow = el('div', 'pwa-detail-row');
-                    tRow.appendChild(el('span', 'pwa-detail-label', lesson.replaced && replTeacher ? 'Заменяющий учитель' : 'Учитель'));
-                    tRow.appendChild(el('span', '', (lesson.replaced && replTeacher) ? replTeacher : teacher));
-                    detail.appendChild(tRow);
-                }
-
-                const hwRow = el('div', 'pwa-detail-row');
-                hwRow.appendChild(el('span', 'pwa-detail-label', 'Домашнее задание'));
-                hwRow.appendChild(el('div', '', lesson.homework || 'Домашнее задание не указано.'));
-                detail.appendChild(hwRow);
-
-                const actRow = el('div', 'pwa-detail-actions');
-                if (lesson.homework) {
-                    const copyBtn = el('button', 'pwa-btn pwa-btn-ghost pwa-btn-sm', 'Скопировать ДЗ');
-                    copyBtn.type = 'button';
-                    copyBtn.addEventListener('click', () => {
-                        if (navigator.clipboard) navigator.clipboard.writeText(lesson.homework).catch(() => {});
-                        copyBtn.textContent = 'Скопировано';
-                        setTimeout(() => { copyBtn.textContent = 'Скопировать ДЗ'; }, 1400);
-                    });
-                    actRow.appendChild(copyBtn);
-                }
-                const aiBtn = el('button', 'pwa-btn pwa-btn-primary pwa-btn-sm', 'Разобрать с ИИ');
-                aiBtn.type = 'button';
-                aiBtn.addEventListener('click', () => {
-                    const prompt = lesson.homework
-                        ? `Помоги разобраться с домашним заданием по предмету «${lesson.subject}»: ${lesson.homework}`
-                        : `Кратко объясни ключевые темы по предмету «${lesson.subject}», которые полезно повторить.`;
-                    askAiAbout(prompt);
-                });
-                actRow.appendChild(aiBtn);
-                detail.appendChild(actRow);
-                card.appendChild(detail);
-            }
-
-            listWrap.appendChild(card);
-        });
-
-        main.appendChild(listWrap);
-    }
-
-    function parseMarksSubjects() {
-        const d = state.dashboard;
-        if (!d) return { periods: ['ALL'], items: [] };
-        const fullRaw = d.subject_marks_full;
-        const shortRaw = d.subject_marks;
-        const fullList = Array.isArray(fullRaw) ? fullRaw : ((fullRaw && fullRaw.payload) || []);
-        const shortList = Array.isArray(shortRaw) ? shortRaw : ((shortRaw && shortRaw.payload) || []);
-
-        const periodSet = new Set();
-        const items = [];
-
-        if (fullList.length) {
-            fullList.forEach((subj) => {
-                const name = subj.subject_name || 'Предмет';
-                const periods = Array.isArray(subj.periods) ? subj.periods : [];
-                if (periods.length) {
-                    periods.forEach((p) => {
-                        const pTitle = String(p.title || p.name || 'Текущий период');
-                        periodSet.add(pTitle);
-                        if (state.marksPeriod !== 'ALL' && state.marksPeriod !== pTitle) return;
-                        const marksArr = Array.isArray(p.marks) ? p.marks : [];
-                        const avg = Number(p.value || subj.average || 0);
-                        items.push({ name, period: pTitle, avg, marks: marksArr });
-                    });
-                } else {
-                    const marksArr = Array.isArray(subj.marks) ? subj.marks : [];
-                    items.push({ name, period: '', avg: Number(subj.average || 0), marks: marksArr });
-                }
-            });
+            feed.appendChild(el('div', 'pwa-empty', 'Загружаем расписание из МЭШ…'));
+        } else if (!displayDays.length) {
+            feed.appendChild(el('div', 'pwa-empty', 'На выбранный период уроков нет.'));
         } else {
-            shortList.forEach((subj) => {
-                items.push({
-                    name: subj.subject_name || 'Предмет',
-                    period: subj.period || '',
-                    avg: Number(subj.average || 0),
-                    marks: []
-                });
+            displayDays.forEach((dayStr) => {
+                const lessons = byDate[dayStr] || [];
+                const statuses = computeLessonStatuses(lessons);
+                const dh = el('div', 'pwa-day-header');
+                const dl = el('div');
+                dl.append(el('h2', '', prettyDayLong(dayStr)), el('div', 'pwa-day-meta', lessons.length ? `${lessons.length} ур.${lessons[0].sT ? ' · ' + lessons[0].sT : ''}${lessons[lessons.length - 1].fT ? ' – ' + lessons[lessons.length - 1].fT : ''}` : 'Выходной'));
+                dh.appendChild(dl);
+                if (lessons.length) {
+                    const sumBtn = el('button', 'pwa-btn pwa-btn-ghost pwa-btn-sm', 'Сводка ДЗ');
+                    sumBtn.type = 'button';
+                    sumBtn.style.borderStyle = 'dashed';
+                    sumBtn.style.color = 'var(--primary-soft)';
+                    sumBtn.addEventListener('click', () => askAiAbout(`Сделай краткую и понятную сводку ДЗ на ${prettyDayLong(dayStr)}.`));
+                    dh.appendChild(sumBtn);
+                }
+                feed.appendChild(dh);
+
+                if (!lessons.length) {
+                    feed.appendChild(el('div', 'pwa-card pwa-empty', 'Уроков нет — можно отдохнуть!'));
+                } else {
+                    lessons.forEach((lesson, idx) => {
+                        if (idx > 0) {
+                            const br = timeDiffMin(lessons[idx - 1].finishIso, lesson.startIso);
+                            if (br > 0 && br <= 90) {
+                                const txt = state.settings.show_time_scale && lessons[idx - 1].fT && lesson.sT
+                                    ? `Перемена ${br} мин · ${lessons[idx - 1].fT}–${lesson.sT}`
+                                    : `Перемена ${br} мин`;
+                                feed.appendChild(el('div', 'pwa-break-pill', txt));
+                            }
+                        }
+                        const key = `${dayStr}_${lesson.eventId || idx}`;
+                        const isExp = state.expandedLessonKey === key;
+                        const stFlag = statuses[idx] || '';
+                        const card = el('div', 'pwa-lesson-card' + (state.settings.compact_cards ? ' compact' : '') + (stFlag === 'current' ? ' is-current' : stFlag === 'next' ? ' is-next' : ''));
+
+                        const head = el('button', 'pwa-lesson-head');
+                        head.type = 'button';
+                        head.appendChild(el('span', 'pwa-lesson-num', String(lesson.num)));
+                        const body = el('div', 'pwa-lesson-body');
+                        const top = el('div', 'pwa-lesson-top');
+                        top.appendChild(el('div', 'pwa-lesson-subj', lesson.subject));
+                        if (lesson.grades.length) {
+                            const gr = el('div', 'pwa-grades');
+                            lesson.grades.forEach((g) => {
+                                const ch = el('span', 'pwa-grade-chip', g);
+                                applyGradeStyle(ch, g);
+                                gr.appendChild(ch);
+                            });
+                            top.appendChild(gr);
+                        }
+                        body.appendChild(top);
+
+                        const meta = el('div', 'pwa-lesson-meta');
+                        if (state.settings.show_time_scale && lesson.time) meta.appendChild(el('span', '', lesson.time));
+                        if (lesson.cabinet) meta.appendChild(el('span', '', `· ${lesson.cabinet}`));
+                        if (stFlag === 'current') meta.appendChild(el('span', 'pwa-tag live', 'ИДЁТ'));
+                        if (stFlag === 'next') meta.appendChild(el('span', 'pwa-tag next', 'ДАЛЕЕ'));
+                        if (lesson.replaced) meta.appendChild(el('span', 'pwa-tag replaced', 'ЗАМЕНА'));
+                        if (lesson.hasCdz) meta.appendChild(el('span', 'pwa-tag cdz', 'ЦДЗ'));
+                        if (lesson.materialCount > 0) meta.appendChild(el('span', '', `📎 ${lesson.materialCount}`));
+                        body.appendChild(meta);
+
+                        if (!isExp && lesson.homework) body.appendChild(el('div', 'pwa-hw-preview', lesson.homework));
+                        head.appendChild(body);
+                        head.addEventListener('click', () => {
+                            state.expandedLessonKey = isExp ? '' : key;
+                            if (!isExp) ensureLessonDetails(lesson);
+                            render();
+                        });
+                        card.appendChild(head);
+
+                        if (isExp) {
+                            const det = el('div', 'pwa-lesson-detail');
+                            const dk = `${lesson.eventId}_${lesson.replaced ? '1' : '0'}`;
+                            const dCache = state.lessonDetailsCache[dk];
+                            const teacher = lesson.teacher || (dCache && dCache.teacher) || '';
+                            const rTeacher = lesson.replacementTeacher || (dCache && dCache.replacementTeacher) || '';
+                            if (dCache && dCache.loading) det.appendChild(el('div', 'pwa-detail-label', 'Загрузка учителя…'));
+                            else if (teacher || rTeacher) {
+                                const tr = el('div');
+                                tr.append(el('div', 'pwa-detail-label', lesson.replaced && rTeacher ? 'Заменяющий учитель' : 'Учитель'), el('div', '', (lesson.replaced && rTeacher) ? rTeacher : teacher));
+                                det.appendChild(tr);
+                            }
+                            const hwBox = el('div');
+                            hwBox.append(el('div', 'pwa-detail-label', 'Домашнее задание'), el('div', '', lesson.homework || 'Не указано.'));
+                            det.appendChild(hwBox);
+                            const ar = el('div'); ar.style.display = 'flex'; ar.style.gap = '7px'; ar.style.flexWrap = 'wrap';
+                            if (lesson.homework) {
+                                const cp = el('button', 'pwa-btn pwa-btn-ghost pwa-btn-sm', 'Копировать ДЗ');
+                                cp.type = 'button';
+                                cp.addEventListener('click', () => {
+                                    if (navigator.clipboard) navigator.clipboard.writeText(lesson.homework).catch(() => {});
+                                    cp.textContent = 'Скопировано';
+                                    setTimeout(() => { cp.textContent = 'Копировать ДЗ'; }, 1200);
+                                });
+                                ar.appendChild(cp);
+                            }
+                            const aiB = el('button', 'pwa-btn pwa-btn-primary pwa-btn-sm', 'Разобрать с ИИ');
+                            aiB.type = 'button';
+                            aiB.addEventListener('click', () => askAiAbout(lesson.homework ? `Помоги с ДЗ по «${lesson.subject}»: ${lesson.homework}` : `Кратко объясни важные темы по «${lesson.subject}».`));
+                            ar.appendChild(aiB);
+                            det.appendChild(ar);
+                            card.appendChild(det);
+                        }
+                        feed.appendChild(card);
+                    });
+                }
             });
         }
-        return { periods: ['ALL', ...Array.from(periodSet)], items };
+
+        feed.appendChild(renderAboutFooter());
+        layout.appendChild(feed);
+        main.appendChild(layout);
     }
 
-    function calcNeededFives(marksArr, target = 4.5) {
-        let sum = 0;
-        let wSum = 0;
-        marksArr.forEach((m) => {
-            const v = Number(m.value || m);
-            const w = Number(m.weight || 1);
-            if (Number.isFinite(v) && v >= 1 && v <= 5 && Number.isFinite(w) && w > 0) {
-                sum += v * w;
-                wSum += w;
-            }
-        });
-        if (!wSum) return '';
-        const cur = sum / wSum;
-        if (cur >= target) return `Цель ${target.toFixed(2)} достигнута`;
-        for (let k = 1; k <= 20; k++) {
-            if ((sum + 5 * k) / (wSum + k) >= target) {
-                return `До ${target.toFixed(2)}: ещё ${k} «5»`;
-            }
-        }
-        return `До ${target.toFixed(2)}: нужно >20 «5»`;
-    }
-
+    // ---------- Tab 2: ОЦЕНКИ (MarksPage 1-to-1 + Archive + Summary Table) ----------
     function renderMarksTab(main) {
-        const { periods, items } = parseMarksSubjects();
-        if (!items.length) {
-            main.appendChild(el('div', 'pwa-empty', state.loading ? 'Загружаем оценки…' : 'Нет данных об оценках.'));
-            return;
-        }
+        if (!state.dashboard) { main.appendChild(el('div', 'pwa-empty', state.loading ? 'Загружаем оценки…' : 'Нет данных.')); return; }
 
-        const validAvgs = items.map((x) => x.avg).filter((n) => Number.isFinite(n) && n > 0);
-        const gpa = validAvgs.length ? (validAvgs.reduce((a, b) => a + b, 0) / validAvgs.length) : 0;
+        const years = getYearsList();
+        const activeYearObj = years.find((y) => y.name === state.selectedYearKey) || years.find((y) => y.current_year) || years[0];
+        const isCurrent = Boolean(activeYearObj.current_year);
+        if (!state.selectedYearKey) state.selectedYearKey = activeYearObj.name;
 
-        const gpaCard = el('div', 'pwa-gpa-card');
-        const gLeft = el('div');
-        gLeft.append(
-            el('div', 'pwa-detail-label', 'Средний балл'),
-            el('div', 'pwa-day-meta', `${validAvgs.length} предметов с оценками`)
-        );
-        const gNum = el('div', 'pwa-gpa-num', gpa ? gpa.toFixed(2) : '—');
-        gNum.style.color = avgColorVar(gpa);
-        gpaCard.append(gLeft, gNum);
-        main.appendChild(gpaCard);
-
-        if (periods.length > 2) {
-            const pRow = el('div', 'pwa-period-scroll');
-            periods.forEach((p) => {
-                const btn = el('button', 'pwa-pill-btn' + (state.marksPeriod === p ? ' active' : ''), p === 'ALL' ? 'Все периоды' : p);
-                btn.type = 'button';
-                btn.addEventListener('click', () => { state.marksPeriod = p; render(); });
-                pRow.appendChild(btn);
-            });
-            main.appendChild(pRow);
-        }
-
-        items.forEach((subj) => {
-            const card = el('div', 'pwa-subj-card');
-            const head = el('div', 'pwa-subj-head');
-            const left = el('div');
-            left.appendChild(el('div', 'pwa-subj-name', subj.name));
-            if (subj.period && state.marksPeriod === 'ALL') {
-                left.appendChild(el('div', 'pwa-subj-hint', subj.period));
-            }
-            const avgEl = el('div', 'pwa-subj-avg', subj.avg ? subj.avg.toFixed(2) : '—');
-            const col = avgColorVar(subj.avg);
-            avgEl.style.color = col;
-            avgEl.style.background = `color-mix(in srgb, ${col} 15%, transparent)`;
-            avgEl.style.borderColor = `color-mix(in srgb, ${col} 32%, transparent)`;
-            head.append(left, avgEl);
-            card.appendChild(head);
-
-            if (subj.marks.length) {
-                const hint = calcNeededFives(subj.marks, 4.5);
-                if (hint) card.appendChild(el('div', 'pwa-subj-hint', hint));
-                const mRow = el('div', 'pwa-marks-row');
-                subj.marks.forEach((m) => {
-                    const val = String(m.value || m);
-                    const chip = el('span', 'pwa-grade-chip', val);
-                    applyGradeChipStyle(chip, val);
-                    if (m.weight && Number(m.weight) > 1) {
-                        const sup = el('sup', '', String(m.weight));
-                        sup.style.fontSize = '8.5px';
-                        sup.style.marginLeft = '1px';
-                        chip.appendChild(sup);
-                    }
-                    mRow.appendChild(chip);
-                });
-                card.appendChild(mRow);
-            }
-            main.appendChild(card);
+        // Academic Year Switcher
+        const yRow = el('div', 'pwa-pill-row');
+        years.forEach((y) => {
+            const b = el('button', 'pwa-pill-btn' + (y.name === activeYearObj.name ? ' active' : ''), y.name + (y.current_year ? ' (тек.)' : ''));
+            b.type = 'button';
+            b.addEventListener('click', () => handleSelectYear(y));
+            yRow.appendChild(b);
         });
+        main.appendChild(yRow);
+
+        const activeSubjects = isCurrent ? normalizeCurrentYear(state.dashboard) : ((state.historyCache[activeYearObj.name] && state.historyCache[activeYearObj.name].subjects) || []);
+        const periodTitlesSet = new Set();
+        activeSubjects.forEach((s) => s.periods.forEach((p) => periodTitlesSet.add(p.title)));
+        const periodTitles = Array.from(periodTitlesSet);
+
+        // Search + Sort + Target row
+        const ctrlCard = el('div', 'pwa-card pwa-card-compact');
+        const searchIn = el('input', 'pwa-input');
+        searchIn.placeholder = 'Поиск предмета…';
+        searchIn.value = state.marksQuery;
+        searchIn.style.marginBottom = '8px';
+        searchIn.addEventListener('input', (e) => { state.marksQuery = e.target.value; renderMarksResultsOnly(); });
+        ctrlCard.appendChild(searchIn);
+
+        const sRow = el('div', 'pwa-pill-row');
+        [['name', 'А–Я'], ['avg_desc', 'Лучшие'], ['avg_asc', 'Подтянуть']].forEach(([k, lbl]) => {
+            const b = el('button', 'pwa-pill-btn' + (state.marksSort === k ? ' active' : ''), lbl);
+            b.type = 'button';
+            b.addEventListener('click', () => { state.marksSort = k; render(); });
+            sRow.appendChild(b);
+        });
+        [4.5, 4.6, 5.0].forEach((g) => {
+            const b = el('button', 'pwa-pill-btn' + (state.marksTarget === g ? ' active' : ''), `Цель ${g.toFixed(1)}`);
+            b.type = 'button';
+            b.addEventListener('click', () => { state.marksTarget = g; render(); });
+            sRow.appendChild(b);
+        });
+        ctrlCard.appendChild(sRow);
+        main.appendChild(ctrlCard);
+
+        // Period switcher + Summary table toggle
+        const pRow = el('div', 'pwa-pill-row');
+        const mkP = (k, lbl) => {
+            const b = el('button', 'pwa-pill-btn' + (state.marksPeriod === k ? ' active' : ''), lbl);
+            b.type = 'button';
+            b.addEventListener('click', () => { state.marksPeriod = k; render(); });
+            return b;
+        };
+        pRow.appendChild(mkP('ALL', 'Все периоды'));
+        periodTitles.forEach((pt) => pRow.appendChild(mkP(pt, pt)));
+        pRow.appendChild(mkP('SUMMARY', 'Ведомость'));
+        main.appendChild(pRow);
+
+        const resultsHost = el('div');
+        resultsHost.style.display = 'flex';
+        resultsHost.style.flexDirection = 'column';
+        resultsHost.style.gap = '9px';
+        main.appendChild(resultsHost);
+
+        function renderMarksResultsOnly() {
+            resultsHost.textContent = '';
+            if (state.loadingYearKey === activeYearObj.name) {
+                resultsHost.appendChild(el('div', 'pwa-card pwa-empty', `Загрузка архива оценок за ${activeYearObj.name}…`));
+                return;
+            }
+            if (state.historyError) {
+                const errC = el('div', 'pwa-banner warn', state.historyError);
+                resultsHost.appendChild(errC);
+            }
+
+            const q = state.marksQuery.trim().toLowerCase();
+            const list = activeSubjects.map((s) => {
+                let activeAvg = s.overallAvg, activeMarks = [], activeCount = 0, activeFixed = s.yearMark;
+                if (state.marksPeriod === 'ALL' || state.marksPeriod === 'SUMMARY') {
+                    s.periods.forEach((p) => { activeMarks = activeMarks.concat(p.marks); activeCount += p.count; });
+                } else {
+                    const matched = s.periods.find((p) => p.title === state.marksPeriod);
+                    if (matched) { activeAvg = matched.avg; activeMarks = matched.marks; activeCount = matched.count; activeFixed = matched.fixedMark; }
+                    else { activeAvg = null; activeFixed = null; }
+                }
+                return Object.assign({}, s, { activeAvg, activeMarks, activeCount, activeFixed });
+            }).filter((s) => {
+                if (q && !s.subjectName.toLowerCase().includes(q)) return false;
+                if (state.marksPeriod !== 'ALL' && state.marksPeriod !== 'SUMMARY') return s.activeCount > 0 || s.activeAvg !== null || s.activeFixed !== null;
+                return true;
+            });
+
+            list.sort((a, b) => {
+                if (state.marksSort === 'avg_desc') return (b.activeAvg ?? -1) - (a.activeAvg ?? -1);
+                if (state.marksSort === 'avg_asc') return (a.activeAvg ?? 99) - (b.activeAvg ?? 99);
+                return a.subjectName.localeCompare(b.subjectName, 'ru');
+            });
+
+            if (!list.length) {
+                resultsHost.appendChild(el('div', 'pwa-card pwa-empty', 'Оценок за выбранный период не найдено.'));
+                return;
+            }
+
+            if (state.marksPeriod === 'SUMMARY') {
+                const tc = el('div', 'pwa-card pwa-table-wrap');
+                const tbl = el('table', 'pwa-table');
+                const thead = el('thead');
+                const hr = el('tr');
+                hr.appendChild(el('th', '', 'Предмет'));
+                periodTitles.forEach((pt) => hr.appendChild(el('th', '', pt)));
+                hr.append(el('th', '', 'Сред.'), el('th', '', 'Год'));
+                thead.appendChild(hr);
+                tbl.appendChild(thead);
+
+                const tb = el('tbody');
+                list.forEach((s) => {
+                    const tr = el('tr');
+                    tr.appendChild(el('td', '', s.subjectName));
+                    periodTitles.forEach((pt) => {
+                        const p = s.periods.find((x) => x.title === pt);
+                        const td = el('td', '', (p && (p.fixedMark || (p.avg ? p.avg.toFixed(2) : ''))) || '—');
+                        td.style.fontWeight = '800';
+                        td.style.color = gradeColorVar((p && (p.fixedMark || p.avg)) || null);
+                        tr.appendChild(td);
+                    });
+                    const avgTd = el('td', '', s.overallAvg ? s.overallAvg.toFixed(2) : '—');
+                    avgTd.style.fontWeight = '800'; avgTd.style.color = gradeColorVar(s.overallAvg);
+                    const yTd = el('td', '', s.yearMark || '—');
+                    yTd.style.fontWeight = '800'; yTd.style.color = gradeColorVar(s.yearMark);
+                    tr.append(avgTd, yTd);
+                    tb.appendChild(tr);
+                });
+                tbl.appendChild(tb);
+                tc.appendChild(tbl);
+                resultsHost.appendChild(tc);
+                return;
+            }
+
+            list.forEach((s) => {
+                const isOpen = Boolean(state.expandedSubj[s.subjectName]);
+                const need = neededFives(s.activeAvg, s.activeMarks, s.activeCount, state.marksTarget);
+                const card = el('div', 'pwa-card');
+                card.style.cursor = 'pointer';
+                const top = el('div'); top.style.display = 'flex'; top.style.justifyContent = 'space-between'; top.style.gap = '10px'; top.style.alignItems = 'flex-start';
+                const left = el('div');
+                left.append(el('div', 'pwa-lesson-subj', s.subjectName), el('div', 'pwa-day-meta', `${state.marksPeriod === 'ALL' ? s.periods.length + ' пер.' : state.marksPeriod} · ${s.activeCount} оц.`));
+                const right = el('div'); right.style.display = 'flex'; right.style.alignItems = 'center'; right.style.gap = '7px';
+                if (s.activeFixed) {
+                    const fx = el('span', 'pwa-grade-chip', `Итог ${s.activeFixed}`);
+                    applyGradeStyle(fx, s.activeFixed);
+                    right.appendChild(fx);
+                }
+                const avgEl = el('strong', '', s.activeAvg ? s.activeAvg.toFixed(2) : '—');
+                avgEl.style.fontSize = '19px'; avgEl.style.color = gradeColorVar(s.activeAvg);
+                right.appendChild(avgEl);
+                top.append(left, right);
+                card.appendChild(top);
+
+                if (s.dynamic === 'UP' || s.dynamic === 'DOWN') {
+                    const dy = el('div', '', s.dynamic === 'UP' ? '↗ Рост' : '↘ Спад');
+                    dy.style.fontSize = '11px'; dy.style.fontWeight = '700'; dy.style.marginTop = '3px';
+                    dy.style.color = s.dynamic === 'UP' ? 'var(--grade5)' : 'var(--grade2)';
+                    card.appendChild(dy);
+                }
+
+                if (state.marksPeriod === 'ALL' && s.periods.length > 0) {
+                    const pr = el('div', 'pwa-pill-row');
+                    pr.style.marginTop = '8px';
+                    s.periods.forEach((p) => {
+                        const pb = el('button', 'pwa-pill-btn', `${p.title}: ${p.fixedMark ? p.fixedMark + ' (итог)' : p.avg ? p.avg.toFixed(2) : '—'}`);
+                        pb.type = 'button';
+                        pb.addEventListener('click', (e) => { e.stopPropagation(); state.marksPeriod = p.title; render(); });
+                        pr.appendChild(pb);
+                    });
+                    card.appendChild(pr);
+                }
+
+                if (s.activeMarks.length > 0) {
+                    const mr = el('div'); mr.style.display = 'flex'; mr.style.flexWrap = 'wrap'; mr.style.gap = '4px'; mr.style.marginTop = '8px';
+                    (isOpen ? s.activeMarks : s.activeMarks.slice(-14)).forEach((m) => {
+                        const ch = el('span', 'pwa-grade-chip', m.value + (m.weight > 1 ? `×${m.weight}` : ''));
+                        applyGradeStyle(ch, m.value);
+                        mr.appendChild(ch);
+                    });
+                    card.appendChild(mr);
+                }
+
+                if (isOpen && s.activeMarks.length > 0) {
+                    const tl = el('div'); tl.style.marginTop = '10px'; tl.style.display = 'flex'; tl.style.flexDirection = 'column'; tl.style.gap = '5px';
+                    tl.addEventListener('click', (e) => e.stopPropagation());
+                    s.activeMarks.slice().reverse().forEach((m) => {
+                        const row = el('div', 'pwa-mark-timeline-item');
+                        const info = el('div');
+                        info.appendChild(el('strong', '', `${m.date || 'Без даты'}${m.controlForm ? ' · ' + m.controlForm : ''}`));
+                        if (m.comment) {
+                            const cm = el('div', '', m.comment);
+                            cm.style.fontSize = '11px'; cm.style.color = 'var(--muted)';
+                            info.appendChild(cm);
+                        }
+                        const mv = el('strong', '', m.value + (m.weight > 1 ? ` ×${m.weight}` : ''));
+                        mv.style.color = gradeColorVar(m.value);
+                        row.append(info, mv);
+                        tl.appendChild(row);
+                    });
+                    card.appendChild(tl);
+                }
+
+                if (isCurrent && s.activeAvg !== null) {
+                    const hint = el('div', '', need === 0 ? `✓ Цель ${state.marksTarget.toFixed(1)} достигнута` : need === Infinity ? 'Для 5.0 нужны только пятёрки' : `До ${state.marksTarget.toFixed(1)}: ещё ${need} «5» подряд`);
+                    hint.style.fontSize = '11.5px'; hint.style.marginTop = '8px';
+                    hint.style.color = need === 0 ? 'var(--grade5)' : 'var(--muted)';
+                    card.appendChild(hint);
+                }
+
+                card.addEventListener('click', () => { state.expandedSubj[s.subjectName] = !isOpen; renderMarksResultsOnly(); });
+                resultsHost.appendChild(card);
+            });
+        }
+        renderMarksResultsOnly();
     }
 
+    // ---------- Tab 3: ОБЗОР (OverviewPage 1-to-1) ----------
+    function renderOverviewTab(main) {
+        const d = state.dashboard;
+        if (!d) { main.appendChild(el('div', 'pwa-empty', state.loading ? 'Загружаем аналитику…' : 'Нет данных.')); return; }
+
+        const subjectMarks = Array.isArray(d.subject_marks) ? d.subject_marks : ((d.subject_marks && d.subject_marks.payload) || []);
+        const rawMarks = Array.isArray(d.marks) ? d.marks : ((d.marks && (d.marks.payload || d.marks.response)) || []);
+        const valid = subjectMarks.filter((s) => Number(s.average) > 0);
+        const avg = valid.length ? valid.reduce((a, s) => a + Number(s.average), 0) / valid.length : 0;
+        const dist = { 5: 0, 4: 0, 3: 0, 2: 0 };
+        rawMarks.forEach((m) => { const v = parseInt(String(m.value ?? m.mark ?? ''), 10); if (dist[v] !== undefined) dist[v]++; });
+
+        // 1. Donut Gauge Card
+        const gCard = el('div', 'pwa-card');
+        const gRow = el('div', 'pwa-gauge-row');
+        const gw = el('div', 'pwa-gauge-wrap');
+        const ns = 'http://www.w3.org/2000/svg';
+        const svg = document.createElementNS(ns, 'svg');
+        svg.setAttribute('width', '86'); svg.setAttribute('height', '86'); svg.setAttribute('viewBox', '0 0 86 86');
+        svg.style.transform = 'rotate(-90deg)';
+        const r = 35, circ = 2 * Math.PI * r, pct = Math.max(0, Math.min(1, avg / 5));
+        const c1 = document.createElementNS(ns, 'circle');
+        c1.setAttribute('cx', '43'); c1.setAttribute('cy', '43'); c1.setAttribute('r', String(r)); c1.setAttribute('fill', 'none'); c1.setAttribute('stroke', 'var(--accent-bg)'); c1.setAttribute('stroke-width', '8');
+        const c2 = document.createElementNS(ns, 'circle');
+        c2.setAttribute('cx', '43'); c2.setAttribute('cy', '43'); c2.setAttribute('r', String(r)); c2.setAttribute('fill', 'none'); c2.setAttribute('stroke', 'var(--primary)'); c2.setAttribute('stroke-width', '8'); c2.setAttribute('stroke-linecap', 'round');
+        c2.setAttribute('stroke-dasharray', String(circ)); c2.setAttribute('stroke-dashoffset', String(circ * (1 - pct)));
+        svg.append(c1, c2);
+        const gc = el('div', 'pwa-gauge-center');
+        const gVal = el('strong', '', avg ? avg.toFixed(2) : '—');
+        gVal.style.fontSize = '18px'; gVal.style.color = gradeColorVar(avg);
+        const gSub = el('span', '', 'из 5.0'); gSub.style.fontSize = '9.5px'; gSub.style.color = 'var(--muted)';
+        gc.append(gVal, gSub);
+        gw.append(svg, gc);
+
+        const gInfo = el('div');
+        gInfo.append(el('div', 'pwa-detail-label', 'Общий средний балл'), el('strong', '', `${valid.length} предметов`));
+        const dRow = el('div'); dRow.style.display = 'flex'; dRow.style.gap = '5px'; dRow.style.flexWrap = 'wrap'; dRow.style.marginTop = '7px';
+        [5, 4, 3, 2].forEach((g) => {
+            const ch = el('span', 'pwa-grade-chip', `${g}: ${dist[g]}`);
+            applyGradeStyle(ch, g);
+            dRow.appendChild(ch);
+        });
+        gInfo.appendChild(dRow);
+        gRow.append(gw, gInfo);
+        gCard.appendChild(gRow);
+        main.appendChild(gCard);
+
+        // 2. Class Rating Card
+        const extra = d.extra || {};
+        const rc = Array.isArray(extra.rating_class) ? extra.rating_class : ((extra.rating_class && extra.rating_class.payload) || []);
+        const rs = Array.isArray(extra.rating_short) ? extra.rating_short : ((extra.rating_short && extra.rating_short.payload) || (extra.rating_short && typeof extra.rating_short === 'object' ? [extra.rating_short] : []));
+        const myPid = d.profile && d.profile.person_id;
+        const myEntry = rc.find((x) => (x.personId || x.person_id) === myPid);
+        const validShort = rs.filter((x) => (x.rankPlace ?? x.rank_place ?? (x.rank && x.rank.rankPlace) ?? x.place) != null);
+        const latestS = validShort[validShort.length - 1];
+        const prevS = validShort.length >= 2 ? validShort[validShort.length - 2] : null;
+        const placeRaw = (myEntry && myEntry.rank && (myEntry.rank.rankPlace ?? myEntry.rank.rank_place)) ?? (latestS && (latestS.rankPlace ?? latestS.rank_place ?? (latestS.rank && latestS.rank.rankPlace) ?? latestS.place));
+        const prevPlaceRaw = (myEntry && myEntry.previousRank && (myEntry.previousRank.rankPlace ?? myEntry.previousRank.rank_place)) ?? (prevS && (prevS.rankPlace ?? prevS.rank_place ?? prevS.place));
+        const place = placeRaw != null ? Number(placeRaw) : null;
+        const delta = place !== null && prevPlaceRaw != null ? Number(prevPlaceRaw) - place : 0;
+
+        const rCard = el('div', 'pwa-card');
+        rCard.appendChild(el('div', 'pwa-detail-label', 'Рейтинг в классе'));
+        const rNumRow = el('div'); rNumRow.style.display = 'flex'; rNumRow.style.alignItems = 'baseline'; rNumRow.style.gap = '9px'; rNumRow.style.margin = '6px 0';
+        const rPlace = el('strong', '', place !== null ? `#${place}` : '—');
+        rPlace.style.fontSize = '28px'; rPlace.style.color = 'var(--primary-soft)';
+        rNumRow.appendChild(rPlace);
+        if (rc.length) rNumRow.appendChild(el('span', 'pwa-day-meta', `из ${rc.length}`));
+        if (delta !== 0) {
+            const db = el('span', 'pwa-tag', delta > 0 ? `↑ +${delta}` : `↓ ${delta}`);
+            db.style.background = 'var(--accent-bg)'; db.style.color = delta > 0 ? 'var(--grade5)' : 'var(--grade2)';
+            rNumRow.appendChild(db);
+        }
+        rCard.appendChild(rNumRow);
+        const rTrack = el('div', 'pwa-bar-track');
+        const rFill = el('div', 'pwa-bar-fill');
+        const rPct = place ? (rc.length > 1 ? Math.max(12, Math.round(((rc.length - place + 1) / rc.length) * 100)) : Math.max(15, 100 - (place - 1) * 4)) : 8;
+        rFill.style.width = `${rPct}%`;
+        rFill.style.background = 'linear-gradient(90deg, var(--primary), var(--grade5))';
+        rTrack.appendChild(rFill);
+        rCard.appendChild(rTrack);
+        main.appendChild(rCard);
+
+        // 3. Day Pulse Card
+        const byDate = groupEventsByDate(d.events);
+        const todayLessons = byDate[todayIso()] || [];
+        const statuses = computeLessonStatuses(todayLessons);
+        const now = Date.now();
+        const finished = todayLessons.filter((l) => { const e = Date.parse(l.finishIso); return !Number.isNaN(e) && e <= now; }).length;
+        const curIdx = Object.keys(statuses).find((k) => statuses[k] === 'current');
+        const nxtIdx = Object.keys(statuses).find((k) => statuses[k] === 'next');
+        const pCard = el('div', 'pwa-card');
+        pCard.appendChild(el('div', 'pwa-detail-label', 'Пульс дня'));
+        if (curIdx !== undefined) {
+            const l = todayLessons[curIdx];
+            pCard.append(el('strong', '', `Идёт сейчас: ${l.subject}`), el('div', 'pwa-day-meta', `${l.time}${l.cabinet ? ' · ' + l.cabinet : ''}`));
+        } else if (nxtIdx !== undefined) {
+            const l = todayLessons[nxtIdx];
+            pCard.append(el('strong', '', `Далее: ${l.subject}`), el('div', 'pwa-day-meta', l.time));
+        } else {
+            pCard.appendChild(el('strong', '', todayLessons.length ? 'Уроки на сегодня завершены' : 'Сегодня уроков нет'));
+        }
+        const pTrack = el('div', 'pwa-bar-track'); pTrack.style.marginTop = '8px';
+        const pFill = el('div', 'pwa-bar-fill');
+        pFill.style.width = `${todayLessons.length ? Math.round((finished / todayLessons.length) * 100) : 0}%`;
+        pFill.style.background = 'var(--grade4)';
+        pTrack.appendChild(pFill);
+        pCard.append(pTrack, el('div', 'pwa-day-meta', `Пройдено: ${finished}/${todayLessons.length}`));
+        main.appendChild(pCard);
+
+        // 4. Subject Ratings Chart
+        const rSubjRaw = Array.isArray(extra.rating_subjects) ? extra.rating_subjects : ((extra.rating_subjects && extra.rating_subjects.payload) || []);
+        const rSubj = rSubjRaw.map((it) => ({
+            name: it.subjectName || it.subject_name || it.name || '',
+            place: (it.rank && (it.rank.rankPlace ?? it.rank.rank_place)) ?? it.rankPlace ?? it.rank_place ?? null,
+            avg: (it.rank && (it.rank.averageMarkFive ?? it.rank.average_mark_five)) ?? it.averageMarkFive ?? it.average_mark_five ?? null
+        })).filter((x) => x.name && (x.place !== null || x.avg !== null)).sort((a, b) => (a.place ?? 999) - (b.place ?? 999)).slice(0, 12);
+
+        const srCard = el('div', 'pwa-card');
+        srCard.appendChild(el('strong', '', 'Рейтинг по предметам'));
+        if (!rSubj.length) srCard.appendChild(el('div', 'pwa-day-meta', 'Данные рейтинга пока недоступны в МЭШ'));
+        else {
+            const box = el('div'); box.style.display = 'flex'; box.style.flexDirection = 'column'; box.style.gap = '9px'; box.style.marginTop = '10px';
+            const pal = ['var(--grade5)', 'var(--grade4)', 'var(--primary-soft)', 'var(--grade3)'];
+            rSubj.forEach((it, idx) => {
+                const col = pal[idx % pal.length];
+                const wrap = el('div');
+                const hd = el('div'); hd.style.display = 'flex'; hd.style.justifyContent = 'space-between'; hd.style.fontSize = '12px'; hd.style.marginBottom = '3px';
+                hd.appendChild(el('span', '', it.name));
+                const rt = el('strong', '', `${it.place !== null ? '#' + it.place : ''}${it.avg ? ` (${Number(it.avg).toFixed(2)})` : ''}`);
+                rt.style.color = col;
+                hd.appendChild(rt);
+                const tr = el('div', 'pwa-bar-track');
+                const fl = el('div', 'pwa-bar-fill');
+                fl.style.width = `${it.avg ? Math.max(12, Math.min(100, (Number(it.avg) / 5) * 100)) : Math.max(14, Math.min(100, 100 - (Number(it.place) - 1) * 4.5))}%`;
+                fl.style.background = `linear-gradient(90deg, var(--primary), ${col})`;
+                tr.appendChild(fl);
+                wrap.append(hd, tr);
+                box.appendChild(wrap);
+            });
+            srCard.appendChild(box);
+        }
+        main.appendChild(srCard);
+
+        // 5. 30-day Marks Sparkline SVG
+        const spark = rawMarks.map((m) => ({ val: Number(m.value ?? m.mark), subj: extractSubjectName(m), date: String(m.date || m.created_at || '').slice(0, 10) })).filter((m) => m.val >= 1 && m.val <= 5).slice(-24);
+        const spCard = el('div', 'pwa-card');
+        spCard.appendChild(el('strong', '', `Динамика оценок за 30 дней (${spark.length})`));
+        if (spark.length < 2) spCard.appendChild(el('div', 'pwa-day-meta', 'Недостаточно оценок для графика'));
+        else {
+            const w = 360, h = 128, pad = 14;
+            const pts = spark.map((m, i) => ({ x: pad + (i / (spark.length - 1)) * (w - pad * 2), y: pad + (1 - (m.val - 1) / 4) * (h - pad * 2), val: m.val }));
+            const sSvg = document.createElementNS(ns, 'svg');
+            sSvg.setAttribute('viewBox', `0 0 ${w} ${h}`); sSvg.style.width = '100%'; sSvg.style.height = '136px'; sSvg.style.marginTop = '6px';
+            [5, 4, 3, 2].forEach((g) => {
+                const gy = pad + (1 - (g - 1) / 4) * (h - pad * 2);
+                const ln = document.createElementNS(ns, 'line');
+                ln.setAttribute('x1', String(pad)); ln.setAttribute('y1', String(gy)); ln.setAttribute('x2', String(w - pad)); ln.setAttribute('y2', String(gy));
+                ln.setAttribute('stroke', 'var(--border)'); ln.setAttribute('stroke-dasharray', '3 4');
+                const tx = document.createElementNS(ns, 'text');
+                tx.setAttribute('x', '2'); tx.setAttribute('y', String(gy + 3)); tx.setAttribute('font-size', '9'); tx.setAttribute('fill', 'var(--muted)'); tx.textContent = String(g);
+                sSvg.append(ln, tx);
+            });
+            const lineD = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+            const areaD = `${lineD} L ${pts[pts.length - 1].x.toFixed(1)} ${h - pad} L ${pts[0].x.toFixed(1)} ${h - pad} Z`;
+            const area = document.createElementNS(ns, 'path'); area.setAttribute('d', areaD); area.setAttribute('fill', 'var(--accent-bg)');
+            const path = document.createElementNS(ns, 'path'); path.setAttribute('d', lineD); path.setAttribute('fill', 'none'); path.setAttribute('stroke', 'var(--primary-soft)'); path.setAttribute('stroke-width', '2.5'); path.setAttribute('stroke-linecap', 'round');
+            sSvg.append(area, path);
+            pts.forEach((p) => {
+                const dot = document.createElementNS(ns, 'circle');
+                dot.setAttribute('cx', p.x.toFixed(1)); dot.setAttribute('cy', p.y.toFixed(1)); dot.setAttribute('r', '3.6'); dot.setAttribute('fill', gradeColorVar(p.val));
+                sSvg.appendChild(dot);
+            });
+            spCard.appendChild(sSvg);
+        }
+        main.appendChild(spCard);
+
+        // 6. Visits (Turnstile)
+        const vRaw = Array.isArray(extra.visits) ? extra.visits : ((extra.visits && extra.visits.payload) || []);
+        const visits = vRaw.slice(0, 7).map((day) => ({ dateStr: String(day.date || '').slice(0, 10), entries: (day.visits || []).map((r) => `${r.in_ || r.in || '—'} → ${r.out || '—'}`) })).filter((x) => x.dateStr && x.entries.length);
+        const vCard = el('div', 'pwa-card');
+        vCard.appendChild(el('strong', '', 'Посещаемость (турникет)'));
+        if (!visits.length) vCard.appendChild(el('div', 'pwa-day-meta', 'Нет записей за 14 дней'));
+        else visits.forEach((v) => {
+            const row = el('div', 'pwa-info-row');
+            row.append(el('span', '', v.dateStr), el('strong', '', v.entries.join(', ')));
+            vCard.appendChild(row);
+        });
+        main.appendChild(vCard);
+
+        // 7. Upcoming Homeworks (7 days)
+        const hwRaw = Array.isArray(extra.homeworks) ? extra.homeworks : ((extra.homeworks && extra.homeworks.payload) || []);
+        const hws = hwRaw.filter((h) => String((h && h.description) || '').trim()).slice(0, 8);
+        const hwCard = el('div', 'pwa-card');
+        hwCard.appendChild(el('strong', '', 'Ближайшие задания (7 дней)'));
+        if (!hws.length) hwCard.appendChild(el('div', 'pwa-day-meta', 'Ближайших заданий нет'));
+        else hws.forEach((h) => {
+            const row = el('div', 'pwa-mark-timeline-item');
+            row.style.marginTop = '6px';
+            const left = el('div');
+            left.style.flex = '1'; left.style.minWidth = '0';
+            left.append(el('strong', '', `${String(h.date || '').slice(0, 10)} · ${h.subject_name || 'Предмет'}`), el('div', 'pwa-day-meta', String(h.description || '').trim()));
+            const aiB = el('button', 'pwa-btn pwa-btn-ghost pwa-btn-sm', 'ИИ');
+            aiB.type = 'button';
+            aiB.addEventListener('click', () => askAiAbout(`Помоги с ДЗ по «${h.subject_name || 'Предмет'}» на ${String(h.date || '').slice(0, 10)}: ${h.description}`));
+            row.append(left, aiB);
+            hwCard.appendChild(row);
+        });
+        main.appendChild(hwCard);
+
+        // 8. Collapsible School, Meals (Москвёнок) & Classmates
+        const sInfo = extra.school_info;
+        const meals = extra.meals;
+        const memRaw = Array.isArray(extra.class_members) ? extra.class_members : ((extra.class_members && extra.class_members.payload) || []);
+        if (sInfo || meals || memRaw.length) {
+            const btn = el('button', 'pwa-btn pwa-btn-ghost', state.schoolInfoOpen ? 'Скрыть данные о школе и классе' : 'Подробнее о школе, питании и классе');
+            btn.type = 'button';
+            btn.addEventListener('click', () => { state.schoolInfoOpen = !state.schoolInfoOpen; render(); });
+            main.appendChild(btn);
+            if (state.schoolInfoOpen) {
+                const sc = el('div', 'pwa-card');
+                const addR = (k, v) => { if (!v) return; const r = el('div', 'pwa-info-row'); r.append(el('span', 'pwa-day-meta', k), el('strong', '', v)); sc.appendChild(r); };
+                if (sInfo) { addR('Школа', sInfo.name); addR('Адрес', formatAddress(sInfo.address)); addR('Телефон', sInfo.phone); addR('Email', sInfo.email); addR('Директор', sInfo.principal); }
+                if (meals && meals.balance !== undefined && meals.balance !== null) {
+                    const bal = Number(meals.balance);
+                    addR('Москвёнок', bal > 500 ? `${(bal / 100).toFixed(2)} ₽` : `${bal} ₽`);
+                }
+                if (memRaw.length) addR(`Одноклассники (${memRaw.length})`, memRaw.slice(0, 15).map(extractPersonName).filter(Boolean).join(', '));
+                main.appendChild(sc);
+            }
+        }
+    }
+
+    // ---------- Tab 4: ИИ ----------
     function renderAiTab(main) {
         const shell = el('div', 'pwa-ai-shell');
-        const head = el('div', 'pwa-ai-head');
-        head.appendChild(el('h2', '', state.aiUnrestricted ? 'ИИ · Dev Mode' : 'ИИ-помощник'));
-        const clearBtn = el('button', 'pwa-btn pwa-btn-ghost pwa-btn-sm', 'Очистить');
-        clearBtn.type = 'button';
-        clearBtn.addEventListener('click', () => {
-            state.aiMessages = [{ role: 'ai', text: 'Чат очищен. Задай новый вопрос!' }];
-            render();
-        });
-        head.appendChild(clearBtn);
+        const head = el('div'); head.style.display = 'flex'; head.style.justifyContent = 'space-between'; head.style.alignItems = 'center';
+        head.appendChild(el('strong', '', state.aiUnrestricted ? 'ИИ · Developer Mode' : 'ИИ-помощник GigaChat'));
+        const clr = el('button', 'pwa-btn pwa-btn-ghost pwa-btn-sm', 'Очистить'); clr.type = 'button';
+        clr.addEventListener('click', () => { state.aiMessages = [{ role: 'ai', text: 'Чат очищен.' }]; render(); });
+        head.appendChild(clr);
         shell.appendChild(head);
 
-        const msgsBox = el('div', 'pwa-ai-msgs');
-        msgsBox.id = 'pwaAiMsgs';
+        const msgs = el('div', 'pwa-ai-msgs'); msgs.id = 'pwaAiMsgs';
         state.aiMessages.forEach((m) => {
-            const bubble = el('div', 'pwa-msg ' + m.role);
-            if (m.role === 'ai') renderSafeMarkdown(bubble, m.text);
-            else bubble.textContent = m.text;
-            msgsBox.appendChild(bubble);
+            const b = el('div', 'pwa-msg ' + m.role);
+            if (m.role === 'ai') renderSafeMarkdown(b, m.text);
+            else b.textContent = m.text;
+            msgs.appendChild(b);
         });
-        if (state.aiBusy) {
-            msgsBox.appendChild(el('div', 'pwa-msg ai', 'Думаю над ответом…'));
-        }
-        shell.appendChild(msgsBox);
+        if (state.aiBusy) msgs.appendChild(el('div', 'pwa-msg ai', 'Думаю…'));
+        shell.appendChild(msgs);
 
-        const prompts = el('div', 'pwa-ai-prompts');
-        [
-            'Сводка ДЗ на выбранный день',
-            'Что задали на завтра?',
-            'Какие предметы подтянуть?',
-            'Объясни сложную тему просто'
-        ].forEach((pText) => {
-            const pBtn = el('button', 'pwa-pill-btn', pText);
-            pBtn.type = 'button';
-            pBtn.addEventListener('click', () => sendAiQuestion(pText));
-            prompts.appendChild(pBtn);
+        const pr = el('div', 'pwa-pill-row');
+        ['Сводка ДЗ на сегодня', 'Что задали на завтра?', 'Какие предметы подтянуть?', 'Объясни тему просто'].forEach((t) => {
+            const b = el('button', 'pwa-pill-btn', t); b.type = 'button';
+            b.addEventListener('click', () => sendAiQuestion(t));
+            pr.appendChild(b);
         });
-        shell.appendChild(prompts);
+        shell.appendChild(pr);
 
         const form = el('form', 'pwa-ai-form');
-        const input = el('textarea', 'pwa-ai-input');
-        input.rows = 1;
-        input.placeholder = 'Спроси о ДЗ, оценках или теме…';
-        input.disabled = state.aiBusy;
-        input.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter' && !e.shiftKey) {
-                e.preventDefault();
-                form.requestSubmit();
-            }
-        });
-        const sendBtn = el('button', 'pwa-ai-send');
-        sendBtn.type = 'submit';
-        sendBtn.disabled = state.aiBusy;
-        sendBtn.setAttribute('aria-label', 'Отправить');
-        sendBtn.appendChild(svgEl('M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z', 18));
-        form.append(input, sendBtn);
-        form.addEventListener('submit', (e) => {
-            e.preventDefault();
-            const val = input.value;
-            input.value = '';
-            sendAiQuestion(val);
-        });
+        const ta = el('textarea', 'pwa-ai-input'); ta.rows = 1; ta.placeholder = 'Спроси о ДЗ, оценках или теме…'; ta.disabled = state.aiBusy;
+        ta.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); } });
+        const sb = el('button', 'pwa-ai-send'); sb.type = 'submit'; sb.disabled = state.aiBusy;
+        sb.appendChild(svgEl('M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z', 17));
+        form.append(ta, sb);
+        form.addEventListener('submit', (e) => { e.preventDefault(); const v = ta.value; ta.value = ''; sendAiQuestion(v); });
         shell.appendChild(form);
         main.appendChild(shell);
-        scrollAiToBottom();
+        scrollAiBottom();
     }
 
-    function renderProfileTab(main) {
+    // ---------- Tab 5: НАСТРОЙКИ (SettingsPage 1-to-1: Layout, Catalog, Studio) ----------
+    function renderSettingsTab(main) {
+        const seg = el('div', 'pwa-seg');
+        [['layout', 'Интерфейс'], ['catalog', 'Каталог тем'], ['studio', 'Конструктор']].forEach(([k, lbl]) => {
+            const b = el('button', state.settingsSubTab === k ? 'active' : '', lbl);
+            b.type = 'button';
+            b.addEventListener('click', () => {
+                state.settingsSubTab = k;
+                if (k === 'catalog' && state.communityThemes.length === 0 && !state.catalogLoading) fetchCommunityThemes();
+                render();
+            });
+            seg.appendChild(b);
+        });
+        main.appendChild(seg);
+
+        if (state.settingsSubTab === 'layout') {
+            const mkPosCard = (title, key, barColor) => {
+                const card = el('div', 'pwa-card');
+                card.appendChild(el('strong', '', title));
+                const g = el('div', 'pwa-pos-grid'); g.style.marginTop = '9px';
+                [['top', 'Сверху'], ['left', 'Сбоку'], ['bottom', 'Снизу']].forEach(([val, lbl]) => {
+                    const pc = el('button', 'pwa-pos-card' + (state.settings[key] === val ? ' active' : ''));
+                    pc.type = 'button';
+                    const mini = el('div', 'pwa-pos-mini');
+                    const bar = el('div', 'pwa-pos-bar'); bar.style.background = barColor;
+                    if (val === 'top') Object.assign(bar.style, { top: '0', left: '0', right: '0', height: '7px' });
+                    else if (val === 'left') Object.assign(bar.style, { top: '0', bottom: '0', left: '0', width: '9px' });
+                    else Object.assign(bar.style, { bottom: '2px', left: '6px', right: '6px', height: '6px', borderRadius: '3px' });
+                    mini.appendChild(bar);
+                    pc.append(mini, el('strong', '', lbl));
+                    pc.addEventListener('click', () => updateSettings({ [key]: val }));
+                    g.appendChild(pc);
+                });
+                card.appendChild(g);
+                return card;
+            };
+            main.append(
+                mkPosCard('Ориентация главной панели', 'nav_position', 'var(--primary)'),
+                mkPosCard('Ориентация панели дней', 'days_position', 'var(--grade4)')
+            );
+
+            const perf = el('div', 'pwa-card');
+            perf.appendChild(el('strong', '', 'Поведение и производительность'));
+            const scRow = el('div', 'pwa-switch-row');
+            scRow.appendChild(el('span', '', 'Масштаб интерфейса'));
+            const scGrp = el('div'); scGrp.style.display = 'flex'; scGrp.style.gap = '4px';
+            [90, 100, 110].forEach((sc) => {
+                const b = el('button', 'pwa-pill-btn' + (Number(state.settings.ui_scale) === sc ? ' active' : ''), `${sc}%`);
+                b.type = 'button'; b.addEventListener('click', () => updateSettings({ ui_scale: sc }));
+                scGrp.appendChild(b);
+            });
+            scRow.appendChild(scGrp);
+            perf.appendChild(scRow);
+
+            [
+                ['compact_cards', 'Компактные карточки уроков'],
+                ['show_time_scale', 'Показывать время уроков и перемен'],
+                ['pause_video_blur', 'Пауза видео-фона в свёрнутом режиме'],
+                ['reduce_motion', 'Уменьшить анимации и стекло (макс. FPS)']
+            ].forEach(([k, lbl]) => {
+                const r = el('div', 'pwa-switch-row');
+                const t = el('button', 'pwa-toggle' + (state.settings[k] ? ' on' : ''));
+                t.type = 'button';
+                t.addEventListener('click', () => updateSettings({ [k]: !state.settings[k] }));
+                r.append(el('span', '', lbl), t);
+                perf.appendChild(r);
+            });
+            main.appendChild(perf);
+
+            const imp = el('div', 'pwa-card');
+            imp.appendChild(el('strong', '', 'Импорт темы'));
+            const fi = document.createElement('input'); fi.type = 'file'; fi.accept = '.json,.qwiztheme.json'; fi.style.display = 'none';
+            fi.addEventListener('change', async () => {
+                const f = fi.files && fi.files[0]; if (!f) return;
+                try {
+                    const parsed = JSON.parse(await f.text());
+                    if (parsed.format !== 'qwiztheme' || !parsed.id || !parsed.colors) throw new Error('Неверный формат .qwiztheme.json');
+                    saveCustomTheme(parsed);
+                    selectTheme(parsed.id);
+                } catch (err) { alert(err.message); }
+                fi.value = '';
+            });
+            const ib = el('button', 'pwa-btn pwa-btn-ghost', 'Импортировать .qwiztheme.json');
+            ib.type = 'button'; ib.style.marginTop = '8px';
+            ib.addEventListener('click', () => fi.click());
+            imp.append(fi, ib);
+            main.appendChild(imp);
+            return;
+        }
+
+        if (state.settingsSubTab === 'catalog') {
+            const locCard = el('div', 'pwa-card');
+            locCard.appendChild(el('strong', '', `Встроенные и установленные (${allThemes().length})`));
+            const grid = el('div', 'pwa-theme-grid'); grid.style.marginTop = '9px';
+            allThemes().forEach((t) => {
+                const tile = el('div', 'pwa-card pwa-card-compact');
+                if (t.id === state.activeThemeId) tile.style.borderColor = 'var(--primary)';
+                tile.appendChild(el('strong', '', t.name));
+                const sw = el('div', 'pwa-swatches'); sw.style.margin = '7px 0';
+                [t.colors.bg1, t.colors.card, t.colors.primary, t.colors.primarySoft || t.colors.primary].forEach((c) => {
+                    const s = el('span', 'pwa-swatch'); s.style.background = c; sw.appendChild(s);
+                });
+                tile.appendChild(sw);
+                const br = el('div'); br.style.display = 'flex'; br.style.gap = '4px';
+                const ap = el('button', 'pwa-btn ' + (t.id === state.activeThemeId ? 'pwa-btn-ghost' : 'pwa-btn-primary') + ' pwa-btn-sm', t.id === state.activeThemeId ? 'Активна' : 'Применить');
+                ap.type = 'button'; ap.style.flex = '1'; ap.addEventListener('click', () => selectTheme(t.id));
+                br.appendChild(ap);
+                if (!t.builtin) {
+                    const dl = el('button', 'pwa-btn pwa-btn-ghost pwa-btn-sm', '↓'); dl.type = 'button'; dl.addEventListener('click', () => exportThemeJson(t));
+                    const rm = el('button', 'pwa-btn pwa-btn-danger pwa-btn-sm', '×'); rm.type = 'button'; rm.addEventListener('click', () => deleteCustomTheme(t.id));
+                    br.append(dl, rm);
+                }
+                tile.appendChild(br);
+                grid.appendChild(tile);
+            });
+            locCard.appendChild(grid);
+            main.appendChild(locCard);
+
+            const ghCard = el('div', 'pwa-card');
+            const ghHead = el('div'); ghHead.style.display = 'flex'; ghHead.style.justifyContent = 'space-between'; ghHead.style.alignItems = 'center'; ghHead.style.gap = '8px';
+            ghHead.appendChild(el('strong', '', 'Каталог QwizThemes (GitHub)'));
+            const rf = el('button', 'pwa-btn pwa-btn-ghost pwa-btn-sm', state.catalogLoading ? '…' : 'Обновить');
+            rf.type = 'button'; rf.addEventListener('click', fetchCommunityThemes);
+            ghHead.appendChild(rf);
+            ghCard.appendChild(ghHead);
+
+            const qIn = el('input', 'pwa-input'); qIn.placeholder = 'Поиск тем…'; qIn.value = state.catalogQuery; qIn.style.marginTop = '8px';
+            qIn.addEventListener('input', (e) => { state.catalogQuery = e.target.value; render(); });
+            ghCard.appendChild(qIn);
+
+            if (state.catalogError) ghCard.appendChild(el('div', 'pwa-day-meta', state.catalogError));
+            const filtered = state.communityThemes.filter((c) => {
+                const q = state.catalogQuery.trim().toLowerCase();
+                return !q || String(c.name || '').toLowerCase().includes(q) || String(c.author || '').toLowerCase().includes(q);
+            });
+            const cg = el('div', 'pwa-theme-grid');
+            filtered.forEach((c) => {
+                const isInst = state.customThemes.some((ct) => ct.id === c.id);
+                const tile = el('div', 'pwa-card pwa-card-compact');
+                tile.append(el('strong', '', c.name), el('div', 'pwa-day-meta', `@${c.author}`));
+                const sw = el('div', 'pwa-swatches'); sw.style.margin = '6px 0';
+                (c.previewColors || []).forEach((col) => { const s = el('span', 'pwa-swatch'); s.style.background = col; sw.appendChild(s); });
+                tile.appendChild(sw);
+                const btn = el('button', 'pwa-btn ' + (isInst ? 'pwa-btn-ghost' : 'pwa-btn-primary') + ' pwa-btn-sm', state.installingThemeId === c.id ? 'Установка…' : isInst ? 'Применить' : 'Скачать');
+                btn.type = 'button'; btn.style.width = '100%';
+                btn.addEventListener('click', () => isInst ? selectTheme(c.id) : installCommunityTheme(c));
+                tile.appendChild(btn);
+                cg.appendChild(tile);
+            });
+            ghCard.appendChild(cg);
+            main.appendChild(ghCard);
+            return;
+        }
+
+        // Theme Studio (Конструктор тем)
+        const d = state.draftTheme;
+        const stCard = el('div', 'pwa-card');
+        stCard.appendChild(el('strong', '', 'Конструктор .qwiztheme.json'));
+        const presetRow = el('div'); presetRow.style.display = 'flex'; presetRow.style.gap = '6px'; presetRow.style.margin = '8px 0';
+        ['sakura-glass-light', 'sakura-glass-dark'].forEach((pid) => {
+            const p = BUILTIN_THEMES.find((x) => x.id === pid); if (!p) return;
+            const b = el('button', 'pwa-btn pwa-btn-ghost pwa-btn-sm', `База: ${p.mode === 'light' ? 'Sakura Light' : 'Sakura Dark'}`);
+            b.type = 'button';
+            b.addEventListener('click', () => {
+                state.draftTheme = JSON.parse(JSON.stringify(Object.assign({}, p, { id: pid + '-custom', name: p.name + ' Custom', builtin: false })));
+                render();
+            });
+            presetRow.appendChild(b);
+        });
+        stCard.appendChild(presetRow);
+
+        const idIn = el('input', 'pwa-input'); idIn.value = d.id; idIn.addEventListener('input', (e) => { d.id = e.target.value.toLowerCase().replace(/[^a-z0-9-_]/g, ''); });
+        const nmIn = el('input', 'pwa-input'); nmIn.value = d.name; nmIn.addEventListener('input', (e) => { d.name = e.target.value; });
+        const auIn = el('input', 'pwa-input'); auIn.value = d.author; auIn.addEventListener('input', (e) => { d.author = e.target.value; });
+        stCard.append(el('label', 'pwa-field-label', 'ID темы'), idIn, el('label', 'pwa-field-label', 'Название'), nmIn, el('label', 'pwa-field-label', 'Автор'), auIn);
+
+        const cg = el('div', 'pwa-color-grid'); cg.style.margin = '8px 0';
+        [['bg1', 'Фон 1'], ['bg2', 'Фон 2'], ['sidebar', 'Шапка'], ['card', 'Карточка'], ['cardHover', 'Ховер'], ['border', 'Рамка'], ['primary', 'Акцент'], ['primarySoft', 'Мягкий'], ['accentBg', 'Бейдж'], ['text', 'Текст'], ['muted', 'Вторичный'], ['grade5', 'Оценка 5']].forEach(([k, lbl]) => {
+            const lb = el('label', 'pwa-color-item');
+            const ci = document.createElement('input'); ci.type = 'color'; ci.value = d.colors[k] || '#3b82f6';
+            ci.addEventListener('input', (e) => { d.colors[k] = e.target.value; });
+            lb.append(ci, el('span', '', lbl));
+            cg.appendChild(lb);
+        });
+        stCard.appendChild(cg);
+
+        const brWrap = el('label', 'pwa-field-label', `Скругление: ${d.effects.cardRadius || 16}px`);
+        const brIn = document.createElement('input'); brIn.type = 'range'; brIn.min = '8'; brIn.max = '28'; brIn.value = String(d.effects.cardRadius || 16); brIn.style.width = '100%';
+        brIn.addEventListener('input', (e) => { d.effects.cardRadius = Number(e.target.value); });
+        stCard.append(brWrap, brIn);
+
+        const wpType = el('select', 'pwa-select');
+        [['none', 'Без фона'], ['image', 'Картинка URL'], ['video', 'Видео MP4 URL']].forEach(([v, l]) => {
+            const op = el('option', '', l); op.value = v; if ((d.wallpaper && d.wallpaper.type) === v) op.selected = true; wpType.appendChild(op);
+        });
+        wpType.addEventListener('change', (e) => { d.wallpaper = Object.assign({ type: 'none', url: '' }, d.wallpaper, { type: e.target.value }); });
+        const wpUrl = el('input', 'pwa-input'); wpUrl.placeholder = 'https://... или media/bg_sakura.mp4'; wpUrl.value = (d.wallpaper && d.wallpaper.url) || '';
+        wpUrl.addEventListener('input', (e) => { d.wallpaper = Object.assign({ type: 'none', url: '' }, d.wallpaper, { url: e.target.value }); });
+        stCard.append(el('label', 'pwa-field-label', 'Фоновая медиа'), wpType, wpUrl);
+
+        // Live preview card
+        const prev = el('div');
+        prev.style.padding = '12px'; prev.style.margin = '10px 0';
+        prev.style.borderRadius = `${d.effects.cardRadius || 16}px`;
+        prev.style.background = `linear-gradient(145deg, ${d.colors.bg1}, ${d.colors.bg2})`;
+        prev.style.border = `1px solid ${d.colors.border}`;
+        prev.style.color = d.colors.text;
+        const pInner = el('div');
+        pInner.style.padding = '10px'; pInner.style.borderRadius = '10px'; pInner.style.background = d.colors.card; pInner.style.border = `1px solid ${d.colors.border}`;
+        pInner.append(el('strong', '', 'Информатика · 5'), el('div', '', 'Предпросмотр вашей темы'));
+        prev.appendChild(pInner);
+        stCard.appendChild(prev);
+
+        const acts = el('div'); acts.style.display = 'flex'; acts.style.gap = '7px'; acts.style.flexWrap = 'wrap';
+        const saveB = el('button', 'pwa-btn pwa-btn-primary pwa-btn-sm', 'Сохранить и применить'); saveB.type = 'button';
+        saveB.addEventListener('click', () => {
+            if (!d.id) { state.studioStatus = 'Укажите ID темы'; render(); return; }
+            saveCustomTheme(d);
+            selectTheme(d.id);
+            state.studioStatus = '✓ Тема сохранена и применена';
+        });
+        const expB = el('button', 'pwa-btn pwa-btn-ghost pwa-btn-sm', 'Экспорт JSON'); expB.type = 'button';
+        expB.addEventListener('click', () => exportThemeJson(d));
+        acts.append(saveB, expB);
+        stCard.appendChild(acts);
+        if (state.studioStatus) stCard.appendChild(el('div', 'pwa-feedback', state.studioStatus));
+        main.appendChild(stCard);
+    }
+
+    // ---------- Modals / Sheets ----------
+    function renderNotificationsSheet() {
+        const bd = el('div', 'pwa-sheet-backdrop');
+        const sh = el('div', 'pwa-sheet');
+        const hd = el('div', 'pwa-sheet-head');
+        hd.appendChild(el('h3', '', 'Уведомления МЭШ'));
+        const cl = el('button', 'pwa-icon-btn', '×'); cl.type = 'button'; cl.style.fontSize = '20px';
+        cl.addEventListener('click', () => { state.notifOpen = false; render(); });
+        hd.appendChild(cl); sh.appendChild(hd);
+        const list = getNotificationsList();
+        if (!list.length) sh.appendChild(el('div', 'pwa-empty', 'Новых уведомлений пока нет.'));
+        else list.slice(0, 25).forEach((n) => {
+            const box = el('div', 'pwa-card pwa-card-compact');
+            const mv = n.new_mark_value;
+            box.style.borderLeft = `3px solid ${mv ? gradeColorVar(mv) : 'var(--primary)'}`;
+            const top = el('div'); top.style.display = 'flex'; top.style.justifyContent = 'space-between'; top.style.gap = '6px';
+            top.appendChild(el('strong', '', n.subject_name || n.event_type || 'Событие МЭШ'));
+            if (mv) { const ch = el('span', 'pwa-grade-chip', String(mv)); applyGradeStyle(ch, mv); top.appendChild(ch); }
+            box.appendChild(top);
+            const msg = n.message || (mv ? `Новая оценка: ${mv}` : n.homework_name ? `ДЗ: ${n.homework_name}` : '');
+            if (msg) box.appendChild(el('div', 'pwa-day-meta', String(msg)));
+            const dt = String(n.datetime || n.created_at || '').slice(0, 16).replace('T', ' ');
+            if (dt) box.appendChild(el('div', 'pwa-day-meta', dt));
+            sh.appendChild(box);
+        });
+        bd.appendChild(sh);
+        bd.addEventListener('click', (e) => { if (e.target === bd) { state.notifOpen = false; render(); } });
+        return bd;
+    }
+
+    function renderThemeSheet() {
+        const bd = el('div', 'pwa-sheet-backdrop');
+        const sh = el('div', 'pwa-sheet');
+        const hd = el('div', 'pwa-sheet-head');
+        hd.appendChild(el('h3', '', 'Темы QwizМЭШ'));
+        const cl = el('button', 'pwa-icon-btn', '×'); cl.type = 'button'; cl.style.fontSize = '20px';
+        cl.addEventListener('click', () => { state.themeSheetOpen = false; render(); });
+        hd.appendChild(cl); sh.appendChild(hd);
+        const grid = el('div', 'pwa-theme-grid');
+        allThemes().forEach((t) => {
+            const b = el('button', 'pwa-pos-card' + (t.id === state.activeThemeId ? ' active' : ''));
+            b.type = 'button'; b.style.display = 'flex'; b.style.alignItems = 'center'; b.style.gap = '8px';
+            const sw = el('span', 'pwa-swatch'); sw.style.background = `linear-gradient(135deg, ${t.colors.bg1} 45%, ${t.colors.primary} 55%)`;
+            b.append(sw, el('strong', '', t.name));
+            b.addEventListener('click', () => { state.themeSheetOpen = false; selectTheme(t.id); });
+            grid.appendChild(b);
+        });
+        sh.appendChild(grid);
+        const goCat = el('button', 'pwa-btn pwa-btn-ghost', 'Открыть каталог и конструктор тем');
+        goCat.type = 'button';
+        goCat.addEventListener('click', () => { state.themeSheetOpen = false; state.tab = 'settings'; state.settingsSubTab = 'catalog'; fetchCommunityThemes(); });
+        sh.appendChild(goCat);
+        bd.appendChild(sh);
+        bd.addEventListener('click', (e) => { if (e.target === bd) { state.themeSheetOpen = false; render(); } });
+        return bd;
+    }
+
+    function renderProfileSheet() {
+        const bd = el('div', 'pwa-sheet-backdrop');
+        const sh = el('div', 'pwa-sheet');
+        const hd = el('div', 'pwa-sheet-head');
+        hd.appendChild(el('h3', '', 'QwizАккаунт'));
+        const cl = el('button', 'pwa-icon-btn', '×'); cl.type = 'button'; cl.style.fontSize = '20px';
+        cl.addEventListener('click', () => { state.profileSheetOpen = false; render(); });
+        hd.appendChild(cl); sh.appendChild(hd);
+
         const acct = (state.dashboard && state.dashboard.account) || {};
         const prof = (state.dashboard && state.dashboard.profile) || {};
-        const nick = acct.nickname || 'QwizАккаунт';
-
-        // Account Hero Card
-        const accCard = el('div', 'pwa-card');
-        const hero = el('div', 'pwa-prof-hero');
-        const av = el('div', 'pwa-avatar');
+        const nick = acct.nickname || 'Пользователь';
+        const hero = el('div'); hero.style.display = 'flex'; hero.style.alignItems = 'center'; hero.style.gap = '12px';
+        const av = el('div', 'pwa-avatar-lg');
         if (acct.avatar_b64 && /^[A-Za-z0-9+/=]+$/.test(acct.avatar_b64)) {
-            const img = document.createElement('img');
-            img.src = 'data:image/jpeg;base64,' + acct.avatar_b64;
-            img.alt = 'Аватар';
-            av.appendChild(img);
-        } else {
-            av.textContent = nick[0].toUpperCase();
-        }
-        const info = el('div');
-        info.style.flex = '1';
-        info.append(
-            el('strong', '', nick),
-            el('div', 'pwa-day-meta', prof.name || 'Профиль QwizМЭШ')
-        );
-        hero.append(av, info);
-        accCard.appendChild(hero);
+            const img = document.createElement('img'); img.src = 'data:image/jpeg;base64,' + acct.avatar_b64; img.alt = 'Аватар'; av.appendChild(img);
+        } else av.textContent = nick[0].toUpperCase();
+        const hi = el('div'); hi.style.flex = '1';
+        hi.append(el('strong', '', nick), el('div', 'pwa-day-meta', prof.name || 'Ученик'));
+        hero.append(av, hi); sh.appendChild(hero);
 
-        const avBtns = el('div');
-        avBtns.style.display = 'flex';
-        avBtns.style.gap = '8px';
-        avBtns.style.marginTop = '12px';
-
-        const fileInput = document.createElement('input');
-        fileInput.type = 'file';
-        fileInput.accept = 'image/*';
-        fileInput.style.display = 'none';
-        fileInput.addEventListener('change', async () => {
-            const file = fileInput.files && fileInput.files[0];
-            if (!file) return;
+        const fi = document.createElement('input'); fi.type = 'file'; fi.accept = 'image/*'; fi.style.display = 'none';
+        fi.addEventListener('change', async () => {
+            const f = fi.files && fi.files[0]; if (!f) return;
             try {
-                const b64 = await resizeImageToBase64(file, 320);
+                const b64 = await resizeImageToBase64(f, 320);
                 await apiJson('/account/profile/update', { session_token: state.sessionToken, avatar_b64: b64 });
                 if (state.dashboard && state.dashboard.account) state.dashboard.account.avatar_b64 = b64;
-                saveCache(state.dashboard);
                 render();
-            } catch (err) {
-                alert(err.message || 'Не удалось обновить фото.');
-            }
-            fileInput.value = '';
+            } catch (err) { alert(err.message); }
+            fi.value = '';
         });
-
-        const avBtn = el('button', 'pwa-btn pwa-btn-ghost pwa-btn-sm', 'Сменить фото');
-        avBtn.type = 'button';
-        avBtn.addEventListener('click', () => fileInput.click());
-
-        const logoutBtn = el('button', 'pwa-btn pwa-btn-danger pwa-btn-sm', 'Выйти');
-        logoutBtn.type = 'button';
-        logoutBtn.addEventListener('click', () => {
-            state.sessionToken = '';
-            state.dashboard = null;
-            state.tokenExpired = false;
-            try {
-                localStorage.removeItem(WEB_SESSION_KEY);
-                localStorage.removeItem(CACHE_KEY);
-            } catch {}
+        const br = el('div'); br.style.display = 'flex'; br.style.gap = '8px';
+        const avB = el('button', 'pwa-btn pwa-btn-ghost pwa-btn-sm', 'Сменить фото'); avB.type = 'button'; avB.addEventListener('click', () => fi.click());
+        const loB = el('button', 'pwa-btn pwa-btn-danger pwa-btn-sm', 'Выйти'); loB.type = 'button';
+        loB.addEventListener('click', () => {
+            state.sessionToken = ''; state.dashboard = null; state.profileSheetOpen = false;
+            try { localStorage.removeItem(WEB_SESSION_KEY); localStorage.removeItem(CACHE_KEY); } catch {}
             render();
         });
-        avBtns.append(fileInput, avBtn, logoutBtn);
-        accCard.appendChild(avBtns);
-        main.appendChild(accCard);
+        br.append(fi, avB, loB); sh.appendChild(br);
 
-        // Student & Token Info Card
-        const infoCard = el('div', 'pwa-card');
-        const list = el('div', 'pwa-info-list');
-        const addRow = (k, v, color) => {
+        const addR = (k, v, col) => {
             if (!v) return;
             const r = el('div', 'pwa-info-row');
-            const valEl = el('span', 'pwa-info-val', v);
-            if (color) valEl.style.color = color;
-            r.append(el('span', 'pwa-info-key', k), valEl);
-            list.appendChild(r);
+            const val = el('strong', '', v); if (col) val.style.color = col;
+            r.append(el('span', 'pwa-day-meta', k), val); sh.appendChild(r);
         };
-        addRow('Режим запуска', pwaStateInfo.isRealStandalone ? 'Веб-приложение (PWA)' : 'Предпросмотр в браузере', pwaStateInfo.isRealStandalone ? 'var(--grade5)' : 'var(--muted)');
-        addRow('Класс', prof.class);
-        addRow('Школа', prof.school);
-        addRow('Email', prof.email);
+        addR('Режим', pwaStateInfo.isRealStandalone ? 'Web App (Standalone)' : 'Предпросмотр', pwaStateInfo.isRealStandalone ? 'var(--grade5)' : 'var(--muted)');
+        addR('Класс', prof.class); addR('Школа', prof.school); addR('Email', prof.email); addR('Телефон', prof.phone); addR('Дата рождения', prof.birthday);
         if (typeof acct.token_exp === 'number') {
-            const diffSec = Math.floor(acct.token_exp - Date.now() / 1000);
-            if (diffSec > 60) {
-                const h = Math.floor(diffSec / 3600);
-                const m = Math.floor((diffSec % 3600) / 60);
-                addRow('Токен МЭШ', `Активен (${h} ч ${m} мин)`, 'var(--grade5)');
-            } else {
-                addRow('Токен МЭШ', 'Устарел', 'var(--grade3)');
-            }
+            const diff = Math.floor(acct.token_exp - Date.now() / 1000);
+            addR('Токен МЭШ', diff > 60 ? `Активен (${Math.floor(diff / 3600)} ч ${Math.floor((diff % 3600) / 60)} мин)` : 'Устарел', diff > 60 ? 'var(--grade5)' : 'var(--grade3)');
         }
-        infoCard.appendChild(list);
 
-        // Inline token update
-        const syncDetails = el('details', 'pwa-helper-details');
-        syncDetails.appendChild(el('summary', '', 'Обновить AUPD_TOKEN вручную'));
-        const syncForm = el('form');
-        syncForm.style.marginTop = '8px';
-        const syncInput = el('input', 'pwa-input');
-        syncInput.type = 'text';
-        syncInput.placeholder = 'Вставьте новый eyJ... токен';
-        const syncBtn = el('button', 'pwa-btn pwa-btn-primary pwa-btn-sm', 'Сохранить и обновить');
-        syncBtn.type = 'submit';
-        syncForm.append(syncInput, syncBtn);
-        syncForm.addEventListener('submit', async (e) => {
+        const det = el('details', 'pwa-helper-details');
+        det.appendChild(el('summary', '', 'Обновить AUPD_TOKEN вручную'));
+        const f = el('form'); f.style.marginTop = '8px';
+        const ti = el('input', 'pwa-input'); ti.placeholder = 'eyJ...';
+        const sb = el('button', 'pwa-btn pwa-btn-primary pwa-btn-sm', 'Сохранить'); sb.type = 'submit';
+        f.append(ti, sb);
+        f.addEventListener('submit', async (e) => {
             e.preventDefault();
-            const tok = syncInput.value.trim();
-            if (!tok) return;
-            syncBtn.disabled = true;
-            try {
-                await apiJson('/account/token/sync', { session_token: state.sessionToken, token: tok });
-                syncInput.value = '';
-                await loadDashboard(true);
-            } catch (err) {
-                alert(err.message || 'Ошибка обновления токена');
-            } finally {
-                syncBtn.disabled = false;
-            }
+            if (!ti.value.trim()) return;
+            sb.disabled = true;
+            try { await apiJson('/account/token/sync', { session_token: state.sessionToken, token: ti.value.trim() }); ti.value = ''; state.profileSheetOpen = false; await loadDashboard(true); }
+            catch (err) { alert(err.message); }
+            finally { sb.disabled = false; }
         });
-        syncDetails.appendChild(syncForm);
-        infoCard.appendChild(syncDetails);
-        main.appendChild(infoCard);
+        det.appendChild(f); sh.appendChild(det);
 
-        // Themes & Effects Card
-        const themeCard = el('div', 'pwa-card');
-        themeCard.appendChild(el('div', 'pwa-detail-label', 'Темы QwizThemes'));
-        const grid = el('div', 'pwa-theme-grid');
-        grid.style.marginTop = '9px';
-        THEMES.forEach((t) => {
-            const tile = el('button', 'pwa-theme-tile' + (currentTheme === t.id ? ' active' : ''));
-            tile.type = 'button';
-            const sw = el('span', 'pwa-swatch');
-            sw.style.background = `linear-gradient(135deg, ${t.bg} 48%, ${t.primary} 52%)`;
-            tile.append(sw, el('span', '', t.name));
-            tile.addEventListener('click', () => {
-                currentTheme = applyTheme(t.id);
-                render();
-            });
-            grid.appendChild(tile);
-        });
-        themeCard.appendChild(grid);
-
-        const swRow = el('div', 'pwa-switch-row');
-        const swText = el('div');
-        swText.append(
-            el('strong', '', 'Жидкое стекло и эффекты'),
-            el('div', 'pwa-day-meta', 'Отключите для экономии батареи')
-        );
-        const toggle = el('button', 'pwa-toggle' + (!reducedFx ? ' on' : ''));
-        toggle.type = 'button';
-        toggle.setAttribute('aria-label', 'Переключить эффекты жидкого стекла');
-        toggle.addEventListener('click', () => {
-            reducedFx = !reducedFx;
-            try { localStorage.setItem(REDUCED_FX_KEY, reducedFx ? '1' : '0'); } catch {}
-            if (reducedFx) document.documentElement.setAttribute('data-reduced-fx', '1');
-            else document.documentElement.removeAttribute('data-reduced-fx');
-            render();
-        });
-        swRow.append(swText, toggle);
-        themeCard.appendChild(swRow);
-        main.appendChild(themeCard);
+        bd.appendChild(sh);
+        bd.addEventListener('click', (e) => { if (e.target === bd) { state.profileSheetOpen = false; render(); } });
+        return bd;
     }
 
-    function renderDock() {
-        const wrap = el('nav', 'pwa-dock-wrap');
-        wrap.setAttribute('aria-label', 'Навигация QwizМЭШ');
-        const dock = el('div', 'pwa-dock');
-        if (!reducedFx) dock.setAttribute('data-glass', 'tabs');
+    function renderAdminSheet() {
+        const bd = el('div', 'pwa-sheet-backdrop');
+        const sh = el('div', 'pwa-sheet');
+        const hd = el('div', 'pwa-sheet-head');
+        hd.appendChild(el('h3', '', 'Панель администратора'));
+        const cl = el('button', 'pwa-icon-btn', '×'); cl.type = 'button'; cl.style.fontSize = '20px';
+        cl.addEventListener('click', () => { state.adminSheetOpen = false; render(); });
+        hd.appendChild(cl); sh.appendChild(hd);
 
-        const tabs = [
-            { id: 'diary', label: 'Расписание', icon: ['M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z'] },
-            { id: 'marks', label: 'Оценки', icon: ['M18 20V10M12 20V4M6 20v-6'] },
-            { id: 'ai', label: 'ИИ', icon: ['M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z'] },
-            { id: 'profile', label: 'Профиль', icon: ['M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2', 'M12 7a4 4 0 1 0 0-8 4 4 0 0 0 0 8z'] }
-        ];
-        tabs.forEach((t) => {
-            const btn = el('button', 'pwa-dock-btn' + (state.tab === t.id ? ' active' : ''));
-            btn.type = 'button';
-            btn.append(svgEl(t.icon, 20), el('span', '', t.label));
-            btn.addEventListener('click', () => {
-                state.tab = t.id;
-                render();
+        if (!state.adminUnlocked) {
+            const f = el('form');
+            const pi = el('input', 'pwa-input'); pi.type = 'password'; pi.placeholder = 'Пароль администратора'; pi.value = state.adminPwd; pi.required = true;
+            pi.addEventListener('input', (e) => { state.adminPwd = e.target.value; });
+            const sb = el('button', 'pwa-btn pwa-btn-primary', state.adminBusy ? 'Проверка…' : 'Войти в панель'); sb.type = 'submit'; sb.disabled = state.adminBusy;
+            f.append(pi, sb);
+            f.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                state.adminBusy = true; state.adminPwdErr = ''; render();
+                try { await apiJson('/admin/verify', { password: state.adminPwd.trim() }); state.adminUnlocked = true; }
+                catch (err) { state.adminPwdErr = err.message || 'Неверный пароль'; }
+                finally { state.adminBusy = false; render(); }
             });
-            dock.appendChild(btn);
-        });
-
-        wrap.appendChild(dock);
-        if (!reducedFx && typeof window.liquidGlass === 'function') {
-            setTimeout(() => {
-                try { window.liquidGlass(dock, 'tabs'); } catch {}
-            }, 0);
+            sh.appendChild(f);
+            if (state.adminPwdErr) { const er = el('div', 'pwa-feedback', state.adminPwdErr); er.style.color = 'var(--grade2)'; sh.appendChild(er); }
+        } else {
+            const ad = state.adminDraft || { maintenance: false, enabled: false, title: '', text: '', image_b64: '', image_height: 150 };
+            const mr = el('div', 'pwa-switch-row');
+            const mt = el('button', 'pwa-toggle' + (ad.maintenance ? ' on' : '')); mt.type = 'button';
+            mt.addEventListener('click', () => { ad.maintenance = !ad.maintenance; render(); });
+            mr.append(el('strong', '', 'Режим техработ'), mt);
+            const ar = el('div', 'pwa-switch-row');
+            const at = el('button', 'pwa-toggle' + (ad.enabled ? ' on' : '')); at.type = 'button';
+            at.addEventListener('click', () => { ad.enabled = !ad.enabled; render(); });
+            ar.append(el('strong', '', 'Показывать объявление'), at);
+            const ti = el('input', 'pwa-input'); ti.placeholder = 'Заголовок'; ti.value = ad.title; ti.addEventListener('input', (e) => { ad.title = e.target.value; });
+            const tx = el('textarea', 'pwa-textarea'); tx.rows = 3; tx.placeholder = 'Текст объявления…'; tx.value = ad.text; tx.addEventListener('input', (e) => { ad.text = e.target.value; });
+            const sv = el('button', 'pwa-btn pwa-btn-primary', state.adminBusy ? 'Сохранение…' : 'Сохранить на сервере'); sv.type = 'button'; sv.disabled = state.adminBusy;
+            sv.addEventListener('click', async () => {
+                state.adminBusy = true; state.adminStatus = 'Сохранение…'; render();
+                try {
+                    const announcement = { enabled: ad.enabled, title: ad.title.trim(), text: ad.text.trim(), image_b64: ad.image_b64 || '', image_height: ad.image_height || 150 };
+                    await apiJson('/admin/update', { password: state.adminPwd.trim(), maintenance: ad.maintenance, announcement });
+                    state.serverState = { maintenance: ad.maintenance, announcement };
+                    state.adminStatus = '✓ Сохранено на сервере';
+                } catch (err) { state.adminStatus = `Ошибка: ${err.message}`; }
+                finally { state.adminBusy = false; render(); }
+            });
+            sh.append(mr, ar, ti, tx, sv);
+            if (state.adminStatus) sh.appendChild(el('div', 'pwa-feedback', state.adminStatus));
         }
-        return wrap;
+
+        bd.appendChild(sh);
+        bd.addEventListener('click', (e) => { if (e.target === bd) { state.adminSheetOpen = false; render(); } });
+        return bd;
     }
 
-    function render() {
-        root.textContent = '';
+    function renderMaintenanceOverlay() {
+        const w = el('div', 'pwa-maintenance');
+        const ic = document.createElement('img'); ic.src = 'icons/icon-180.png'; ic.alt = 'QwizМЭШ'; ic.className = 'pwa-auth-icon';
+        const ann = state.serverState && state.serverState.announcement;
+        w.append(ic, el('h1', '', 'Технические работы'), el('p', '', (ann && ann.text) ? String(ann.text) : 'QwizМЭШ временно недоступен. Попробуйте зайти позже.'));
+        const b = el('button', 'pwa-btn pwa-btn-primary', 'Проверить снова'); b.type = 'button'; b.style.maxWidth = '240px';
+        b.addEventListener('click', () => state.sessionToken ? loadDashboard(true) : fetchServerStateOnly());
+        w.appendChild(b);
+        return w;
+    }
 
-        if (state.serverState && state.serverState.maintenance) {
+    // ---------- Main Render ----------
+    function render() {
+        applyThemeVariables(getActiveTheme());
+        syncWallpaperLayer();
+
+        Array.from(root.children).forEach((ch) => {
+            if (ch !== wallpaperEl) root.removeChild(ch);
+        });
+
+        if (state.serverState && state.serverState.maintenance && !state.adminSheetOpen) {
             root.appendChild(renderMaintenanceOverlay());
             return;
         }
@@ -1713,30 +2576,59 @@
 
         if (!state.sessionToken) {
             root.appendChild(renderAuthScreen());
+            if (state.adminSheetOpen) root.appendChild(renderAdminSheet());
             return;
         }
 
-        const main = el('main', 'pwa-main' + (state.tab === 'ai' ? ' is-ai' : ''));
-        renderStatusBanners(main);
+        const navPos = state.settings.nav_position || 'bottom';
+        const hasDaysBottom = state.tab === 'diary' && (state.settings.days_position || 'top') === 'bottom';
+        const bodyLayout = el('div', `pwa-body-layout nav-${navPos}` + (hasDaysBottom ? ' has-days-bottom' : ''));
 
-        if (state.tab === 'diary') renderDiaryTab(main);
-        else if (state.tab === 'marks') renderMarksTab(main);
-        else if (state.tab === 'ai') renderAiTab(main);
-        else renderProfileTab(main);
-
-        root.appendChild(main);
-        root.appendChild(renderDock());
-
-        if (state.notifOpen) {
-            root.appendChild(renderNotificationsSheet());
+        if (navPos === 'top') {
+            const topNav = el('div', 'pwa-nav-top-wrap');
+            topNav.appendChild(buildDockEl());
+            bodyLayout.appendChild(topNav);
         }
+
+        if (navPos === 'left') {
+            const rail = el('aside', 'pwa-nav-left-rail');
+            NAV_ITEMS.forEach((it) => {
+                const btn = el('button', 'pwa-dock-btn' + (state.tab === it.id ? ' active' : ''));
+                btn.type = 'button'; btn.style.padding = '9px 2px';
+                btn.append(svgEl(it.icon, 18), el('span', '', it.label.slice(0, 7)));
+                btn.addEventListener('click', () => { state.tab = it.id; render(); });
+                rail.appendChild(btn);
+            });
+            bodyLayout.appendChild(rail);
+        }
+
+        const main = el('main', 'pwa-main' + (state.tab === 'ai' ? ' is-ai' : ''));
+        renderBanners(main);
+
+        if (state.tab === 'diary') renderDiaryTab(main, bodyLayout);
+        else if (state.tab === 'marks') renderMarksTab(main);
+        else if (state.tab === 'overview') renderOverviewTab(main);
+        else if (state.tab === 'ai') renderAiTab(main);
+        else renderSettingsTab(main);
+
+        bodyLayout.appendChild(main);
+
+        if (navPos === 'bottom') {
+            const dockWrap = el('div', 'pwa-dock-wrap');
+            dockWrap.appendChild(buildDockEl());
+            bodyLayout.appendChild(dockWrap);
+        }
+
+        root.appendChild(bodyLayout);
+
+        if (state.notifOpen) root.appendChild(renderNotificationsSheet());
+        if (state.themeSheetOpen) root.appendChild(renderThemeSheet());
+        if (state.profileSheetOpen) root.appendChild(renderProfileSheet());
+        if (state.adminSheetOpen) root.appendChild(renderAdminSheet());
     }
 
-    // Boot!
+    // Boot
     render();
-    if (state.sessionToken) {
-        loadDashboard(false);
-    } else {
-        fetchServerStateOnly();
-    }
+    if (state.sessionToken) loadDashboard(false);
+    else fetchServerStateOnly();
 })();

@@ -1685,6 +1685,7 @@
             </a>
 
             <nav class="nav-tabs" aria-label="Разделы сайта">
+                <a href="#mobile-pwa" class="nav-tab">На телефон</a>
                 <a href="#features" class="nav-tab">Возможности</a>
                 <a href="#themes-glass" class="nav-tab">Темы</a>
                 <a href="#screenshots" class="nav-tab">Скриншоты</a>
@@ -1701,6 +1702,13 @@
                     <div class="theme-menu" id="themeMenu" role="listbox" aria-label="Темы оформления"></div>
                 </div>
 
+                <button type="button" class="btn-secondary js-open-pwa-install" style="padding:7px 12px; font-size:12.5px; border-radius:10px; gap:6px; white-space:nowrap;" aria-label="Установить QwizМЭШ на телефон по QR-коду">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 17h4v4h-4"/>
+                    </svg>
+                    <span>На телефон · QR</span>
+                </button>
+
                 <a href="https://github.com/idk1365/QwizMESH-Releases/releases/latest" class="btn-primary-sm" target="_blank" rel="noopener">
                     Скачать 1.0R
                 </a>
@@ -1714,6 +1722,7 @@
         </div>
 
         <div class="mobile-drawer" id="mobileDrawer">
+            <a href="#mobile-pwa" class="nav-tab">На телефон</a>
             <a href="#features" class="nav-tab">Возможности</a>
             <a href="#themes-glass" class="nav-tab">Темы</a>
             <a href="#screenshots" class="nav-tab">Скриншоты</a>
@@ -1871,6 +1880,40 @@
                                     <div class="chat-msg ai">Q = c · m · (t₂ − t₁), где c — теплоёмкость, m — масса, (t₂ − t₁) — изменение температуры.</div>
                                 </div>
                             </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Установка на телефон по QR-коду (PWA) -->
+        <section id="mobile-pwa" style="padding: 36px 0 18px;">
+            <div class="container">
+                <div class="pwa-promo-card">
+                    <div class="pwa-promo-left">
+                        <span class="version-tag" style="align-self:flex-start;">Мобильная версия · PWA 1.0R</span>
+                        <h2 style="margin:0; font-family:var(--font-serif); font-size:clamp(24px,3.2vw,34px); line-height:1.15;">
+                            QwizМЭШ в телефоне — 1 в 1 как на ПК
+                        </h2>
+                        <p style="margin:0; color:var(--muted); font-size:15px; line-height:1.58; max-width:560px;">
+                            Ставится с браузера на iPhone и Android без App Store и Google Play, получает чёрную иконку МЭШ и автоматически запускается как отдельное приложение. Внутри всё то же, что на компьютере: <strong>Дневник</strong>, <strong>Оценки и архив прошлых лет</strong>, <strong>Обзор с рейтингом и турникетом</strong>, <strong>ИИ-помощник</strong>, <strong>каталог и конструктор QwizThemes</strong> и настройки панелей.
+                        </p>
+                        <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:4px;">
+                            <button type="button" class="btn-primary btn-glass js-open-pwa-install" data-glass="button">
+                                <span class="lg-content">Установить / Инструкция</span>
+                            </button>
+                            <a href="?app=1" class="btn-secondary btn-glass" data-glass="button">
+                                <span class="lg-content">Предпросмотр веб-приложения</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="pwa-promo-qr">
+                        <img src="icons/qr-pwa.svg" alt="QR-код для установки QwizМЭШ на телефон" width="188" height="188" class="pwa-qr-img">
+                        <strong style="font-size:13.5px;">Наведите камеру телефона</strong>
+                        <div class="pwa-qr-hints">
+                            <span>iOS: Safari → «На экран „Домой“»</span>
+                            <span>Android: Chrome → «Установить»</span>
                         </div>
                     </div>
                 </div>

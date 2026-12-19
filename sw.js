@@ -1,4 +1,4 @@
-const CACHE_NAME = 'qwizmesh-pwa-v1.0r-1';
+const CACHE_NAME = 'qwizmesh-pwa-v1.0r-2';
 const APP_SHELL = [
   './',
   './index.html',
@@ -9,7 +9,9 @@ const APP_SHELL = [
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
-  './icons/mesh-wordmark-alpha.png'
+  './icons/mesh-wordmark-alpha.png',
+  './icons/octodiary_icon.png',
+  './icons/qr-pwa.svg'
 ];
 
 self.addEventListener('install', (event) => {
