@@ -2,10 +2,41 @@
 <html lang="ru" data-theme="dark">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>QwizМЭШ 1.0R — дневник МЭШ для Windows</title>
-    <meta name="description" content="QwizМЭШ 1.0R — настольный клиент МЭШ для Windows на Tauri v2 (Rust + React). Расписание, история оценок по триместрам и годам, ИИ-помощник, темы QwizThemes и кабинет QwizАккаунта.">
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg viewBox='0 0 48 48' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Crect x='2' y='2' width='44' height='44' rx='12' fill='%233b82f6'/%3E%3Cpath d='M12 34V14l12 13 12-13v20' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>QwizМЭШ 1.0R — дневник МЭШ для Windows и телефона</title>
+    <meta name="description" content="QwizМЭШ 1.0R — клиент МЭШ для Windows и мобильное веб-приложение (PWA). Расписание, оценки по триместрам и годам, ИИ-помощник, темы QwizThemes и кабинет QwizАккаунта.">
+    <meta name="theme-color" content="#111214" id="metaThemeColor">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="QwizМЭШ">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+    <script>
+        (function () {
+            var params = new URLSearchParams(location.search);
+            var isStandaloneDisplay =
+                (window.matchMedia && (
+                    window.matchMedia('(display-mode: standalone)').matches ||
+                    window.matchMedia('(display-mode: fullscreen)').matches
+                )) ||
+                window.navigator.standalone === true ||
+                (document.referrer && document.referrer.indexOf('android-app://') === 0);
+            var forceApp = params.get('app') === '1';
+            var forceSite = params.get('site') === '1';
+            var isPwa = !forceSite && (isStandaloneDisplay || forceApp);
+            window.__QWIZ_PWA_STATE__ = {
+                isPwa: isPwa,
+                isRealStandalone: Boolean(isStandaloneDisplay),
+                isPreviewParam: Boolean(forceApp && !isStandaloneDisplay)
+            };
+            if (isPwa) {
+                document.documentElement.setAttribute('data-app-mode', 'pwa');
+            }
+        })();
+    </script>
+    <link rel="stylesheet" href="pwa-app.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,500;0,8..60,600;0,8..60,700;0,8..60,800;1,8..60,500&display=swap" rel="stylesheet">
@@ -1691,6 +1722,9 @@
             <a href="https://github.com/idk1365/QwizMESH-Releases/releases/latest" class="btn-primary-sm" target="_blank" rel="noopener">
                 Скачать QwizМЭШ 1.0R
             </a>
+            <button type="button" class="btn-secondary js-open-pwa-install" style="width:100%; justify-content:center;">
+                Установить на телефон (Web App)
+            </button>
         </div>
     </header>
 
@@ -1709,6 +1743,9 @@
                             <a href="https://github.com/idk1365/QwizMESH-Releases/releases/latest" class="btn-primary btn-glass" data-glass="button" target="_blank" rel="noopener">
                                 <span class="lg-content">Скачать установщик 1.0R</span>
                             </a>
+                            <button type="button" id="openPwaInstallBtn" class="btn-secondary btn-glass" data-glass="button">
+                                <span class="lg-content">Веб-приложение на телефон</span>
+                            </button>
                             <a href="#account-manager" class="btn-secondary btn-glass" data-glass="button">
                                 <span class="lg-content">Проверить QwizАккаунт</span>
                             </a>
@@ -2728,11 +2765,26 @@
             }, 300);
         }, { passive: true });
     </script>
+    <div id="qwizPwaRoot" class="pwa-shell" aria-live="polite"></div>
+
+    <div class="overlay" id="pwaInstallModal" role="dialog" aria-modal="true" aria-labelledby="pwaInstallModalTitle">
+        <div class="modal-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:8px;">
+                <h2 id="pwaInstallModalTitle" style="margin:0; font-family:var(--font-serif); font-size:22px;">Установка QwizМЭШ на телефон</h2>
+                <button type="button" id="closePwaInstallBtn" class="pwa-icon-btn" aria-label="Закрыть" style="font-size:20px;">×</button>
+            </div>
+            <div id="pwaInstallModalBody"></div>
+        </div>
+    </div>
+
+    <script src="pwa-app.js" defer></script>
     <script type="module">
         import { auto, config, glass } from 'https://cdn.jsdelivr.net/gh/millkivey/liquid-glass@main/dist/liquid-glass.mjs';
         config.sound = 0;
         window.liquidGlass = glass;
-        auto();
+        if (!window.__QWIZ_PWA_STATE__ || !window.__QWIZ_PWA_STATE__.isPwa) {
+            auto();
+        }
     </script>
 </body>
 </html>
