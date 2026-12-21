@@ -2512,7 +2512,7 @@
 
     // ---------- Tab 5: НАСТРОЙКИ (SettingsPage 1-to-1: Layout, Catalog, Studio) ----------
     function renderSettingsTab(main) {
-        const seg = el('div', 'pwa-seg');
+        const seg = el('div', 'pwa-seg pwa-settings-tabs');
         [['layout', 'Интерфейс'], ['catalog', 'Каталог тем'], ['studio', 'Конструктор']].forEach(([k, lbl]) => {
             const b = el('button', state.settingsSubTab === k ? 'active' : '', lbl);
             b.type = 'button';
@@ -2533,6 +2533,7 @@
                 [['top', 'Сверху'], ['left', 'Сбоку'], ['bottom', 'Снизу']].forEach(([val, lbl]) => {
                     const pc = el('button', 'pwa-pos-card' + (state.settings[key] === val ? ' active' : ''));
                     pc.type = 'button';
+                    pc.setAttribute('aria-pressed', String(state.settings[key] === val));
                     const mini = el('div', 'pwa-pos-mini');
                     const bar = el('div', 'pwa-pos-bar'); bar.style.background = barColor;
                     if (val === 'top') Object.assign(bar.style, { top: '0', left: '0', right: '0', height: '7px' });
@@ -2553,7 +2554,7 @@
 
             const perf = el('div', 'pwa-card');
             perf.appendChild(el('strong', '', 'Поведение и производительность'));
-            const scRow = el('div', 'pwa-switch-row');
+            const scRow = el('div', 'pwa-switch-row pwa-scale-row');
             scRow.appendChild(el('span', '', 'Масштаб интерфейса'));
             const scGrp = el('div'); scGrp.style.display = 'flex'; scGrp.style.gap = '4px';
             [90, 100, 110].forEach((sc) => {

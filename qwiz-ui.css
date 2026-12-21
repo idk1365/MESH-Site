@@ -20,19 +20,18 @@
 .qw-staff option {background:var(--bg1,#242633);color:var(--text,white)}
 .qw-staff output {color:var(--muted)}
 :is(.day-pill,.pwa-day-pill,.lesson-subject,.pwa-lesson-subj) {
-  --glint:28% 0%;
   position:relative; isolation:isolate;
-  background-image:radial-gradient(ellipse at var(--glint),#ffffff27,transparent 72%);
+  background-image:radial-gradient(ellipse at 28% 0%,#ffffff27,transparent 72%);
   box-shadow:inset 0 1px 1px #ffffff57,inset 0 -1px 1px #ffffff1a,0 3px 10px #080c2214;
   backdrop-filter:blur(9px) saturate(1.55);
   -webkit-backdrop-filter:blur(9px) saturate(1.55);
-  transition:scale .38s cubic-bezier(.2,1.7,.3,1),rotate .34s cubic-bezier(.2,1.6,.3,1),background-color .2s;
+  transition:scale .18s ease-out,background-color .2s;
 }
 :is(.lesson-subject,.pwa-lesson-subj) {
   display:inline-block; padding:5px 10px; border:1px solid #ffffff24;
   border-radius:13px; overflow-wrap:anywhere; max-width:100%;
   background-color:color-mix(in srgb,var(--primary,#668bfd) 9%,transparent);
-  transform-origin:30% 50%;
+  transform-origin:center;
 }
 :is(.day-pill,.pwa-day-pill):not(.active) {
   background-color:color-mix(in srgb,var(--text) 6%,transparent);
@@ -46,16 +45,35 @@
 }
 @keyframes qw-jelly {
   0%,100% {transform:scale(1)}
-  19% {transform:scale(1.065,.89) skewX(-2deg)}
-  40% {transform:scale(.97,1.095) skewX(1deg)}
+  19% {transform:scale(1.065,.89)}
+  40% {transform:scale(.97,1.095)}
   61% {transform:scale(1.025,.965)}
   82% {transform:scale(.995,1.02)}
 }
 @media (prefers-reduced-motion:no-preference) {
   :root:not([data-reduce-motion="true"]) :is(.lesson-card.expanded .lesson-subject,.pwa-lesson-head[aria-expanded="true"] .pwa-lesson-subj) {animation:qw-jelly .52s ease-out}
-  @media (hover:hover) {
-    :root:not([data-reduce-motion="true"]) :is(.day-pill,.pwa-day-pill,.lesson-subject,.pwa-lesson-subj):hover {
-      scale:1.075 1.09;rotate:var(--tilt,1deg);z-index:3;
+  @media (hover:hover) and (pointer:fine) {
+    :root:not([data-reduce-motion="true"]) :is(
+      .position-option,.pwa-pos-card,.pwa-dock-btn,.glass-dock .nav-btn,
+      [data-glass="button"]:not(.floating-dl-btn),[data-glass="clear"],[data-lg-tab],
+      .ai-fab,.pwa-btn,.pwa-icon-btn,.glass-card-interactive[data-glass],.glass-demo-card
+    ) {
+      transition:scale .18s ease-out, background-color .16s ease, color .16s ease,
+                 border-color .16s ease, box-shadow .18s ease;
+    }
+    :root:not([data-reduce-motion="true"]) :is(
+      .day-pill, .pwa-day-pill, .lesson-subject, .pwa-lesson-subj,
+      .position-option, .pwa-pos-card, .pwa-dock-btn, .glass-dock .nav-btn,
+      [data-glass="button"], [data-glass="clear"], [data-lg-tab], .ai-fab,
+      [data-liquid="true"] :is(.btn-primary,.btn-secondary,.btn-ghost,.icon-btn),
+      .pwa-btn, .pwa-icon-btn
+    ):hover:not(:disabled) {
+      scale:1.03;
+    }
+    :root:not([data-reduce-motion="true"]) :is(
+      .glass-card-interactive[data-glass], .glass-demo-card, .pwa-lesson-card
+    ):hover:not(:has(:is(button,.lesson-subject,.pwa-lesson-subj):hover)) {
+      scale:1.006;
     }
   }
 }

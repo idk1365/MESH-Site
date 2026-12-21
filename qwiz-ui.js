@@ -6,7 +6,7 @@
     node.querySelectorAll(selector).forEach(b => b.classList.add('apple-button'));
   };
   AppleButtons.grow = 5;
-  AppleButtons.lean = 6;
+  AppleButtons.lean = 0;
   decorate(document.body);
   new MutationObserver(records => records.forEach(r => {
     if (r.type === 'attributes') {
@@ -31,15 +31,6 @@
   const lens = document.createElement('div');
   lens.innerHTML = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="qwiz-rim" x="0%" y="0%" width="100%" height="100%"><feImage href="'+canvas.toDataURL()+'" width="100%" height="100%" preserveAspectRatio="none" result="rim"/><feDisplacementMap in="SourceGraphic" in2="rim" scale="17" xChannelSelector="R" yChannelSelector="G"/></filter></svg>';
   document.body.append(lens);
-  const glass = '.day-pill,.pwa-day-pill,.lesson-subject,.pwa-lesson-subj';
-  document.addEventListener('pointermove', e => {
-    const target = e.target.closest(glass);
-    if (!target || e.pointerType === 'touch') return;
-    const box = target.getBoundingClientRect();
-    const x = (e.clientX-box.left)/box.width, y = (e.clientY-box.top)/box.height;
-    target.style.setProperty('--glint', (100*x)+'% '+(100*y)+'%');
-    target.style.setProperty('--tilt', ((x-.5)*5)+'deg');
-  },{passive:true});
 
   const post = async (path, body) => {
     const response = await fetch('https://mesh-ai-proxy.onrender.com/admin/'+path, {

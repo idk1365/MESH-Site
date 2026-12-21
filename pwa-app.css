@@ -1202,13 +1202,37 @@ html[data-app-mode="pwa"][data-reduced-fx="1"] .pwa-wallpaper {
 }
 
 /* ---------- Settings: Layout Previews, Catalog & Theme Studio ---------- */
+.pwa-settings-tabs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+@media (max-width: 379px) {
+    .pwa-mode-badge { display: none; }
+    .pwa-body-layout.nav-left .pwa-settings-tabs {
+        grid-template-columns: 1fr 1fr;
+    }
+    .pwa-body-layout.nav-left .pwa-settings-tabs button:last-child {
+        grid-column: 1 / -1;
+    }
+}
+.pwa-settings-tabs button {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    min-width: 0;
+    padding-inline: 3px;
+}
+.pwa-switch-row.pwa-scale-row { flex-wrap: wrap; }
 .pwa-pos-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 7px;
 }
 
 .pwa-pos-card {
+    display: block;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    white-space: normal;
+    font-size: 12px;
     border: 1px solid var(--border);
     background: color-mix(in srgb, var(--sidebar, var(--surface-2)) 78%, transparent);
     color: var(--text);
@@ -1220,7 +1244,8 @@ html[data-app-mode="pwa"][data-reduced-fx="1"] .pwa-wallpaper {
 }
 
 .pwa-pos-card.active {
-    border: 2px solid var(--primary);
+    border-color: var(--primary);
+    box-shadow: inset 0 0 0 1px var(--primary);
     background: var(--accent-bg);
 }
 
