@@ -1,0 +1,80 @@
+/* millkivey/apple-buttons provides touch tracking, lighting and spring physics.
+   Keep compact layout and the current theme's palette. */
+:where(.apple-button) {
+  --tint:var(--primary,#5686fa);
+  min-height:0; padding:0; white-space:normal; background:transparent;
+  font:inherit; letter-spacing:inherit; color:inherit; box-shadow:none;
+}
+.apple-button:is([class*="btn-primary"],.btn-secondary,.btn-ghost,.pwa-btn,.nav-btn,.pwa-dock-btn,.icon-btn,.pwa-icon-btn) {
+  border-radius:999px;
+  box-shadow:inset 0 1px 0 #ffffff45,inset 0 -1px 0 #ffffff13,0 3px 9px #0e143411;
+}
+.apple-button:focus-visible {outline:2px solid var(--primary-soft,#679aff); outline-offset:2px}
+.qw-staff {display:grid;gap:8px;min-width:0;font-size:13px}
+.qw-staff section {max-height:180px;overflow:auto}
+.qw-staff form,.qw-staff section>div {display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 0}
+.qw-staff section>div {border-top:1px solid var(--border,#8884)}
+.qw-staff span,.qw-staff input,.qw-staff select {flex:1 1 105px;min-width:0;overflow-wrap:anywhere}
+.qw-staff :is(button,input,select) {border:1px solid var(--border,#8885);padding:8px 11px;background:color-mix(in srgb,var(--primary,#5794ff) 12%,transparent);color:inherit;border-radius:16px}
+.qw-staff input {font-size:16px}
+.qw-staff option {background:var(--bg1,#242633);color:var(--text,white)}
+.qw-staff output {color:var(--muted)}
+:is(.day-pill,.pwa-day-pill,.lesson-subject,.pwa-lesson-subj) {
+  --glint:28% 0%;
+  position:relative; isolation:isolate;
+  background-image:radial-gradient(ellipse at var(--glint),#ffffff27,transparent 72%);
+  box-shadow:inset 0 1px 1px #ffffff57,inset 0 -1px 1px #ffffff1a,0 3px 10px #080c2214;
+  backdrop-filter:blur(9px) saturate(1.55);
+  -webkit-backdrop-filter:blur(9px) saturate(1.55);
+  transition:scale .38s cubic-bezier(.2,1.7,.3,1),rotate .34s cubic-bezier(.2,1.6,.3,1),background-color .2s;
+}
+:is(.lesson-subject,.pwa-lesson-subj) {
+  display:inline-block; padding:5px 10px; border:1px solid #ffffff24;
+  border-radius:13px; overflow-wrap:anywhere; max-width:100%;
+  background-color:color-mix(in srgb,var(--primary,#668bfd) 9%,transparent);
+  transform-origin:30% 50%;
+}
+:is(.day-pill,.pwa-day-pill):not(.active) {
+  background-color:color-mix(in srgb,var(--text) 6%,transparent);
+  border-color:color-mix(in srgb,var(--text) 21%,transparent);
+}
+.day-pill,.pwa-day-pill {touch-action:pan-x pan-y;border-radius:15px}
+@supports (backdrop-filter:url("#qwiz-rim")) {
+  :is(.day-pill,.pwa-day-pill,.lesson-subject,.pwa-lesson-subj):is(:hover,:active) {
+    backdrop-filter:url("#qwiz-rim") blur(2px) saturate(1.65);
+  }
+}
+@keyframes qw-jelly {
+  0%,100% {transform:scale(1)}
+  19% {transform:scale(1.065,.89) skewX(-2deg)}
+  40% {transform:scale(.97,1.095) skewX(1deg)}
+  61% {transform:scale(1.025,.965)}
+  82% {transform:scale(.995,1.02)}
+}
+@media (prefers-reduced-motion:no-preference) {
+  :root:not([data-reduce-motion="true"]) :is(.lesson-card.expanded .lesson-subject,.pwa-lesson-head[aria-expanded="true"] .pwa-lesson-subj) {animation:qw-jelly .52s ease-out}
+  @media (hover:hover) {
+    :root:not([data-reduce-motion="true"]) :is(.day-pill,.pwa-day-pill,.lesson-subject,.pwa-lesson-subj):hover {
+      scale:1.075 1.09;rotate:var(--tilt,1deg);z-index:3;
+    }
+  }
+}
+.days-bottom .days-strip-horizontal,.pwa-days-bottom-inner {
+  border-radius:27px;border:1px solid #ffffff44;
+  background:color-mix(in srgb,var(--card,var(--surface)) 52%,transparent);
+  backdrop-filter:blur(23px) saturate(1.65);-webkit-backdrop-filter:blur(23px) saturate(1.65);
+  box-shadow:0 12px 32px #0003,inset 0 1px 1px #fff4;
+}
+.days-bottom .days-strip-horizontal {
+  align-self:center; width: min(94%, 890px); padding:0 10px; position:relative; z-index:4;
+}
+.days-scroll-x {padding:9px 5px}
+.days-bottom .day-pill {min-width:84px;border-radius:19px}
+.days-bottom .days-strip-horizontal .icon-btn {height:38px!important}
+.pwa-days-bottom-inner {padding:7px;border-radius:23px}
+.pwa-body-layout.nav-bottom .pwa-days-bottom-bar {bottom:76px}
+.pwa-body-layout.has-days-bottom .pwa-main {padding-bottom:108px}
+.pwa-body-layout.nav-bottom.has-days-bottom .pwa-main {padding-bottom:185px}
+.pwa-dock.cached {grid-template-columns:repeat(2,1fr)}
+.pwa-dock.cached .pwa-dock-slider {width:calc((100% - 8px)/2)}
+.qw-offline {display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;padding:9px;font-size:13px}

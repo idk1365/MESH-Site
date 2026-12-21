@@ -1,7 +1,10 @@
-const CACHE_NAME = 'qwizmesh-pwa-v1.0r-4';
+const CACHE_NAME = 'qwizmesh-pwa-v1.1r-1';
 const APP_SHELL = [
   './',
   './index.html',
+  './apple-buttons.js',
+  './qwiz-ui.js',
+  './qwiz-ui.css',
   './pwa-app.css',
   './pwa-app.js',
   './manifest.webmanifest',

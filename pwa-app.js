@@ -1,5 +1,5 @@
 /* ============================================================
-   QwizМЭШ 1.0R — Mobile Web App (PWA) Full PC-Parity Controller
+   QwizМЭШ 1.1R — Mobile Web App (PWA) Full PC-Parity Controller
    Zero innerHTML for untrusted data. No .lg-* custom class collisions.
    ============================================================ */
 (function () {
@@ -17,49 +17,49 @@
 
     const BUILTIN_THEMES = [
         {
-            format: 'qwiztheme', schemaVersion: 1, id: 'purple', name: 'Тёмно-фиолетовая', author: 'QwizМЭШ', version: '1.0R',
+            format: 'qwiztheme', schemaVersion: 1, id: 'purple', name: 'Тёмно-фиолетовая', author: 'QwizМЭШ', version: '1.1R',
             description: 'Фирменная тёмно-фиолетовая палитра QwizМЭШ', mode: 'dark', builtin: true,
             colors: { bg1: '#1a1128', bg2: '#0f0a1a', sidebar: '#1c1428', card: '#2a1d40', cardHover: '#3a2955', border: '#4a3a70', borderHover: '#6b5a95', primary: '#8b5cf6', primarySoft: '#a78bfa', accentBg: '#2d1f4a', text: '#ede9fe', muted: '#9b8fc0', divider: '#2c1f42', grade5: '#4ade80', grade4: '#60a5fa', grade3: '#fbbf24', grade2: '#f87171', replacedBg: '#fb923c' },
             effects: { glassBlur: 18, cardRadius: 16, cardOpacity: 0.84, liquidGlass: false },
             wallpaper: { type: 'none', url: '', opacity: 0.35, playbackRate: 0.6 }
         },
         {
-            format: 'qwiztheme', schemaVersion: 1, id: 'sakura-glass-light', name: 'Sakura Glass (Светлая)', author: 'QwizМЭШ', version: '1.0R',
+            format: 'qwiztheme', schemaVersion: 1, id: 'sakura-glass-light', name: 'Sakura Glass (Светлая)', author: 'QwizМЭШ', version: '1.1R',
             description: 'Ультра-прозрачное жидкое стекло поверх сакуры и молний', mode: 'light', builtin: true,
             colors: { bg1: '#fff3f7', bg2: '#ffe2ec', sidebar: '#fff8fa', card: '#ffffff', cardHover: '#fff0f5', border: '#fbcfe8', borderHover: '#f472b6', primary: '#e11d48', primarySoft: '#f43f5e', accentBg: '#ffe4ec', text: '#280d19', muted: '#7d465c', divider: '#fbd5e5', grade5: '#16a34a', grade4: '#2563eb', grade3: '#d97706', grade2: '#dc2626', replacedBg: '#ea580c' },
             effects: { glassBlur: 20, cardRadius: 20, cardOpacity: 0.38, liquidGlass: true, glassPreset: 'standard' },
             wallpaper: { type: 'video', url: 'media/bg_sakura.mp4', opacity: 0.92, blur: 10, saturate: 1.22, playbackRate: 0.85, scale: 1.12 }
         },
         {
-            format: 'qwiztheme', schemaVersion: 1, id: 'sakura-glass-dark', name: 'Sakura Glass (Тёмная)', author: 'QwizМЭШ', version: '1.0R',
+            format: 'qwiztheme', schemaVersion: 1, id: 'sakura-glass-dark', name: 'Sakura Glass (Тёмная)', author: 'QwizМЭШ', version: '1.1R',
             description: 'Ночная сакура в грозу с жидким стеклом', mode: 'dark', builtin: true,
             colors: { bg1: '#140818', bg2: '#09040d', sidebar: '#1a0c20', card: '#24112d', cardHover: '#31173d', border: '#5e2c6d', borderHover: '#f472b6', primary: '#ec4899', primarySoft: '#f9a8d4', accentBg: '#361642', text: '#fdf2f8', muted: '#e4c7ed', divider: '#381b45', grade5: '#34d399', grade4: '#60a5fa', grade3: '#fbbf24', grade2: '#fb7185', replacedBg: '#fb923c' },
             effects: { glassBlur: 22, cardRadius: 20, cardOpacity: 0.36, liquidGlass: true, glassPreset: 'standard' },
             wallpaper: { type: 'video', url: 'media/bg_sakura.mp4', opacity: 0.92, blur: 10, saturate: 1.22, playbackRate: 0.85, scale: 1.12 }
         },
         {
-            format: 'qwiztheme', schemaVersion: 1, id: 'light', name: 'Светлая', author: 'QwizМЭШ', version: '1.0R',
+            format: 'qwiztheme', schemaVersion: 1, id: 'light', name: 'Светлая', author: 'QwizМЭШ', version: '1.1R',
             description: 'Чистая дневная тема с индиго-акцентом', mode: 'light', builtin: true,
             colors: { bg1: '#f7f7fb', bg2: '#e6e7f2', sidebar: '#ffffff', card: '#ffffff', cardHover: '#f5f5fc', border: '#d8d8e8', borderHover: '#a8a8d0', primary: '#6366f1', primarySoft: '#818cf8', accentBg: '#e0e7ff', text: '#1f2033', muted: '#6b6f85', divider: '#e5e7eb', grade5: '#16a34a', grade4: '#2563eb', grade3: '#d97706', grade2: '#dc2626', replacedBg: '#ea580c' },
             effects: { glassBlur: 14, cardRadius: 16, cardOpacity: 0.92, liquidGlass: false },
             wallpaper: { type: 'none', url: '', opacity: 0.35, playbackRate: 0.6 }
         },
         {
-            format: 'qwiztheme', schemaVersion: 1, id: 'dark', name: 'Тёмная', author: 'QwizМЭШ', version: '1.0R',
+            format: 'qwiztheme', schemaVersion: 1, id: 'dark', name: 'Тёмная', author: 'QwizМЭШ', version: '1.1R',
             description: 'Нейтральная графитовая тема для повседневной учёбы', mode: 'dark', builtin: true,
             colors: { bg1: '#1e1e22', bg2: '#111114', sidebar: '#202024', card: '#28282f', cardHover: '#3e3e48', border: '#454552', borderHover: '#70708a', primary: '#818cf8', primarySoft: '#a5b4fc', accentBg: '#2a2a3a', text: '#e8e8f0', muted: '#9a9aa8', divider: '#2a2a32', grade5: '#4ade80', grade4: '#60a5fa', grade3: '#fbbf24', grade2: '#f87171', replacedBg: '#fb923c' },
             effects: { glassBlur: 16, cardRadius: 16, cardOpacity: 0.88, liquidGlass: false },
             wallpaper: { type: 'none', url: '', opacity: 0.35, playbackRate: 0.6 }
         },
         {
-            format: 'qwiztheme', schemaVersion: 1, id: 'sea', name: 'Морская (Liquid Glass)', author: 'QwizМЭШ', version: '1.0R',
+            format: 'qwiztheme', schemaVersion: 1, id: 'sea', name: 'Морская (Liquid Glass)', author: 'QwizМЭШ', version: '1.1R',
             description: 'Самая стеклянная тема поверх морских волн', mode: 'dark', builtin: true,
             colors: { bg1: '#0a1e32', bg2: '#051428', sidebar: '#0f2540', card: '#1c2e4a', cardHover: '#243a5c', border: '#5fa8d3', borderHover: '#90e0ef', primary: '#38bdf8', primarySoft: '#7dd3fc', accentBg: '#1a3d5f', text: '#f0f9ff', muted: '#bae6fd', divider: '#234560', grade5: '#4ade80', grade4: '#60a5fa', grade3: '#fbbf24', grade2: '#f87171', replacedBg: '#fb923c' },
             effects: { glassBlur: 18, cardRadius: 20, cardOpacity: 0.28, liquidGlass: true, glassPreset: 'ultra' },
             wallpaper: { type: 'video', url: 'media/bg1.mp4', opacity: 0.94, blur: 0, saturate: 1.25, playbackRate: 0.65, scale: 1.08 }
         },
         {
-            format: 'qwiztheme', schemaVersion: 1, id: 'winter', name: 'Зимняя (видео)', author: 'QwizМЭШ', version: '1.0R',
+            format: 'qwiztheme', schemaVersion: 1, id: 'winter', name: 'Зимняя (видео)', author: 'QwizМЭШ', version: '1.1R',
             description: 'Живой зимний видео-фон с ледяным голубым акцентом', mode: 'dark', builtin: true,
             colors: { bg1: '#141a2c', bg2: '#0a0f1e', sidebar: '#1a2238', card: '#222b42', cardHover: '#303b58', border: '#46547a', borderHover: '#6a7aa8', primary: '#38bdf8', primarySoft: '#7dd3fc', accentBg: '#1f2d4d', text: '#e8f1ff', muted: '#9cb2d6', divider: '#2a3552', grade5: '#4ade80', grade4: '#60a5fa', grade3: '#fbbf24', grade2: '#f87171', replacedBg: '#fb923c' },
             effects: { glassBlur: 16, cardRadius: 16, cardOpacity: 0.68, liquidGlass: false },
@@ -148,7 +148,7 @@
         sub.style.fontSize = '12px';
         sub.style.color = 'var(--muted)';
         sub.style.marginTop = '2px';
-        pInfo.append(el('strong', '', 'QwizМЭШ 1.0R · Web App'), sub);
+        pInfo.append(el('strong', '', 'QwizМЭШ 1.1R · Web App'), sub);
         preview.append(icon, pInfo);
         container.appendChild(preview);
 
@@ -247,7 +247,7 @@
     }
 
     // ============================================================
-    // STANDALONE MOBILE WEB APP (QwizМЭШ 1.0R — FULL PC PARITY)
+    // STANDALONE MOBILE WEB APP (QwizМЭШ 1.1R — FULL PC PARITY)
     // ============================================================
     const root = document.getElementById('qwizPwaRoot');
     if (!root) return;
@@ -313,7 +313,7 @@
         // Overview state
         schoolInfoOpen: false,
         // AI state
-        aiMessages: [{ role: 'ai', text: 'Привет! Я ИИ-помощник QwizМЭШ 1.0R. Я вижу твоё расписание, оценки и рейтинг — спрашивай что угодно!' }],
+        aiMessages: [{ role: 'ai', text: 'Привет! Я ИИ-помощник QwizМЭШ 1.1R. Я вижу твоё расписание, оценки и рейтинг — спрашивай что угодно!' }],
         aiBusy: false,
         aiUnrestricted: false,
         // Settings state
@@ -330,6 +330,7 @@
         themeSheetOpen: false,
         profileSheetOpen: false,
         adminSheetOpen: false,
+        adminLogin: '', adminRole: '', reading: false,
         adminUnlocked: false,
         adminPwd: '',
         adminPwdErr: '',
@@ -875,6 +876,18 @@
     }
 
     // ---------- API Calls ----------
+    function clearDiary() {
+        state.dashboard = null;
+        state.historyCache = {};
+        state.lessonDetailsCache = {};
+        state.aiMessages = [];
+        state.expandedLessonKey = '';
+        state.tab = 'diary';
+        state.reading = false;
+        setLocalMesToken('');
+        try { localStorage.removeItem(CACHE_KEY); } catch {}
+    }
+
     async function apiJson(path, body) {
         const resp = await fetch(`${QWIZ_API}${path}`, {
             method: 'POST',
@@ -884,6 +897,14 @@
         const data = await resp.json().catch(() => ({}));
         if (!resp.ok) {
             const err = new Error(data.detail || `Ошибка HTTP ${resp.status}`);
+            if (resp.status === 403 && String(data.detail).includes('QWIZ_BANNED')
+                && body.session_token && body.session_token === state.sessionToken) {
+                clearDiary();
+                state.sessionToken = '';
+                state.authFeedback = 'Аккаунт заблокирован';
+                try { localStorage.removeItem(WEB_SESSION_KEY); } catch {}
+                render();
+            }
             err.status = resp.status;
             err.detail = data.detail || '';
             throw err;
@@ -1146,12 +1167,14 @@
 
     async function loadDashboard(isManual = false) {
         if (!state.sessionToken) return;
+        const loadingSession = state.sessionToken;
         state.loading = true;
         state.errorText = '';
         if (!state.dashboard) {
             const cached = loadJsonLS(CACHE_KEY, null);
             if (cached && cached.data) {
                 state.dashboard = cached.data;
+                if (!state.selectedDay) state.selectedDay = todayIso();
                 state.cacheSavedAt = cached.savedAt || 0;
                 state.isOfflineCache = true;
                 if (cached.data.state) state.serverState = cached.data.state;
@@ -1176,9 +1199,17 @@
             if (tokRes && tokRes.access_token) serverToken = String(tokRes.access_token).trim();
         } catch {}
 
+        if (loadingSession !== state.sessionToken) { state.loading = false; return; }
         if (serverState) state.serverState = serverState;
+        if (serverState?.maintenance) {
+            if (!state.selectedDay) state.selectedDay = todayIso();
+            state.loading = false;
+            render();
+            return;
+        }
 
-        if (authInvalid && !getLocalMesToken()) {
+        if (authInvalid) {
+            clearDiary();
             state.sessionToken = '';
             try { localStorage.removeItem(WEB_SESSION_KEY); } catch {}
             state.authFeedback = 'Сессия истекла. Войдите снова.';
@@ -1199,8 +1230,16 @@
         if (activeToken) {
             setLocalMesToken(activeToken);
             if (activeToken === localToken && localExp > serverExp && state.sessionToken) {
-                // Background sync newer local token to server without blocking UI
-                apiJson('/account/token/sync', { session_token: state.sessionToken, token: activeToken }).catch(() => {});
+                try { await apiJson('/account/token/sync', {session_token:state.sessionToken,token:activeToken}); }
+                catch(err) {
+                    if (err.status === 409 || err.status === 403) {
+                        clearDiary();
+                        state.errorText = err.message;
+                        state.loading = false;
+                        render();
+                        return;
+                    }
+                }
             }
         }
 
@@ -1217,6 +1256,7 @@
         // 3. Fetch lessons, marks, ratings DIRECTLY from school.mos.ru via browser CORS (~150ms!)
         try {
             const data = await fetchDirectMesDashboard(activeToken, accountMeta, serverState);
+            if (state.sessionToken !== loadingSession || state.serverState?.maintenance) return;
             state.dashboard = data;
             state.tokenExpired = false;
             state.isOfflineCache = false;
@@ -1251,7 +1291,7 @@
     }
 
     async function ensureLessonDetails(lesson) {
-        if (!state.dashboard || !lesson || !lesson.eventId) return;
+        if (state.serverState?.maintenance || !state.dashboard || !lesson || !lesson.eventId) return;
         const key = `${lesson.eventId}_${lesson.replaced ? '1' : '0'}`;
         if (state.lessonDetailsCache[key]) return;
         state.lessonDetailsCache[key] = { loading: true, teacher: '', replacementTeacher: '' };
@@ -1259,9 +1299,9 @@
         const token = getLocalMesToken();
         const pHdr = state.dashboard.profile_id ? { 'profile-id': String(state.dashboard.profile_id) } : {};
         try {
-            const src = (lesson.source && String(lesson.source).toUpperCase() === 'FACT') ? 'FACT' : 'PLAN';
+            const src = (!lesson.replaced && lesson.source && String(lesson.source).toUpperCase() === 'FACT') ? 'FACT' : 'PLAN';
             const plan = await mesFetch(`/api/family/mobile/v1/lesson_schedule_items/${lesson.eventId}?student_id=${state.dashboard.student_id}&type=${src}`, token, pHdr);
-            const teacher = plan ? extractPersonName(plan.teacher) : '';
+            const teacher = plan ? extractPersonName(plan.original_teacher || plan.plan_teacher || plan.teacher) : '';
             let replacementTeacher = '';
             if (lesson.replaced) {
                 const fact = await mesFetch(`/api/family/mobile/v1/lesson_schedule_items/${lesson.eventId}?student_id=${state.dashboard.student_id}&type=FACT`, token, pHdr);
@@ -1548,7 +1588,7 @@
         const wm = el('span', 'pwa-wordmark');
         brandBtn.append(
             wm,
-            el('span', 'pwa-ver-pill', '1.0R'),
+            el('span', 'pwa-ver-pill', '1.1R'),
             el('span', pwaStateInfo.isRealStandalone ? 'pwa-mode-badge' : 'pwa-mode-badge is-web', pwaStateInfo.isRealStandalone ? 'Web App' : 'Preview')
         );
         brandBtn.addEventListener('click', () => {
@@ -1622,7 +1662,7 @@
         icon.src = 'icons/icon-180.png';
         icon.alt = 'QwizМЭШ';
         icon.className = 'pwa-auth-icon';
-        hero.append(icon, el('h1', '', 'QwizМЭШ 1.0R'), el('p', '', 'Войдите в QwizАккаунт: расписание, оценки и архив, обзор, ИИ и QwizThemes — 1 в 1 как на ПК.'));
+        hero.append(icon, el('h1', '', 'QwizМЭШ 1.1R'), el('p', '', 'Войдите в QwizАккаунт: расписание, оценки и архив, обзор, ИИ и QwizThemes — 1 в 1 как на ПК.'));
         wrap.appendChild(hero);
 
         const card = el('div', 'pwa-card');
@@ -1664,6 +1704,7 @@
                 else if (state.authMode === 'rebind') res = await apiJson('/account/rebind', Object.assign(payload, { token: tokIn.value.trim() }));
                 else res = await apiJson('/login', payload);
                 if (res && res.session_token) {
+                    clearDiary();
                     state.sessionToken = res.session_token;
                     try { localStorage.setItem(WEB_SESSION_KEY, res.session_token); } catch {}
                     state.authFeedback = ''; state.authBusy = false;
@@ -1764,7 +1805,7 @@
             mkLink('https://github.com/idk1365/QwizThemes', 'QwizThemes'),
             mkLink('https://idk1365.github.io/MESH-Site/?site=1', 'Сайт')
         );
-        foot.append(row, el('div', 'pwa-about-divider'), el('div', '', '© 2026 QwizМЭШ · 1.0R · Работает на базе OctoDiary API'));
+        foot.append(row, el('div', 'pwa-about-divider'), el('div', '', '© 2026 QwizМЭШ · 1.1R · Работает на базе OctoDiary API'));
         return foot;
     }
 
@@ -1825,7 +1866,8 @@
         );
         const cdzBtn = el('a', 'pwa-btn pwa-btn-ghost pwa-btn-sm', 'ЦДЗ');
         cdzBtn.href = 'https://uchebnik.mos.ru/'; cdzBtn.target = '_blank'; cdzBtn.rel = 'noopener';
-        toolbar.append(leftGrp, cdzBtn);
+        toolbar.append(leftGrp);
+        if (!state.serverState?.maintenance) toolbar.append(cdzBtn);
         main.appendChild(toolbar);
 
         const layout = el('div', 'pwa-diary-layout days-' + daysPos);
@@ -1865,7 +1907,7 @@
                     sumBtn.style.borderStyle = 'dashed';
                     sumBtn.style.color = 'var(--primary-soft)';
                     sumBtn.addEventListener('click', () => askAiAbout(`Сделай краткую и понятную сводку ДЗ на ${prettyDayLong(dayStr)}.`));
-                    dh.appendChild(sumBtn);
+                    if (!state.serverState?.maintenance) dh.appendChild(sumBtn);
                 }
                 feed.appendChild(dh);
 
@@ -1888,6 +1930,7 @@
                         const card = el('div', 'pwa-lesson-card' + (state.settings.compact_cards ? ' compact' : '') + (stFlag === 'current' ? ' is-current' : stFlag === 'next' ? ' is-next' : ''));
 
                         const head = el('button', 'pwa-lesson-head');
+                        head.setAttribute('aria-expanded', String(isExp));
                         head.type = 'button';
                         head.appendChild(el('span', 'pwa-lesson-num', String(lesson.num)));
                         const body = el('div', 'pwa-lesson-body');
@@ -1927,12 +1970,14 @@
                             const det = el('div', 'pwa-lesson-detail');
                             const dk = `${lesson.eventId}_${lesson.replaced ? '1' : '0'}`;
                             const dCache = state.lessonDetailsCache[dk];
-                            const teacher = lesson.teacher || (dCache && dCache.teacher) || '';
-                            const rTeacher = lesson.replacementTeacher || (dCache && dCache.replacementTeacher) || '';
+                            const teacher = dCache?.teacher || (!lesson.replaced ? lesson.teacher : '');
+                            const rTeacher = dCache?.replacementTeacher || lesson.replacementTeacher || (lesson.replaced && lesson.source === 'FACT' ? lesson.teacher : '');
                             if (dCache && dCache.loading) det.appendChild(el('div', 'pwa-detail-label', 'Загрузка учителя…'));
-                            else if (teacher || rTeacher) {
+                            else if (teacher || rTeacher || lesson.replaced) {
                                 const tr = el('div');
-                                tr.append(el('div', 'pwa-detail-label', lesson.replaced && rTeacher ? 'Заменяющий учитель' : 'Учитель'), el('div', '', (lesson.replaced && rTeacher) ? rTeacher : teacher));
+                                tr.append(el('div', 'pwa-detail-label', lesson.replaced ? 'Основной учитель' : 'Учитель'),
+                                    el('div', '', teacher && teacher !== rTeacher ? teacher : 'Нет данных в плане'));
+                                if (lesson.replaced) tr.append(el('div','pwa-detail-label','Заменяет'),el('div','',rTeacher || 'Нет данных'));
                                 det.appendChild(tr);
                             }
                             const hwBox = el('div');
@@ -1952,7 +1997,7 @@
                             const aiB = el('button', 'pwa-btn pwa-btn-primary pwa-btn-sm', 'Разобрать с ИИ');
                             aiB.type = 'button';
                             aiB.addEventListener('click', () => askAiAbout(lesson.homework ? `Помоги с ДЗ по «${lesson.subject}»: ${lesson.homework}` : `Кратко объясни важные темы по «${lesson.subject}».`));
-                            ar.appendChild(aiB);
+                            if (!state.serverState?.maintenance) ar.appendChild(aiB);
                             det.appendChild(ar);
                             card.appendChild(det);
                         }
@@ -2787,7 +2832,7 @@
         const avB = el('button', 'pwa-btn pwa-btn-ghost pwa-btn-sm', 'Сменить фото'); avB.type = 'button'; avB.addEventListener('click', () => fi.click());
         const loB = el('button', 'pwa-btn pwa-btn-danger pwa-btn-sm', 'Выйти'); loB.type = 'button';
         loB.addEventListener('click', () => {
-            state.sessionToken = ''; state.dashboard = null; state.profileSheetOpen = false;
+            state.sessionToken = ''; clearDiary(); state.profileSheetOpen = false;
             try { localStorage.removeItem(WEB_SESSION_KEY); localStorage.removeItem(CACHE_KEY); } catch {}
             render();
         });
@@ -2823,10 +2868,11 @@
             const tok = ti.value.trim();
             if (!isValidMesJwt(tok)) { alert('Проверьте AUPD_TOKEN (должен начинаться с eyJ...).'); return; }
             sb.disabled = true;
+            try { await apiJson('/account/token/sync', {session_token:state.sessionToken,token:tok}); }
+            catch(err) { sb.disabled=false; alert(err.message); return; }
             setLocalMesToken(tok);
             ti.value = '';
             state.profileSheetOpen = false;
-            apiJson('/account/token/sync', { session_token: state.sessionToken, token: tok }).catch(() => {});
             sb.disabled = false;
             await loadDashboard(true);
         });
@@ -2837,13 +2883,20 @@
         return bd;
     }
 
+    function closeAdmin() {
+        state.adminSheetOpen = false;
+        state.adminUnlocked = false;
+        state.adminPwd = state.adminLogin = state.adminRole = state.adminPwdErr = '';
+        render();
+    }
+
     function renderAdminSheet() {
         const bd = el('div', 'pwa-sheet-backdrop');
         const sh = el('div', 'pwa-sheet');
         const hd = el('div', 'pwa-sheet-head');
         hd.appendChild(el('h3', '', 'Панель администратора'));
         const cl = el('button', 'pwa-icon-btn', '×'); cl.type = 'button'; cl.style.fontSize = '20px';
-        cl.addEventListener('click', () => { state.adminSheetOpen = false; render(); });
+        cl.addEventListener('click', () => { closeAdmin(); });
         hd.appendChild(cl); sh.appendChild(hd);
 
         if (!state.adminUnlocked) {
@@ -2851,17 +2904,27 @@
             const pi = el('input', 'pwa-input'); pi.type = 'password'; pi.placeholder = 'Пароль администратора'; pi.value = state.adminPwd; pi.required = true;
             pi.addEventListener('input', (e) => { state.adminPwd = e.target.value; });
             const sb = el('button', 'pwa-btn pwa-btn-primary', state.adminBusy ? 'Проверка…' : 'Войти в панель'); sb.type = 'submit'; sb.disabled = state.adminBusy;
-            f.append(pi, sb);
+            const login = el('input', 'pwa-input');
+            login.placeholder = 'Ник Qwiz или @логин сотрудника';
+            login.value = state.adminLogin;
+            login.oninput = () => { state.adminLogin = login.value; };
+            f.append(el('small','','Владелец оставляет логин пустым'),login, pi, sb);
             f.addEventListener('submit', async (e) => {
                 e.preventDefault();
                 state.adminBusy = true; state.adminPwdErr = ''; render();
-                try { await apiJson('/admin/verify', { password: state.adminPwd.trim() }); state.adminUnlocked = true; }
+                try {
+                    const result = await apiJson('/admin/verify', { login:state.adminLogin,password:state.adminPwd });
+                    if (state.adminSheetOpen) { state.adminRole = result.role; state.adminUnlocked = true; }
+                }
                 catch (err) { state.adminPwdErr = err.message || 'Неверный пароль'; }
                 finally { state.adminBusy = false; render(); }
             });
             sh.appendChild(f);
             if (state.adminPwdErr) { const er = el('div', 'pwa-feedback', state.adminPwdErr); er.style.color = 'var(--grade2)'; sh.appendChild(er); }
         } else {
+            const host = el('div');
+            sh.append(host);
+            window.QwizStaff.mount(host, {login:state.adminLogin,password:state.adminPwd}, state.adminRole);
             const ad = state.adminDraft || { maintenance: false, enabled: false, title: '', text: '', image_b64: '', image_height: 150 };
             const mr = el('div', 'pwa-switch-row');
             const mt = el('button', 'pwa-toggle' + (ad.maintenance ? ' on' : '')); mt.type = 'button';
@@ -2878,18 +2941,18 @@
                 state.adminBusy = true; state.adminStatus = 'Сохранение…'; render();
                 try {
                     const announcement = { enabled: ad.enabled, title: ad.title.trim(), text: ad.text.trim(), image_b64: ad.image_b64 || '', image_height: ad.image_height || 150 };
-                    await apiJson('/admin/update', { password: state.adminPwd.trim(), maintenance: ad.maintenance, announcement });
+                    await apiJson('/admin/update', { login:state.adminLogin, password: state.adminPwd, maintenance: ad.maintenance, announcement });
                     state.serverState = { maintenance: ad.maintenance, announcement };
                     state.adminStatus = '✓ Сохранено на сервере';
                 } catch (err) { state.adminStatus = `Ошибка: ${err.message}`; }
                 finally { state.adminBusy = false; render(); }
             });
-            sh.append(mr, ar, ti, tx, sv);
+            if (state.adminRole !== 'moderator') sh.append(mr, ar, ti, tx, sv);
             if (state.adminStatus) sh.appendChild(el('div', 'pwa-feedback', state.adminStatus));
         }
 
         bd.appendChild(sh);
-        bd.addEventListener('click', (e) => { if (e.target === bd) { state.adminSheetOpen = false; render(); } });
+        bd.addEventListener('click', (e) => { if (e.target === bd) { closeAdmin(); } });
         return bd;
     }
 
@@ -2900,8 +2963,40 @@
         w.append(ic, el('h1', '', 'Технические работы'), el('p', '', (ann && ann.text) ? String(ann.text) : 'QwizМЭШ временно недоступен. Попробуйте зайти позже.'));
         const b = el('button', 'pwa-btn pwa-btn-primary', 'Проверить снова'); b.type = 'button'; b.style.maxWidth = '240px';
         b.addEventListener('click', () => state.sessionToken ? loadDashboard(true) : fetchServerStateOnly());
-        w.appendChild(b);
+        const view = el('button','pwa-btn pwa-btn-primary',state.dashboard ? 'Посмотреть расписание и ДЗ' : 'Нет сохранённого расписания');
+        view.disabled = !state.dashboard;
+        view.onclick = () => { state.tab='diary'; state.reading=true; render(); };
+        const settings = el('button','pwa-btn pwa-btn-ghost','Настройки и темы');
+        settings.onclick = () => { state.tab='settings'; state.reading=true; render(); };
+        const admin = el('button','pwa-btn pwa-btn-ghost','Администрирование');
+        admin.onclick = () => {
+            state.adminDraft = {...(ann || {}),maintenance:true};
+            state.adminSheetOpen=true;
+            render();
+        };
+        w.append(view,settings,b,admin);
         return w;
+    }
+
+    function renderSaved() {
+        const nav = el('div','qw-offline');
+        const switchTo = (label,tab) => {
+            const b = el('button','pwa-btn pwa-btn-sm '+(state.tab===tab?'pwa-btn-primary':'pwa-btn-ghost'),label);
+            b.disabled = tab==='diary' && !state.dashboard;
+            b.onclick = () => {state.reading=!!tab;state.tab=tab||'diary';render();};
+            nav.append(b);
+        };
+        switchTo('Расписание и ДЗ','diary');
+        switchTo('Настройки и темы','settings');
+        switchTo('Назад','');
+        const layout=el('div','pwa-body-layout nav-top'+(state.settings.days_position==='bottom'?' has-days-bottom':''));
+        const main=el('main','pwa-main');
+        const extra=el('div');
+        layout.append(main,extra);
+        root.append(nav,layout);
+        main.append(el('div','qw-offline','Техработы · '+(state.cacheSavedAt ? new Date(state.cacheSavedAt).toLocaleString('ru') : 'Нет сохранённых уроков')));
+        if (state.tab==='diary' && state.dashboard) renderDiaryTab(main,extra);
+        else renderSettingsTab(main);
     }
 
     // ---------- Mobile mos.ru Login / Handoff Sheet ----------
@@ -3018,10 +3113,11 @@
                 if (!m) { alert('В буфере обмена не найден токен МЭШ (eyJ...).'); return; }
                 const tok = m[0];
                 if (state.sessionToken) {
+                    try { await apiJson('/account/token/sync',{session_token:state.sessionToken,token:tok}); }
+                    catch (err) { alert(err.message); return; }
                     setLocalMesToken(tok);
                     state.mosSheetOpen = false;
                     stopMosPolling();
-                    apiJson('/account/token/sync', { session_token: state.sessionToken, token: tok }).catch(() => {});
                     await loadDashboard(true);
                 } else {
                     state.pendingMosToken = tok;
@@ -3061,7 +3157,9 @@
         applyThemeVariables(getActiveTheme());
         syncWallpaperLayer();
 
-        const nextMode = (state.serverState && state.serverState.maintenance && !state.adminSheetOpen)
+        document.documentElement.dataset.reduceMotion = String(state.settings.reduce_motion);
+        if (!state.serverState?.maintenance) state.reading = false;
+        const nextMode = (state.serverState && state.serverState.maintenance)
             ? 'maint'
             : (!state.sessionToken ? 'auth' : 'app');
 
@@ -3076,7 +3174,9 @@
             persistentModalsHost = null;
             Array.from(root.children).forEach((ch) => { if (ch !== wallpaperEl) root.removeChild(ch); });
             if (nextMode === 'maint') {
-                root.appendChild(renderMaintenanceOverlay());
+                if (state.reading) renderSaved();
+                else root.appendChild(renderMaintenanceOverlay());
+                if (state.adminSheetOpen) root.appendChild(renderAdminSheet());
                 return;
             }
             root.appendChild(renderTopbar());
@@ -3174,6 +3274,24 @@
         if (state.adminSheetOpen) persistentModalsHost.appendChild(renderAdminSheet());
         if (state.mosSheetOpen) persistentModalsHost.appendChild(renderMosAuthSheet());
     }
+
+    async function checkStatus() {
+        try {
+            const resp = await fetchWithTimeout(QWIZ_API+'/state',{cache:'no-store'},9000);
+            if (!resp.ok) return;
+            const st = await resp.json();
+            const was = Boolean(state.serverState?.maintenance);
+            if (was !== Boolean(st.maintenance)) {
+                state.serverState = st;
+                state.profileSheetOpen = state.notifOpen = state.mosSheetOpen = false;
+                render();
+                if (was && state.sessionToken) loadDashboard();
+            }
+            if (state.sessionToken) await apiJson('/account/status',{session_token:state.sessionToken});
+        } catch { /* Keep the last known state offline. */ }
+    }
+    setInterval(checkStatus, 45000);
+    window.addEventListener('focus', checkStatus);
 
     // Boot
     render();
