@@ -3174,9 +3174,9 @@
             persistentModalsHost = null;
             Array.from(root.children).forEach((ch) => { if (ch !== wallpaperEl) root.removeChild(ch); });
             if (nextMode === 'maint') {
-                if (state.reading) renderSaved();
-                else root.appendChild(renderMaintenanceOverlay());
                 if (state.adminSheetOpen) root.appendChild(renderAdminSheet());
+                else if (state.reading) renderSaved();
+                else root.appendChild(renderMaintenanceOverlay());
                 return;
             }
             root.appendChild(renderTopbar());
