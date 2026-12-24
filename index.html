@@ -41,9 +41,14 @@
         })();
     </script>
     <link rel="stylesheet" href="pwa-app.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,500;0,8..60,600;0,8..60,700;0,8..60,800;1,8..60,500&display=swap" rel="stylesheet">
+    <script>
+        if (window.__QWIZ_PWA_STATE__.isPwa) {
+            const fonts = document.createElement('link');
+            fonts.rel = 'stylesheet';
+            fonts.href = 'https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,500;0,8..60,600;0,8..60,700;0,8..60,800;1,8..60,500&display=swap';
+            document.head.appendChild(fonts);
+        }
+    </script>
     <style>
         /* =========================================
            ЕДИНЫЕ РАДИУСЫ, ШРИФТЫ (В СТИЛЕ CLAUDE) И ТЕМЫ QwizМЭШ
@@ -540,61 +545,6 @@
         /* =========================================
            HERO
            ========================================= */
-        .hero {
-            padding: 64px 0 72px;
-            border-bottom: 1px solid var(--border);
-        }
-
-        .hero-grid {
-            display: grid;
-            grid-template-columns: 0.96fr 1.12fr;
-            gap: 44px;
-            align-items: center;
-        }
-
-        .hero-meta-top {
-            display: inline-block;
-            font-size: 12.5px;
-            font-weight: 700;
-            color: var(--primary-soft);
-            background: var(--accent-bg);
-            border: 1px solid var(--border);
-            padding: 4px 11px;
-            border-radius: var(--r-sm);
-            margin-bottom: 18px;
-        }
-
-        .hero h1 {
-            font-size: clamp(32px, 4.4vw, 50px);
-            font-weight: 800;
-            line-height: 1.1;
-            letter-spacing: -0.025em;
-            margin-bottom: 16px;
-        }
-
-        .hero-lead {
-            font-size: 16.5px;
-            color: var(--muted);
-            margin-bottom: 26px;
-            max-width: 490px;
-        }
-
-        .hero-actions {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin-bottom: 22px;
-        }
-
-        .hero-facts {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px 20px;
-            font-size: 13px;
-            color: var(--muted);
-            font-weight: 600;
-        }
-
         /* Макет окна приложения */
         .app-window {
             background: var(--surface);
@@ -605,10 +555,6 @@
             transition: transform 0.25s ease, border-color 0.25s ease;
         }
 
-        .app-window:hover {
-            transform: translateY(-2px);
-            border-color: var(--border-hover);
-        }
 
         .app-topbar {
             background: var(--sidebar);
@@ -1159,72 +1105,6 @@
             --glass-shine: 0.7;
         }
 
-        /* Плавающая стеклянная кнопка «Скачать» внизу (сворачивается при прокрутке) */
-        .floating-dl-wrap {
-            position: fixed;
-            left: 0;
-            right: 0;
-            bottom: 20px;
-            display: flex;
-            justify-content: center;
-            pointer-events: none;
-            z-index: 95;
-        }
-
-        .floating-dl-btn {
-            pointer-events: auto;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            height: 44px;
-            padding: 0 18px;
-            border-radius: 999px;
-            text-decoration: none;
-            color: var(--text);
-            font-size: 13.5px;
-            font-weight: 700;
-            white-space: nowrap;
-            background: color-mix(in srgb, var(--primary) 34%, transparent);
-            border: 1px solid rgba(255, 255, 255, 0.34);
-            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.42);
-            backdrop-filter: blur(14px) saturate(1.55);
-            -webkit-backdrop-filter: blur(14px) saturate(1.55);
-            transition: padding 0.28s cubic-bezier(0.22, 1, 0.36, 1), gap 0.28s ease, transform 0.2s ease, opacity 0.24s ease;
-            --glass-bezel: 18;
-            --glass-depth: 26;
-            --glass-gap: 12;
-            --glass-ior: 1.58;
-            --glass-blur: 1;
-            --glass-rainbow: 1.0;
-            --glass-shine: 0.78;
-        }
-
-        [data-theme="light"] .floating-dl-btn,
-        [data-theme="sakura-light"] .floating-dl-btn {
-            color: #ffffff;
-            background: color-mix(in srgb, var(--primary) 76%, transparent);
-            border-color: rgba(255, 255, 255, 0.52);
-        }
-
-        .floating-dl-btn .dl-text {
-            display: inline-block;
-            max-width: 140px;
-            opacity: 1;
-            overflow: hidden;
-            transition: max-width 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
-        }
-
-        .floating-dl-btn.collapsed {
-            padding: 0 13px;
-            gap: 0;
-        }
-
-        .floating-dl-btn.collapsed .dl-text {
-            max-width: 0;
-            opacity: 0;
-        }
-
         .lg-host {
             backdrop-filter: none !important;
             -webkit-backdrop-filter: none !important;
@@ -1635,7 +1515,6 @@
             .mobile-menu-btn {
                 display: inline-flex;
             }
-            .hero-grid,
             .features-split,
             .shots-grid,
             .lg-layout {
@@ -1644,9 +1523,6 @@
         }
 
         @media (max-width: 680px) {
-            .hero {
-                padding: 40px 0 52px;
-            }
             section {
                 padding: 52px 0;
             }
@@ -1670,6 +1546,40 @@
         }
     </style>
     <link rel="stylesheet" href="./qwiz-ui.css">
+    <link rel="stylesheet" href="./landing/site.css">
+    <script type="module">
+        if (!window.__QWIZ_PWA_STATE__.isPwa) {
+            // Keep keyboard focus in the visible site dialog and restore it after closing.
+            for (const dialog of document.querySelectorAll('body > .overlay')) {
+                let trigger;
+                const controls = () => [...dialog.querySelectorAll('button, a[href], input')].filter(el => !el.disabled && el.getClientRects().length);
+                new MutationObserver(() => {
+                    if (dialog.classList.contains('open')) {
+                        trigger = document.activeElement;
+                        controls()[0]?.focus({preventScroll:true});
+                    } else {
+                        trigger?.focus({preventScroll:true});
+                    }
+                }).observe(dialog, {attributes:true, attributeFilter:['class']});
+                dialog.addEventListener('keydown', e => {
+                    if (e.key === 'Escape') {
+                        e.stopPropagation();
+                        dialog.classList.remove('open');
+                    }
+                    if (e.key !== 'Tab') return;
+                    const items = controls();
+                    const first = items[0], last = items[items.length-1];
+                    if (document.activeElement === (e.shiftKey ? first : last)) {
+                        e.preventDefault();
+                        (e.shiftKey ? last : first)?.focus();
+                    }
+                });
+            }
+            import('./landing/diary.js').catch(() => {
+                // The static, locally rendered cover remains available without WebGL.
+            });
+        }
+    </script>
     <script defer src="./apple-buttons.js"></script>
     <script defer src="./qwiz-ui.js"></script>
 </head>
@@ -1686,12 +1596,12 @@
     <header class="header-bar">
         <div class="header-inner">
             <a href="#top" class="brand-group">
-                <span class="brand-mark" aria-hidden="true">M</span>
-                <span class="brand-name">QwizМЭШ</span>
+                <span class="brand-name">Qwiz<img class="site-mark" src="icons/mesh-wordmark-alpha.png" width="56" height="17" alt="МЭШ"></span>
                 <span class="version-tag">1.1R</span>
             </a>
 
             <nav class="nav-tabs" aria-label="Разделы сайта">
+                <a href="#preview" class="nav-tab">Дневник</a>
                 <a href="#mobile-pwa" class="nav-tab">На телефон</a>
                 <a href="#features" class="nav-tab">Возможности</a>
                 <a href="#themes-glass" class="nav-tab">Темы</a>
@@ -1702,25 +1612,18 @@
 
             <div class="header-actions">
                 <div class="theme-picker" id="themePicker">
-                    <button class="theme-trigger" id="themeTrigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="Выбрать тему оформления">
+                    <button class="theme-trigger" id="themeTrigger" type="button" aria-controls="themeMenu" aria-expanded="false" aria-label="Выбрать тему оформления">
                         <span class="theme-dot-sm" id="currentThemeDot" style="background:var(--primary);"></span>
                         <span class="theme-label" id="currentThemeName">Тёмная</span>
                     </button>
-                    <div class="theme-menu" id="themeMenu" role="listbox" aria-label="Темы оформления"></div>
+                    <div class="theme-menu" id="themeMenu" role="group" aria-label="Темы оформления"></div>
                 </div>
 
-                <button type="button" class="btn-secondary js-open-pwa-install" style="padding:7px 12px; font-size:12.5px; border-radius:10px; gap:6px; white-space:nowrap;" aria-label="Установить QwizМЭШ на телефон по QR-коду">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 17h4v4h-4"/>
-                    </svg>
-                    <span>На телефон · QR</span>
-                </button>
-
-                <a href="https://github.com/idk1365/QwizMESH-Releases/releases/latest" class="btn-primary-sm" target="_blank" rel="noopener">
+                <a href="https://github.com/idk1365/QwizMESH-Releases/releases/download/v1.1R/QwizMESH_Setup_1.1R.exe" class="btn-primary-sm" target="_blank" rel="noopener">
                     Скачать 1.1R
                 </a>
 
-                <button class="mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="Открыть меню" aria-expanded="false">
+                <button class="mobile-menu-btn" aria-controls="mobileDrawer" id="mobileMenuBtn" type="button" aria-label="Открыть меню" aria-expanded="false">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
                         <path d="M4 7h16M4 12h16M4 17h16"/>
                     </svg>
@@ -1729,55 +1632,61 @@
         </div>
 
         <div class="mobile-drawer" id="mobileDrawer">
+            <a href="#preview" class="nav-tab">Дневник</a>
             <a href="#mobile-pwa" class="nav-tab">На телефон</a>
             <a href="#features" class="nav-tab">Возможности</a>
             <a href="#themes-glass" class="nav-tab">Темы</a>
             <a href="#screenshots" class="nav-tab">Скриншоты</a>
             <a href="#account-manager" class="nav-tab">QwizАккаунт</a>
             <a href="#faq" class="nav-tab">Вопросы</a>
-            <a href="https://github.com/idk1365/QwizMESH-Releases/releases/latest" class="btn-primary-sm" target="_blank" rel="noopener">
+            <a href="https://github.com/idk1365/QwizMESH-Releases/releases/download/v1.1R/QwizMESH_Setup_1.1R.exe" class="btn-primary-sm" target="_blank" rel="noopener">
                 Скачать QwizМЭШ 1.1R
             </a>
             <button type="button" class="btn-secondary js-open-pwa-install" style="width:100%; justify-content:center;">
-                Установить на телефон (Web App)
+                Установить на телефон
             </button>
         </div>
     </header>
 
     <main id="top">
         <!-- Первый экран -->
-        <section class="hero">
-            <div class="container">
-                <div class="hero-grid">
-                    <div>
-                        <span class="hero-meta-top">Публичный релиз 1.1R · Windows 10 / 11</span>
-                        <h1>Дневник МЭШ для компьютера на Tauri v2</h1>
-                        <p class="hero-lead">
-                            QwizМЭШ собирает расписание на две недели, оценки за все триместры и прошлые года, рейтинг в классе, ЦДЗ-браузер и ИИ-помощник в одном окне на Rust и React.
-                        </p>
-                        <div class="hero-actions">
-                            <a href="https://github.com/idk1365/QwizMESH-Releases/releases/latest" class="btn-primary btn-glass" data-glass="button" target="_blank" rel="noopener">
-                                <span class="lg-content">Скачать установщик 1.1R</span>
-                            </a>
-                            <button type="button" id="openPwaInstallBtn" class="btn-secondary btn-glass" data-glass="button">
-                                <span class="lg-content">Веб-приложение на телефон</span>
-                            </button>
-                            <a href="#account-manager" class="btn-secondary btn-glass" data-glass="button">
-                                <span class="lg-content">Проверить QwizАккаунт</span>
-                            </a>
-                        </div>
-                        <div class="hero-facts">
-                            <span>Стек: Rust + React + TypeScript</span>
-                            <span>Каталог тем QwizThemes</span>
-                            <span>Вход через mos.ru</span>
-                        </div>
+        <section class="hero" aria-labelledby="diary-title">
+            <div class="container hero-grid">
+                <div class="hero-copy">
+                    <h1 id="diary-title">Школьный<br>дневник МЭШ</h1>
+                    <p class="hero-lead">Расписание, оценки и домашние задания на компьютере и телефоне. ИИ поможет разобраться в сложной теме.</p>
+                    <div class="hero-actions">
+                        <a href="https://github.com/idk1365/QwizMESH-Releases/releases/download/v1.1R/QwizMESH_Setup_1.1R.exe" class="btn-primary btn-glass" data-glass="button">
+                            <span class="lg-content">
+                                <svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M0 0h9v9H0zm11 0h9v9h-9zM0 11h9v9H0zm11 0h9v9h-9z"/></svg>
+                                Скачать для Windows
+                            </span>
+                        </a>
+                        <button type="button" id="openPwaInstallBtn" class="btn-secondary btn-glass" data-glass="button">
+                            <span class="lg-content">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="5.5" y="2" width="13" height="20" rx="3"/><path d="M10 18.5h4"/></svg>
+                                На телефон
+                            </span>
+                        </button>
                     </div>
-
+                    <a class="try-link" href="#preview">Попробовать без входа
+                        <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M10 2v15m-6-6 6 6 6-6"/></svg>
+                    </a>
+                </div>
+                <div class="book-stage" aria-hidden="true">
+                    <div class="book-frame">
+                        <img width="1080" height="990" alt="" loading="lazy" src="./landing/diary.webp">
+                        <canvas></canvas>
+                    </div>
+                </div>
+                <div id="preview">
+                    <h2>Как устроен дневник</h2>
+                    <p>Переключай вкладки, чтобы посмотреть примеры расписания, оценок и диалога с ИИ.</p>
                     <!-- Интерактивное превью -->
                     <div class="app-window" aria-label="Интерактивный макет QwizМЭШ">
                         <div class="app-topbar">
                             <div class="app-brand">
-                                <span class="brand-mark" style="width:24px;height:24px;font-size:13px;" aria-hidden="true">M</span>
+
                                 <span>QwizМЭШ</span>
                                 <span class="version-tag">1.1R</span>
                             </div>
@@ -1894,30 +1803,29 @@
         </section>
 
         <!-- Установка на телефон по QR-коду (PWA) -->
-        <section id="mobile-pwa" style="padding: 36px 0 18px;">
+        <section id="mobile-pwa">
             <div class="container">
                 <div class="pwa-promo-card">
                     <div class="pwa-promo-left">
-                        <span class="version-tag" style="align-self:flex-start;">Мобильная версия · PWA 1.1R</span>
-                        <h2 style="margin:0; font-family:var(--font-serif); font-size:clamp(24px,3.2vw,34px); line-height:1.15;">
-                            QwizМЭШ в телефоне — 1 в 1 как на ПК
+                        <h2>
+                            Дневник на главном экране
                         </h2>
                         <p style="margin:0; color:var(--muted); font-size:15px; line-height:1.58; max-width:560px;">
-                            Ставится с браузера на iPhone и Android без App Store и Google Play, получает чёрную иконку МЭШ и автоматически запускается как отдельное приложение. Внутри всё то же, что на компьютере: <strong>Дневник</strong>, <strong>Оценки и архив прошлых лет</strong>, <strong>Обзор с рейтингом и турникетом</strong>, <strong>ИИ-помощник</strong>, <strong>каталог и конструктор QwizThemes</strong> и настройки панелей.
+                            Открой сайт в Safari на iPhone или в Chrome на Android и добавь его на главный экран. Дневник откроется в отдельном окне.
                         </p>
                         <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:4px;">
                             <button type="button" class="btn-primary btn-glass js-open-pwa-install" data-glass="button">
-                                <span class="lg-content">Установить / Инструкция</span>
+                                <span class="lg-content">Как установить</span>
                             </button>
                             <a href="?app=1" class="btn-secondary btn-glass" data-glass="button">
-                                <span class="lg-content">Предпросмотр веб-приложения</span>
+                                <span class="lg-content">Открыть в браузере</span>
                             </a>
                         </div>
                     </div>
 
                     <div class="pwa-promo-qr">
                         <img src="icons/qr-pwa.svg" alt="QR-код для установки QwizМЭШ на телефон" width="188" height="188" class="pwa-qr-img">
-                        <strong style="font-size:13.5px;">Наведите камеру телефона</strong>
+                        <strong style="font-size:13.5px;">Наведи камеру телефона</strong>
                         <div class="pwa-qr-hints">
                             <span>iOS: Safari → «На экран „Домой“»</span>
                             <span>Android: Chrome → «Установить»</span>
@@ -1931,16 +1839,14 @@
         <section id="features">
             <div class="container">
                 <div class="section-head">
-                    <div class="section-label">Возможности</div>
-                    <h2>Что внутри QwizМЭШ 1.1R</h2>
-                    <p>Приложение работает поверх API МЭШ и убирает лишнюю нагрузку с браузера.</p>
+                    <h2>Что ещё умеет QwizМЭШ</h2>
                 </div>
 
                 <div class="features-split">
                     <div class="feature-lead">
                         <h3>Оценки за все триместры и прошлые учебные годы</h3>
                         <p>
-                            Вкладки периодов, итоговая ведомость со всеми четвертями или триместрами, архив прошлых лет и расчёт, сколько пятёрок нужно до цели 4.5, 4.6 или 5.0.
+                            Сравни результаты по четвертям или триместрам и узнай, сколько пятёрок нужно для желаемого среднего балла.
                         </p>
                         <p style="margin-bottom:0;">
                             В разделе «Обзор» отображается место в классе, динамика за 30 дней, рейтинг по предметам и проходы через турникет.
@@ -1949,16 +1855,16 @@
 
                     <div class="feature-spec-list">
                         <div class="feature-spec-row">
-                            <strong>Ядро Rust + Tauri v2</strong>
-                            <span>Запросы к МЭШ выполняются асинхронно на Rust. Окно рендерится в WebView2 без тяжёлого Electron.</span>
+                            <strong>Доступ во время техработ</strong>
+                            <span>Если дневник уже сохранил расписание и задания на устройстве, их можно открыть даже во время техработ.</span>
                         </div>
                         <div class="feature-spec-row">
                             <strong>Расписание и замены</strong>
-                            <span>Две недели уроков, время перемен, кабинеты, бейджи замен и встроенный браузер ЦДЗ.</span>
+                            <span>В расписании на две недели видны кабинеты и время перемен. При замене можно узнать, кто проведёт урок.</span>
                         </div>
                         <div class="feature-spec-row">
                             <strong>ИИ-помощник</strong>
-                            <span>Сводка ДЗ за выбранный день, Markdown-списки, блоки кода и чистый вывод формул без сырого LaTeX.</span>
+                            <span>Соберёт задания на день, объяснит формулу или разберёт решение по шагам.</span>
                         </div>
                         <div class="feature-spec-row">
                             <strong>Ориентация панелей</strong>
@@ -1966,7 +1872,7 @@
                         </div>
                         <div class="feature-spec-row">
                             <strong>QwizАккаунт</strong>
-                            <span>Вход через окно mos.ru и автоматическое обновление токена МЭШ с хранением в зашифрованном виде.</span>
+                            <span>Войди через mos.ru. Приложение сохранит доступ и попросит подтверждение, когда оно понадобится.</span>
                         </div>
                     </div>
                 </div>
@@ -1985,10 +1891,9 @@
         <section id="themes-glass">
             <div class="container">
                 <div class="section-head">
-                    <div class="section-label">Темы и графика</div>
                     <h2>Liquid Glass и каталог QwizThemes</h2>
                     <p>
-                        Встроенные темы «Морская (Liquid Glass)» и обе версии «Sakura Glass» используют SVG-преломление и плавающий стеклянный док. Дополнительные темы в формате <code>.qwiztheme.json</code> устанавливаются из GitHub.
+                        Выбери тему и подвигай ползунки, чтобы увидеть, как меняются прозрачность и преломление стекла.
                     </p>
                 </div>
 
@@ -2011,7 +1916,7 @@
                                         <span class="grade-chip grade-5">5</span>
                                     </div>
                                     <div style="font-size:13px; opacity:0.95; line-height:1.5;" id="lgDemoDesc">
-                                        Прозрачные карточки с настоящим преломлением millkivey/liquid-glass и чётким контрастным текстом поверх фона.
+                                        Попробуй изменить преломление и посмотри на линии сетки у края карточки.
                                     </div>
                                 </div>
                             </div>
@@ -2025,7 +1930,7 @@
 
                         <div class="lg-controls">
                             <label>
-                                <span>Преломление (depth): <strong id="lgValDepth">32</strong> px</span>
+                                <span>Преломление: <strong id="lgValDepth">32</strong> px</span>
                                 <input type="range" id="lgRangeDepth" min="8" max="60" value="32">
                             </label>
                             <label>
@@ -2061,9 +1966,8 @@
         <section id="screenshots">
             <div class="container">
                 <div class="section-head">
-                    <div class="section-label">Интерфейс</div>
                     <h2>Скриншоты приложения</h2>
-                    <p>Нажмите на изображение, чтобы открыть в полном размере.</p>
+                    <p>Нажми на снимок, чтобы рассмотреть детали.</p>
                 </div>
 
                 <div class="shots-grid">
@@ -2094,9 +1998,8 @@
         <section id="account-manager">
             <div class="container">
                 <div class="section-head">
-                    <div class="section-label">Кабинет</div>
-                    <h2>Управление QwizАккаунтом в браузере</h2>
-                    <p>Регистрация, проверка срока действия токена МЭШ, смена аватарки и привязка нового <code>AUPD_TOKEN</code>, даже если приложение закрыто.</p>
+                    <h2>Твой QwizАккаунт</h2>
+                    <p>Здесь можно создать аккаунт, сменить аватар и обновить доступ к МЭШ.</p>
                 </div>
 
                 <div class="acct-box">
@@ -2154,9 +2057,12 @@
                         </div>
 
                         <form class="acct-form" id="acctAuthForm">
-                            <input type="text" class="acct-input" id="acctNickInput" placeholder="Никнейм (3–32 символа)" autocomplete="username" required>
-                            <input type="password" class="acct-input" id="acctPassInput" placeholder="Пароль (от 8 символов)" autocomplete="current-password" required>
+                            <label for="acctNickInput">Никнейм</label>
+                            <input type="text" class="acct-input" id="acctNickInput" placeholder="От 3 до 32 символов" autocomplete="username" required>
+                            <label for="acctPassInput">Пароль</label>
+                            <input type="password" class="acct-input" id="acctPassInput" placeholder="От 8 символов" autocomplete="current-password" required>
                             <div id="acctTokenWrap" style="display:none;">
+                                <label for="acctTokenInput">Токен МЭШ</label>
                                 <input type="password" class="acct-input" id="acctTokenInput" placeholder="AUPD_TOKEN из school.mos.ru / dnevnik.mos.ru">
                                 <div style="font-size:12px; color:var(--muted); margin-top:6px;">
                                     DevTools (F12) → Application → Cookies → <code>aupd_token</code>.
@@ -2175,7 +2081,6 @@
         <section id="faq">
             <div class="container">
                 <div class="section-head">
-                    <div class="section-label">Вопросы</div>
                     <h2>Частые вопросы</h2>
                 </div>
 
@@ -2229,14 +2134,14 @@
                 <div class="cta-row">
                     <div>
                         <h2>QwizМЭШ 1.1R для Windows</h2>
-                        <p>Установщик публикуется в разделе Releases на GitHub.</p>
+                        <p>Установщик для Windows 10 и 11.</p>
                     </div>
                     <div style="display:flex; flex-wrap:wrap; gap:10px;">
-                        <a href="https://github.com/idk1365/QwizMESH-Releases/releases/latest" class="btn-primary btn-glass" data-glass="button" target="_blank" rel="noopener">
+                        <a href="https://github.com/idk1365/QwizMESH-Releases/releases/download/v1.1R/QwizMESH_Setup_1.1R.exe" class="btn-primary btn-glass" data-glass="button" target="_blank" rel="noopener">
                             <span class="lg-content">Скачать 1.1R</span>
                         </a>
-                        <a href="https://github.com/idk1365/QwizMESH-Releases" class="btn-secondary btn-glass" data-glass="button" target="_blank" rel="noopener">
-                            <span class="lg-content">GitHub релизов</span>
+                        <a href="https://github.com/idk1365/QwizMESH-Releases/releases" class="btn-secondary btn-glass" data-glass="button" target="_blank" rel="noopener">
+                            <span class="lg-content">Все релизы</span>
                         </a>
                     </div>
                 </div>
@@ -2281,24 +2186,6 @@
         </div>
     </div>
 
-    <!-- Плавающая стеклянная кнопка «Скачать 1.1R» (сворачивается при прокрутке) -->
-    <div class="floating-dl-wrap">
-        <a
-            href="https://github.com/idk1365/QwizMESH-Releases/releases/latest"
-            class="floating-dl-btn"
-            id="floatingDlBtn"
-            data-glass="button"
-            target="_blank"
-            rel="noopener"
-            aria-label="Скачать QwizМЭШ 1.1R"
-        >
-            <svg class="lg-content" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
-                <path d="M12 3v12m0 0l-5-5m5 5l5-5M5 20h14"/>
-            </svg>
-            <span class="lg-content dl-text">Скачать 1.1R</span>
-        </a>
-    </div>
-
     <script>
         const THEMES = [
             { key: 'dark', name: 'Тёмная', dot: '#3b82f6' },
@@ -2327,6 +2214,7 @@
             try { localStorage.setItem('qwiz_site_theme', theme.key); } catch {}
             document.querySelectorAll('.theme-option, .theme-pill-btn').forEach(btn => {
                 btn.classList.toggle('active', btn.dataset.themeKey === theme.key);
+                btn.setAttribute('aria-pressed', String(btn.dataset.themeKey === theme.key));
             });
         }
 
@@ -2343,6 +2231,7 @@
             opt.append(label, dot);
             opt.addEventListener('click', () => {
                 applyTheme(t.key);
+                themeTrigger.focus();
                 themePicker.classList.remove('open');
                 themeTrigger.setAttribute('aria-expanded', 'false');
             });
@@ -2387,6 +2276,7 @@
                     const active = b === btn;
                     b.classList.toggle('active', active);
                     b.setAttribute('aria-selected', String(active));
+                    b.tabIndex = active ? 0 : -1;
                 });
                 document.querySelectorAll('.app-view').forEach(v => {
                     v.classList.toggle('active', v.id === 'view-' + view);
@@ -2394,6 +2284,22 @@
             });
         });
 
+        const demoTabs = [...document.querySelectorAll('.app-tab-btn')];
+        demoTabs.forEach((tab, i) => {
+            tab.id = 'tab-' + tab.dataset.view;
+            const panel = document.getElementById('view-' + tab.dataset.view);
+            panel.setAttribute('aria-labelledby', tab.id);
+            tab.setAttribute('aria-controls', panel.id);
+            tab.tabIndex = i === 0 ? 0 : -1;
+            tab.addEventListener('keydown', e => {
+                const keys = { ArrowRight: i+1, ArrowLeft: i-1, Home: 0, End: demoTabs.length-1 };
+                if (!(e.key in keys)) return;
+                e.preventDefault();
+                const next = demoTabs[(keys[e.key]+demoTabs.length)%demoTabs.length];
+                next.focus();
+                next.click();
+            });
+        });
         // Демо Liquid Glass (@millkivey/liquid-glass)
         const lgRangeDepth = document.getElementById('lgRangeDepth');
         const lgRangeAlpha = document.getElementById('lgRangeAlpha');
@@ -2425,7 +2331,7 @@
         const DEMO_PRESETS = {
             sea: {
                 title: 'Морская (Liquid Glass)',
-                desc: 'Самая прозрачная тема приложения с настоящим преломлением millkivey/liquid-glass и чётким контрастом.',
+                desc: 'Попробуй изменить преломление и посмотри на линии сетки у края карточки.',
                 bg: 'radial-gradient(220px circle at 20% 24%, rgba(56,189,248,0.58), transparent 62%), radial-gradient(260px circle at 82% 30%, rgba(236,72,153,0.45), transparent 64%), radial-gradient(240px circle at 54% 84%, rgba(139,92,246,0.48), transparent 62%), repeating-linear-gradient(-28deg, rgba(255,255,255,0.08) 0 12px, transparent 12px 36px), linear-gradient(135deg, #0d233a 0%, #163a5c 52%, #0c2233 100%)',
                 alpha: '20'
             },
@@ -2437,7 +2343,7 @@
             },
             'sakura-dark': {
                 title: 'Sakura Glass (Тёмная)',
-                desc: 'Тёмная ночная сакура с преломлением границ и глубокой дисперсией по краям.',
+                desc: 'На тёмном фоне розовые блики заметнее у краёв стекла.',
                 bg: 'radial-gradient(220px circle at 20% 24%, rgba(236,72,153,0.62), transparent 62%), radial-gradient(260px circle at 80% 34%, rgba(168,85,247,0.55), transparent 64%), repeating-linear-gradient(-28deg, rgba(255,255,255,0.06) 0 12px, transparent 12px 36px), linear-gradient(135deg, #1b0f22 0%, #311a3b 52%, #130b19 100%)',
                 alpha: '24'
             }
@@ -2805,21 +2711,20 @@
 
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
+                if (themePicker.classList.contains('open')) {
+                    themePicker.classList.remove('open');
+                    themeTrigger.setAttribute('aria-expanded', 'false');
+                    themeTrigger.focus();
+                }
+                if (mobileDrawer.classList.contains('open')) {
+                    mobileDrawer.classList.remove('open');
+                    mobileMenuBtn.setAttribute('aria-expanded', 'false');
+                    mobileMenuBtn.focus();
+                }
                 lightbox.classList.remove('open');
                 privacyModal.classList.remove('open');
             }
         });
-        // Плавающая стеклянная кнопка: сворачивается при прокрутке, возвращается при остановке
-        const floatingDlBtn = document.getElementById('floatingDlBtn');
-        let dlScrollTimer = null;
-        window.addEventListener('scroll', () => {
-            if (!floatingDlBtn) return;
-            floatingDlBtn.classList.add('collapsed');
-            clearTimeout(dlScrollTimer);
-            dlScrollTimer = setTimeout(() => {
-                floatingDlBtn.classList.remove('collapsed');
-            }, 300);
-        }, { passive: true });
     </script>
     <div id="qwizPwaRoot" class="pwa-shell" aria-live="polite"></div>
 
@@ -2834,7 +2739,7 @@
     </div>
 
     <script src="pwa-app.js" defer></script>
-    <script type="module">
+    <script type="module" async>
         import { auto, config, glass } from 'https://cdn.jsdelivr.net/gh/millkivey/liquid-glass@main/dist/liquid-glass.mjs';
         config.sound = 0;
         window.liquidGlass = glass;
