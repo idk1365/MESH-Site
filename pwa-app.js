@@ -3107,22 +3107,22 @@
         cl.addEventListener('click', () => { state.mosSheetOpen = false; stopMosPolling(); render(); });
         hd.appendChild(cl); sh.appendChild(hd);
 
-        const stBox = el('div', 'pwa-banner announce');
-        stBox.appendChild(el('span', '', state.mosStatusText || 'Готово к входу через mos.ru'));
+        const stBox = el('div', 'pwa-banner warn');
+        stBox.appendChild(el('span', '', 'Сам mos.ru не возвращает в QwizМЭШ — после входа откроется обычный дневник. Чтобы передать вход обратно, выполните шаги 1 → 2 → 3 ниже.'));
         sh.appendChild(stBox);
 
         const s1 = el('div', 'pwa-card pwa-card-compact');
-        s1.appendChild(el('strong', '', '1. Сохраните закладку (один раз)'));
-        const d1 = el('div', 'pwa-day-meta', 'Нажмите кнопку ниже, создайте закладку в Safari/Chrome с именем «QwizМЭШ» и вставьте скопированный код в поле адреса.');
+        s1.appendChild(el('strong', '', '1. Один раз сохраните закладку «QwizМЭШ»'));
+        const d1 = el('div', 'pwa-day-meta', 'Нажмите «Скопировать», добавьте любую страницу в закладки браузера → нажмите «Изменить» → назовите «QwizМЭШ» и вставьте скопированный код в поле «Адрес (URL)».');
         d1.style.margin = '4px 0 8px';
-        const copyBm = el('button', 'pwa-btn pwa-btn-ghost pwa-btn-sm', 'Скопировать код закладки');
+        const copyBm = el('button', 'pwa-btn pwa-btn-primary pwa-btn-sm', state.mosQuickKey ? 'Скопировать код закладки (привязана)' : 'Скопировать код закладки');
         copyBm.type = 'button';
         copyBm.addEventListener('click', () => {
             const bm = buildMosBookmarklet();
             if (navigator.clipboard && navigator.clipboard.writeText) {
                 navigator.clipboard.writeText(bm).then(() => {
-                    copyBm.textContent = '✓ Скопировано!';
-                    setTimeout(() => { copyBm.textContent = 'Скопировать код закладки'; }, 2000);
+                    copyBm.textContent = '✓ Код скопирован! Вставьте в адрес закладки';
+                    setTimeout(() => { copyBm.textContent = state.mosQuickKey ? 'Скопировать код закладки (привязана)' : 'Скопировать код закладки'; }, 2600);
                 }).catch(() => { window.prompt('Скопируйте код закладки:', bm); });
             } else {
                 window.prompt('Скопируйте код закладки:', bm);
@@ -3132,15 +3132,22 @@
         sh.appendChild(s1);
 
         const s2 = el('div', 'pwa-card pwa-card-compact');
-        s2.appendChild(el('strong', '', '2. Войдите на mos.ru и передайте вход'));
-        const d2 = el('div', 'pwa-day-meta', 'После входа откроется обычный дневник school.mos.ru — это нормально: mos.ru не умеет сам возвращать на QwizМЭШ. Прямо на странице дневника нажмите закладку «QwizМЭШ», и откроется кнопка мгновенной передачи входа обратно.');
+        s2.appendChild(el('strong', '', '2. Войдите на school.mos.ru'));
+        const d2 = el('div', 'pwa-day-meta', 'Войдите через mos.ru — откроется обычный сайт МЭШ. Не закрывайте его.');
         d2.style.margin = '4px 0 8px';
-        const openMos = el('a', 'pwa-btn pwa-btn-primary', 'Открыть вход mos.ru');
+        const openMos = el('a', 'pwa-btn pwa-btn-ghost', 'Открыть вход mos.ru');
         openMos.href = 'https://school.mos.ru/v3/auth/sudir/login';
         openMos.target = '_blank';
         openMos.rel = 'noopener';
         s2.append(d2, openMos);
         sh.appendChild(s2);
+
+        const s3 = el('div', 'pwa-card pwa-card-compact');
+        s3.appendChild(el('strong', '', '3. Нажмите закладку «QwizМЭШ» на странице МЭШ'));
+        const d3 = el('div', 'pwa-day-meta', 'Пока открыт дневник school.mos.ru, откройте закладки браузера (или начните вводить «QwizМЭШ» в адресной строке) и нажмите её — появится зелёный экран возврата входа.');
+        d3.style.margin = '4px 0 0';
+        s3.append(d3);
+        sh.appendChild(s3);
 
         const clipBtn = el('button', 'pwa-btn pwa-btn-ghost', 'Вставить токен из буфера обмена');
         clipBtn.type = 'button';

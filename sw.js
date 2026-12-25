@@ -1,4 +1,4 @@
-const CACHE_NAME = 'qwizmesh-pwa-v1.1r-7';
+const CACHE_NAME = 'qwizmesh-pwa-v1.1r-8';
 const APP_SHELL = [
   './',
   './index.html',
