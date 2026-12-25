@@ -3041,7 +3041,7 @@
             const res = await apiJson('/auth/mos_handoff/start', { session_token: state.sessionToken || '' });
             state.mosHandoffId = res.handoff_id || '';
             state.mosQuickKey = res.quick_sync_key || '';
-            state.mosStatusText = 'Ожидание входа на mos.ru… (обновится само)';
+            state.mosStatusText = 'Войдите на mos.ru и нажмите закладку «QwizМЭШ» — мы ждём токен…';
             mosPollTimer = setInterval(pollMosHandoffOnce, 2200);
         } catch (err) {
             state.mosStatusText = 'Сервер просыпается. Можно вставить токен из буфера или повторить.';
@@ -3061,8 +3061,42 @@
         if (state.mosHandoffId) qp.push('id=' + encodeURIComponent(state.mosHandoffId));
         if (state.mosQuickKey) qp.push('k=' + encodeURIComponent(state.mosQuickKey));
         const qs = qp.length ? qp.join('&') + '&' : '';
-        return "javascript:(()=>{var m=document.cookie.match(/(?:^|;\\s*)aupd_token=([^;]+)/);location.href='" + QWIZ_API + "/auth/mos_handoff/catch?" + qs + "t='+encodeURIComponent(m?m[1]:'')})()";
+        const base = QWIZ_API + '/auth/mos_handoff/catch?' + qs + 't=';
+        // Reads aupd_token/aupdtoken cookie, falls back to same-origin /v2/token/refresh (handles HttpOnly cookies).
+        return "javascript:(async()=>{var rx=/eyJ[A-Za-z0-9_-]{20,}\\.[A-Za-z0-9_-]{20,}\\.[A-Za-z0-9_-]{20,}/,m=document.cookie.match(/(?:^|;\\s*)aupd_?token=([^;]+)/i),t=m?decodeURIComponent(m[1]):'';if(!rx.test(t)){try{var r=await fetch('https://school.mos.ru/v2/token/refresh',{credentials:'include'}),x=await r.text(),f=x.match(rx);if(f)t=f[0];}catch(e){}}if(!rx.test(t)){try{var s=[localStorage,sessionStorage];for(var i=0;i<2;i++){for(var j=0;j<s[i].length;j++){var f=String(s[i].getItem(s[i].key(j))||'').match(rx);if(f){t=f[0];break;}}if(rx.test(t))break;}}catch(e){}}location.href='" + base + "'+encodeURIComponent(t);})()";
     }
+
+    async function consumeHashMesToken() {
+        const hash = String(location.hash || '');
+        const m = hash.match(/mes_token=([^&]+)/);
+        if (!m) return false;
+        let tok = '';
+        try { tok = decodeURIComponent(m[1]).trim(); } catch { return false; }
+        try { history.replaceState(null, '', location.pathname + location.search); } catch {}
+        if (!/^eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}$/.test(tok)) return false;
+
+        stopMosPolling();
+        state.mosSheetOpen = false;
+        if (state.sessionToken) {
+            try {
+                await apiJson('/account/token/sync', { session_token: state.sessionToken, token: tok });
+                setLocalMesToken(tok);
+                await loadDashboard(true);
+                return true;
+            } catch (err) {
+                state.errorText = err.message || 'Не удалось сохранить токен mos.ru';
+                render();
+                return false;
+            }
+        }
+        state.pendingMosToken = tok;
+        if (state.authMode === 'login') state.authMode = 'register';
+        state.authFeedback = '✓ Токен mos.ru получен! Введите никнейм/пароль и нажмите кнопку.';
+        state.authOk = true;
+        render();
+        return true;
+    }
+    window.addEventListener('hashchange', () => { consumeHashMesToken(); });
 
     function renderMosAuthSheet() {
         const bd = el('div', 'pwa-sheet-backdrop');
@@ -3098,8 +3132,8 @@
         sh.appendChild(s1);
 
         const s2 = el('div', 'pwa-card pwa-card-compact');
-        s2.appendChild(el('strong', '', '2. Войдите на mos.ru'));
-        const d2 = el('div', 'pwa-day-meta', 'Войдите в дневник на school.mos.ru, затем нажмите закладку «QwizМЭШ» — доступ автоматически вернётся в приложение.');
+        s2.appendChild(el('strong', '', '2. Войдите на mos.ru и передайте вход'));
+        const d2 = el('div', 'pwa-day-meta', 'После входа откроется обычный дневник school.mos.ru — это нормально: mos.ru не умеет сам возвращать на QwizМЭШ. Прямо на странице дневника нажмите закладку «QwizМЭШ», и откроется кнопка мгновенной передачи входа обратно.');
         d2.style.margin = '4px 0 8px';
         const openMos = el('a', 'pwa-btn pwa-btn-primary', 'Открыть вход mos.ru');
         openMos.href = 'https://school.mos.ru/v3/auth/sudir/login';
@@ -3377,6 +3411,9 @@
     // Boot
     render();
     showCinematicIntro(false);
-    if (state.sessionToken) loadDashboard(false);
-    else fetchServerStateOnly();
+    consumeHashMesToken().then((handled) => {
+        if (handled) return;
+        if (state.sessionToken) loadDashboard(false);
+        else fetchServerStateOnly();
+    });
 })();
