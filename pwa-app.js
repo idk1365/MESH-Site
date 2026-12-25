@@ -3331,7 +3331,7 @@
     setInterval(checkStatus, 45000);
     window.addEventListener('focus', checkStatus);
 
-    // First-launch cinematic intro (multi-plane parallax reveal, theme-aware)
+    // First-launch cinematic loading screen (live Canvas aurora + skyline + bokeh, theme-aware)
     const INTRO_SEEN_KEY = 'qwiz_pwa_intro_seen_v1';
     function showCinematicIntro(force) {
         if (!pwaStateInfo.isPwa) return;
@@ -3345,57 +3345,180 @@
         const overlay = el('div', 'qwiz-intro');
         overlay.id = 'qwizCinematicIntro';
         overlay.setAttribute('role', 'dialog');
-        overlay.setAttribute('aria-label', 'Заставка QwizМЭШ');
+        overlay.setAttribute('aria-label', 'Загрузка QwizМЭШ');
 
         const sky = el('div', 'qi-sky');
         const halftone = el('div', 'qi-halftone');
-        const sun = el('div', 'qi-sun');
+        const canvas = document.createElement('canvas');
+        canvas.className = 'qi-canvas';
         const sweep = el('div', 'qi-sweep');
 
-        const ns = 'http://www.w3.org/2000/svg';
-        const mkSkyline = (cls, vb, d) => {
-            const s = document.createElementNS(ns, 'svg');
-            s.setAttribute('class', cls);
-            s.setAttribute('viewBox', vb);
-            s.setAttribute('preserveAspectRatio', 'xMidYMax slice');
-            s.setAttribute('aria-hidden', 'true');
-            const p = document.createElementNS(ns, 'path');
-            p.setAttribute('fill', 'currentColor');
-            p.setAttribute('d', d);
-            s.appendChild(p);
-            return s;
-        };
-        const farCity = mkSkyline('qi-skyline-far', '0 0 1200 320', 'M0 320V215h52v-36h38v36h30v-74h18v-24h10v-30h6v30h10v24h18v74h48v-46h54v46h34v-98h42v98h26v-132h20v-22h12v-42h6v42h12v22h20v132h54v-66h38v-24h26v90h42v-50h58v50h30v-110h18v-28h16v-44h6v44h16v28h18v110h48v-40h54v40h40v-86h46v86h56v-64h58v169H0Z');
-        const nearCity = mkSkyline('qi-skyline-near', '0 0 1200 240', 'M0 240V165h72v-44h52v44h38v-86h28v-18h46v18h28v86h64v-52h48v52h58v-74h36v-14h32v88h76v-40h60v40h56v-96h24v-24h52v24h24v96h64v-46h54v46h48v-80h32v-22h42v22h32v80h66v75H0Z');
-
         const titleWrap = el('div', 'qi-title-wrap');
+        const halo = el('div', 'qi-halo');
         const icon = document.createElement('img');
         icon.className = 'qi-mark';
         icon.src = 'icons/icon-180.png';
         icon.alt = '';
+        halo.appendChild(icon);
         const h = el('h1', 'qi-title', 'QwizМЭШ');
         const sub = el('p', 'qi-sub', 'Школьный дневник нового поколения');
-        titleWrap.append(icon, h, sub);
+        titleWrap.append(halo, h, sub);
 
         const skipBtn = el('button', 'qi-skip', 'Пропустить');
         skipBtn.type = 'button';
 
+        const statusEl = el('span', 'qi-status', 'Запуск QwizМЭШ…');
         const pWrap = el('div', 'qi-progress-wrap');
         const pMeta = el('div', 'qi-progress-meta');
-        pMeta.append(el('span', '', 'Москва · МЭШ'), el('span', '', '1.1R'));
+        pMeta.append(statusEl, el('span', '', 'Москва · 1.1R'));
         const pTrack = el('div', 'qi-progress-track');
         pTrack.appendChild(el('div', 'qi-progress-fill'));
         pWrap.append(pMeta, pTrack);
 
-        overlay.append(sky, halftone, sun, farCity, titleWrap, nearCity, sweep, skipBtn, pWrap);
+        overlay.append(sky, canvas, halftone, titleWrap, sweep, skipBtn, pWrap);
         document.body.appendChild(overlay);
 
+        // Live 60 FPS Canvas: aurora waves, glowing horizon orb, parallax skyline + twinkling windows, bokeh motes
+        const ctx = canvas.getContext('2d');
+        const cs = getComputedStyle(document.documentElement);
+        const primary = (cs.getPropertyValue('--primary') || '#3b82f6').trim();
+        const primarySoft = (cs.getPropertyValue('--primary-soft') || '#93c5fd').trim();
+        const bg1 = (cs.getPropertyValue('--bg1') || '#111214').trim();
+
+        const motes = Array.from({ length: 28 }, (_, i) => ({
+            x: (i * 0.371 + 0.08) % 1,
+            y: (i * 0.619 + 0.05) % 1,
+            r: 1.4 + (i % 5) * 1.15,
+            sp: 0.018 + (i % 4) * 0.01,
+            ph: i * 1.7,
+        }));
+        const towers = Array.from({ length: 18 }, (_, i) => ({
+            x: i / 17,
+            w: 0.048 + ((i * 19) % 10) * 0.0045,
+            h: 0.11 + ((i * 37) % 13) * 0.012,
+            far: i % 2 === 0,
+            winSeed: i * 13 + 7,
+        }));
+
+        let raf = 0;
         let closed = false;
         let timer = 0;
+        const startTs = performance.now();
+        const hexToRgba = (hex, a) => {
+            const c = hex.replace('#', '');
+            if (c.length !== 6) return `rgba(99,140,255,${a})`;
+            const r = parseInt(c.slice(0, 2), 16), g = parseInt(c.slice(2, 4), 16), b = parseInt(c.slice(4, 6), 16);
+            return `rgba(${r},${g},${b},${a})`;
+        };
+
+        const drawFrame = (now) => {
+            if (closed || !ctx) return;
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const W = Math.max(1, overlay.clientWidth);
+            const H = Math.max(1, overlay.clientHeight);
+            if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) {
+                canvas.width = Math.round(W * dpr);
+                canvas.height = Math.round(H * dpr);
+            }
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            const t = (now - startTs) / 1000;
+            const easeP = Math.min(1, t / 3.2);
+            ctx.clearRect(0, 0, W, H);
+
+            // Rising luminous horizon orb
+            const orbY = H * (0.67 - 0.08 * easeP);
+            const orbR = Math.min(W * 0.72, 340) * (0.85 + 0.16 * easeP);
+            const og = ctx.createRadialGradient(W * 0.5, orbY, orbR * 0.05, W * 0.5, orbY, orbR);
+            og.addColorStop(0, hexToRgba(primarySoft, 0.55));
+            og.addColorStop(0.42, hexToRgba(primary, 0.28));
+            og.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = og;
+            ctx.beginPath();
+            ctx.arc(W * 0.5, orbY, orbR, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Drifting silk aurora ribbons
+            for (let b = 0; b < 3; b++) {
+                ctx.beginPath();
+                const baseY = H * (0.28 + b * 0.11);
+                ctx.moveTo(0, baseY);
+                for (let x = 0; x <= W; x += 24) {
+                    const y = baseY + Math.sin(x * 0.0085 + t * (0.65 + b * 0.18) + b * 1.9) * (20 + b * 8);
+                    ctx.lineTo(x, y);
+                }
+                ctx.lineTo(W, baseY + 95);
+                ctx.lineTo(0, baseY + 95);
+                ctx.closePath();
+                const ag = ctx.createLinearGradient(0, baseY - 24, 0, baseY + 95);
+                ag.addColorStop(0, hexToRgba(b === 1 ? primarySoft : primary, 0.14 - b * 0.025));
+                ag.addColorStop(1, 'rgba(0,0,0,0)');
+                ctx.fillStyle = ag;
+                ctx.fill();
+            }
+
+            // Twinkling bokeh motes rising gently
+            for (let i = 0; i < motes.length; i++) {
+                const m = motes[i];
+                const mx = (m.x + Math.sin(t * 0.35 + m.ph) * 0.015) * W;
+                const my = ((m.y - t * m.sp) % 1 + 1) % 1 * H;
+                const alpha = (0.22 + 0.3 * (0.5 + 0.5 * Math.sin(t * 1.6 + m.ph)));
+                const mg = ctx.createRadialGradient(mx, my, 0, mx, my, m.r * 2.8);
+                mg.addColorStop(0, hexToRgba(primarySoft, alpha));
+                mg.addColorStop(1, 'rgba(0,0,0,0)');
+                ctx.fillStyle = mg;
+                ctx.beginPath();
+                ctx.arc(mx, my, m.r * 2.8, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // 2-layer parallax city skyline with soft twinkling campus windows
+            for (let pass = 0; pass < 2; pass++) {
+                const isFar = pass === 0;
+                const drift = (isFar ? -10 : 14) * easeP;
+                ctx.fillStyle = isFar ? hexToRgba(primary, 0.24) : hexToRgba(bg1, 0.94);
+                for (let i = 0; i < towers.length; i++) {
+                    const tw = towers[i];
+                    if (tw.far !== isFar) continue;
+                    const tx = tw.x * W - (tw.w * W) * 0.4 + drift;
+                    const twPx = tw.w * W * (isFar ? 1.15 : 1.35);
+                    const thPx = tw.h * H * (isFar ? 1.18 : 0.86);
+                    const ty = H - thPx + 6;
+                    ctx.fillRect(tx, ty, twPx, thPx + 10);
+                    if (!isFar) {
+                        for (let wy = ty + 14; wy < H - 54; wy += 16) {
+                            for (let wx = tx + 7; wx < tx + twPx - 10; wx += 11) {
+                                const hsh = Math.sin(tw.winSeed + wx * 0.37 + wy * 0.19);
+                                if (hsh > 0.52) {
+                                    const blink = 0.35 + 0.45 * (0.5 + 0.5 * Math.sin(t * 2.1 + hsh * 12));
+                                    ctx.fillStyle = `rgba(255, 206, 128, ${blink.toFixed(2)})`;
+                                    ctx.fillRect(wx, wy, 3.2, 4.5);
+                                }
+                            }
+                        }
+                        ctx.fillStyle = hexToRgba(bg1, 0.94);
+                    }
+                }
+            }
+
+            raf = requestAnimationFrame(drawFrame);
+        };
+        raf = requestAnimationFrame(drawFrame);
+
+        const steps = [
+            [700, 'Подключаем расписание…'],
+            [1550, 'Проверяем оценки и темы…'],
+            [2450, 'Почти готово…'],
+        ];
+        const stepTimers = steps.map(([ms, txt]) => setTimeout(() => {
+            if (!closed) statusEl.textContent = txt;
+        }, ms));
+
         const close = () => {
             if (closed) return;
             closed = true;
+            cancelAnimationFrame(raf);
             clearTimeout(timer);
+            stepTimers.forEach(clearTimeout);
             try { localStorage.setItem(INTRO_SEEN_KEY, '1'); } catch {}
             document.removeEventListener('keydown', onKey);
             overlay.classList.add('is-leaving');
