@@ -2596,7 +2596,10 @@
             const ib = el('button', 'pwa-btn pwa-btn-ghost', 'Импортировать .qwiztheme.json');
             ib.type = 'button'; ib.style.marginTop = '8px';
             ib.addEventListener('click', () => fi.click());
-            imp.append(fi, ib);
+            const replayBtn = el('button', 'pwa-btn pwa-btn-ghost', 'Посмотреть заставку ещё раз');
+            replayBtn.type = 'button'; replayBtn.style.marginTop = '8px';
+            replayBtn.addEventListener('click', () => showCinematicIntro(true));
+            imp.append(fi, ib, replayBtn);
             main.appendChild(imp);
             return;
         }
@@ -3294,8 +3297,86 @@
     setInterval(checkStatus, 45000);
     window.addEventListener('focus', checkStatus);
 
+    // First-launch cinematic intro (multi-plane parallax reveal, theme-aware)
+    const INTRO_SEEN_KEY = 'qwiz_pwa_intro_seen_v1';
+    function showCinematicIntro(force) {
+        if (!pwaStateInfo.isPwa) return;
+        const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!force && (reduced || state.settings.reduce_motion)) return;
+        try {
+            if (!force && localStorage.getItem(INTRO_SEEN_KEY) === '1') return;
+        } catch {}
+        if (document.getElementById('qwizCinematicIntro')) return;
+
+        const overlay = el('div', 'qwiz-intro');
+        overlay.id = 'qwizCinematicIntro';
+        overlay.setAttribute('role', 'dialog');
+        overlay.setAttribute('aria-label', 'Заставка QwizМЭШ');
+
+        const sky = el('div', 'qi-sky');
+        const halftone = el('div', 'qi-halftone');
+        const sun = el('div', 'qi-sun');
+        const sweep = el('div', 'qi-sweep');
+
+        const ns = 'http://www.w3.org/2000/svg';
+        const mkSkyline = (cls, vb, d) => {
+            const s = document.createElementNS(ns, 'svg');
+            s.setAttribute('class', cls);
+            s.setAttribute('viewBox', vb);
+            s.setAttribute('preserveAspectRatio', 'xMidYMax slice');
+            s.setAttribute('aria-hidden', 'true');
+            const p = document.createElementNS(ns, 'path');
+            p.setAttribute('fill', 'currentColor');
+            p.setAttribute('d', d);
+            s.appendChild(p);
+            return s;
+        };
+        const farCity = mkSkyline('qi-skyline-far', '0 0 1200 320', 'M0 320V215h52v-36h38v36h30v-74h18v-24h10v-30h6v30h10v24h18v74h48v-46h54v46h34v-98h42v98h26v-132h20v-22h12v-42h6v42h12v22h20v132h54v-66h38v-24h26v90h42v-50h58v50h30v-110h18v-28h16v-44h6v44h16v28h18v110h48v-40h54v40h40v-86h46v86h56v-64h58v169H0Z');
+        const nearCity = mkSkyline('qi-skyline-near', '0 0 1200 240', 'M0 240V165h72v-44h52v44h38v-86h28v-18h46v18h28v86h64v-52h48v52h58v-74h36v-14h32v88h76v-40h60v40h56v-96h24v-24h52v24h24v96h64v-46h54v46h48v-80h32v-22h42v22h32v80h66v75H0Z');
+
+        const titleWrap = el('div', 'qi-title-wrap');
+        const icon = document.createElement('img');
+        icon.className = 'qi-mark';
+        icon.src = 'icons/icon-180.png';
+        icon.alt = '';
+        const h = el('h1', 'qi-title', 'QwizМЭШ');
+        const sub = el('p', 'qi-sub', 'Школьный дневник нового поколения');
+        titleWrap.append(icon, h, sub);
+
+        const skipBtn = el('button', 'qi-skip', 'Пропустить');
+        skipBtn.type = 'button';
+
+        const pWrap = el('div', 'qi-progress-wrap');
+        const pMeta = el('div', 'qi-progress-meta');
+        pMeta.append(el('span', '', 'Москва · МЭШ'), el('span', '', '1.1R'));
+        const pTrack = el('div', 'qi-progress-track');
+        pTrack.appendChild(el('div', 'qi-progress-fill'));
+        pWrap.append(pMeta, pTrack);
+
+        overlay.append(sky, halftone, sun, farCity, titleWrap, nearCity, sweep, skipBtn, pWrap);
+        document.body.appendChild(overlay);
+
+        let closed = false;
+        let timer = 0;
+        const close = () => {
+            if (closed) return;
+            closed = true;
+            clearTimeout(timer);
+            try { localStorage.setItem(INTRO_SEEN_KEY, '1'); } catch {}
+            document.removeEventListener('keydown', onKey);
+            overlay.classList.add('is-leaving');
+            setTimeout(() => overlay.remove(), 540);
+        };
+        const onKey = (e) => { if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') close(); };
+        overlay.addEventListener('click', close);
+        skipBtn.addEventListener('click', (e) => { e.stopPropagation(); close(); });
+        document.addEventListener('keydown', onKey);
+        timer = setTimeout(close, 3350);
+    }
+
     // Boot
     render();
+    showCinematicIntro(false);
     if (state.sessionToken) loadDashboard(false);
     else fetchServerStateOnly();
 })();

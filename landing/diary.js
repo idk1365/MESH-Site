@@ -247,17 +247,19 @@ async function start() {
         if(size!==resolution)renderer.setSize(size,size*11/12,false);
         resolution=size; last=p;
         const t=p*p*(3-2*p);
+        const arc=Math.sin(Math.PI*t);
         book.rotation.set(-.42+.28*t,-.45+.57*t,-.31+.39*t,'ZXY');
         book.position.set(-.03+1.03*t,.095+.12*t,0);
         book.scale.setScalar(1.04-.285*t);
         hinge.rotation.y=-3.04*t;
-        pencil.position.set(1.99-.81*t,-.15-1.73*t,.93);
+        // Keep floating props in front of the swinging cover (max Z ~ 2.79) so nothing clips in orthographic view.
+        pencil.position.set(1.99-.81*t,-.15-1.73*t,3.05);
         pencil.rotation.set(.16,-.1,-.32-1.18*t,'ZXY');
-        grade.position.set(-1.89+.24*t,1.17+.61*t,1.15);
+        grade.position.set(-1.89-.36*t-.14*arc,1.17+.92*t+.16*arc,3.55);
         grade.rotation.set(.18,.36+Math.PI*2*t,.27-.46*t);
-        star.position.set(-1.36-.73*t,-1.51-.22*t,1.32);
+        star.position.set(-1.36-.73*t,-1.51-.22*t,3.25);
         star.rotation.set(.18+.5*t,-.24-.4*t,.24-1.86*t);
-        loop.position.set(1.74+.33*t,1.92-.10*t,.6);
+        loop.position.set(1.74+.33*t,1.92-.10*t,2.55);
         loop.rotation.set(.72+Math.PI*t,-.47,.15+1.5*t);
         renderer.render(world,camera);
     };
